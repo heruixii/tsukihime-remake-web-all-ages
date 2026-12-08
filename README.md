@@ -21,7 +21,7 @@
 1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.3-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
 2. 将压缩包**完整解压**到任意本地文件夹（不要在压缩软件内直接运行）。
 3. 启动本地服务：
-   - **Windows**：直接双击 **`双击启动游戏.bat`**（纯系统内置 PowerShell 实现，无需安装 Python 或 Node.js）
+   - **Windows**：直接双击 **`双击启动游戏.bat`**（纯系统内置 PowerShell 实现，已兼容 **Windows 7 / 8 / 10 / 11**，无需安装 Python 或 Node.js；Win7 用户请用 Chrome 109 / Edge 109 / Firefox 115 ESR / Supermium 打开）
    - **macOS / Linux**：运行 **`./start_mac_linux.command`**（需要系统自带 `python3`）
 4. 浏览器将自动打开 **`http://127.0.0.1:18888/`**，即可全屏离线游玩。
 

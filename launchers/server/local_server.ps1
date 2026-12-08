@@ -6,31 +6,38 @@
 )
 
 $ErrorActionPreference = "Stop"
-$resolvedApp = (Resolve-Path -LiteralPath $AppDir).Path
 
-# Check if already running on fixed port 18888 (preserve single origin for persistent localStorage saves)
-$alreadyRunning = $false
 try {
-    $tcp = New-Object System.Net.Sockets.TcpClient
-    $iar = $tcp.BeginConnect("127.0.0.1", $Port, $null, $null)
-    if ($iar.AsyncWaitHandle.WaitOne(250, $false) -and $tcp.Connected) {
-        $alreadyRunning = $true
+    $resolvedApp = [System.IO.Path]::GetFullPath($AppDir)
+    $indexCheck = [System.IO.Path]::Combine($resolvedApp, "index.html")
+    if (-not [System.IO.File]::Exists($indexCheck)) {
+        throw ("Missing app\index.html under: " + $resolvedApp + " (please extract the full ZIP archive first)")
     }
-    $tcp.Close()
-} catch {
+
+    # Check if already running on fixed port 18888 (preserve single origin for persistent localStorage saves)
     $alreadyRunning = $false
-}
-
-$url = "http://127.0.0.1:$Port/"
-if ($alreadyRunning) {
-    Write-Host "[月姬 · 重制版] 检测到本地服务已在 $url 运行，直接打开游戏页面..." -ForegroundColor Cyan
-    if (-not $NoOpen) {
-        Start-Process $url
+    try {
+        $tcp = New-Object System.Net.Sockets.TcpClient
+        $iar = $tcp.BeginConnect("127.0.0.1", $Port, $null, $null)
+        if ($iar.AsyncWaitHandle.WaitOne(250, $false) -and $tcp.Connected) {
+            $alreadyRunning = $true
+        }
+        $tcp.Close()
+    } catch {
+        $alreadyRunning = $false
     }
-    exit 0
-}
 
-$csharp = @"
+    $url = "http://127.0.0.1:$Port/"
+    if ($alreadyRunning) {
+        Write-Host "[月姬 · 重制版] 检测到本地服务已在 $url 运行，正在打开游戏页面..." -ForegroundColor Cyan
+        if (-not $NoOpen) {
+            try { Start-Process $url } catch { Write-Host "请手动用浏览器打开: $url" -ForegroundColor Yellow }
+        }
+        [Environment]::Exit(0)
+    }
+
+    # Pure C# 2.0 / .NET 2.0 compatible HTTP server (works on Windows 7 PowerShell 2.0 through Windows 11 PowerShell 5.1)
+    $csharp = @"
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -45,30 +52,33 @@ public sealed class TsukiLocalHttpServer {
     private readonly TcpListener _listener;
     private volatile bool _running;
 
-    private static readonly Dictionary<string, string> MimeTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
-        { ".html", "text/html; charset=utf-8" },
-        { ".htm",  "text/html; charset=utf-8" },
-        { ".js",   "application/javascript; charset=utf-8" },
-        { ".mjs",  "application/javascript; charset=utf-8" },
-        { ".css",  "text/css; charset=utf-8" },
-        { ".json", "application/json; charset=utf-8" },
-        { ".txt",  "text/plain; charset=utf-8" },
-        { ".svg",  "image/svg+xml" },
-        { ".webp", "image/webp" },
-        { ".png",  "image/png" },
-        { ".jpg",  "image/jpeg" },
-        { ".jpeg", "image/jpeg" },
-        { ".gif",  "image/gif" },
-        { ".ico",  "image/x-icon" },
-        { ".woff", "font/woff" },
-        { ".woff2","font/woff2" },
-        { ".ogg",  "audio/ogg" },
-        { ".webm", "audio/webm" },
-        { ".m4a",  "audio/mp4" },
-        { ".mp3",  "audio/mpeg" },
-        { ".wav",  "audio/wav" },
-        { ".wasm", "application/wasm" }
-    };
+    private static readonly Dictionary<string, string> MimeTypes;
+
+    static TsukiLocalHttpServer() {
+        MimeTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        MimeTypes.Add(".html", "text/html; charset=utf-8");
+        MimeTypes.Add(".htm",  "text/html; charset=utf-8");
+        MimeTypes.Add(".js",   "application/javascript; charset=utf-8");
+        MimeTypes.Add(".mjs",  "application/javascript; charset=utf-8");
+        MimeTypes.Add(".css",  "text/css; charset=utf-8");
+        MimeTypes.Add(".json", "application/json; charset=utf-8");
+        MimeTypes.Add(".txt",  "text/plain; charset=utf-8");
+        MimeTypes.Add(".svg",  "image/svg+xml");
+        MimeTypes.Add(".webp", "image/webp");
+        MimeTypes.Add(".png",  "image/png");
+        MimeTypes.Add(".jpg",  "image/jpeg");
+        MimeTypes.Add(".jpeg", "image/jpeg");
+        MimeTypes.Add(".gif",  "image/gif");
+        MimeTypes.Add(".ico",  "image/x-icon");
+        MimeTypes.Add(".woff", "font/woff");
+        MimeTypes.Add(".woff2","font/woff2");
+        MimeTypes.Add(".ogg",  "audio/ogg");
+        MimeTypes.Add(".webm", "audio/webm");
+        MimeTypes.Add(".m4a",  "audio/mp4");
+        MimeTypes.Add(".mp3",  "audio/mpeg");
+        MimeTypes.Add(".wav",  "audio/wav");
+        MimeTypes.Add(".wasm", "application/wasm");
+    }
 
     public TsukiLocalHttpServer(string rootDir, int port) {
         _root = Path.GetFullPath(rootDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -85,13 +95,17 @@ public sealed class TsukiLocalHttpServer {
         while (_running) {
             try {
                 TcpClient client = _listener.AcceptTcpClient();
-                ThreadPool.QueueUserWorkItem(_ => HandleClient(client));
+                ThreadPool.QueueUserWorkItem(new WaitCallback(HandleClientCallback), client);
             } catch (SocketException) {
                 if (!_running) break;
             } catch (ObjectDisposedException) {
                 break;
             }
         }
+    }
+
+    private void HandleClientCallback(object state) {
+        HandleClient((TcpClient)state);
     }
 
     public void Stop() {
@@ -108,7 +122,7 @@ public sealed class TsukiLocalHttpServer {
                 string headerBlock = ReadHeaders(stream);
                 if (string.IsNullOrEmpty(headerBlock)) return;
 
-                string[] lines = headerBlock.Split(new[] { "\r\n" }, StringSplitOptions.None);
+                string[] lines = headerBlock.Split(new string[] { "\r\n" }, StringSplitOptions.None);
                 if (lines.Length == 0) return;
 
                 string[] reqParts = lines[0].Split(' ');
@@ -153,7 +167,6 @@ public sealed class TsukiLocalHttpServer {
                 }
 
                 if (!File.Exists(candidate)) {
-                    // SPA fallback ONLY for routes without file extension (e.g. /title, /window, /config)
                     string extCheck = Path.GetExtension(decoded);
                     if (string.IsNullOrEmpty(extCheck)) {
                         candidate = Path.Combine(_root, "index.html");
@@ -281,24 +294,39 @@ public sealed class TsukiLocalHttpServer {
 }
 "@
 
-Add-Type -TypeDefinition $csharp -Language CSharp
+    if (-not ("TsukiLocalHttpServer" -as [type])) {
+        Add-Type -TypeDefinition $csharp -Language CSharp
+    }
 
-$server = New-Object TsukiLocalHttpServer($resolvedApp, $Port)
-$server.Start()
+    $server = New-Object TsukiLocalHttpServer($resolvedApp, $Port)
+    $server.Start()
 
-Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  月姬 · 重制版 (全年龄本地离线版) 已启动" -ForegroundColor White
-Write-Host "  本地访问地址: $url" -ForegroundColor Green
-Write-Host "  固定端口说明: 请始终通过本脚本启动，以保留浏览器本地存档" -ForegroundColor Yellow
-Write-Host "  游玩期间请保持此窗口开启，关闭本窗口即可停止本地服务。" -ForegroundColor Gray
-Write-Host "==========================================================" -ForegroundColor Cyan
+    Write-Host "==========================================================" -ForegroundColor Cyan
+    Write-Host "  月姬 · 重制版 (全年龄本地离线版) 已启动" -ForegroundColor White
+    Write-Host "  本地访问地址: $url" -ForegroundColor Green
+    Write-Host "  固定端口说明: 请始终通过本脚本启动，以保留浏览器本地存档" -ForegroundColor Yellow
+    Write-Host "  游玩期间请保持此窗口开启，关闭本窗口即可停止本地服务。" -ForegroundColor Gray
+    Write-Host "  (Win7 用户请使用 Chrome 109 / Edge 109 / Firefox 115 ESR 打开)" -ForegroundColor Gray
+    Write-Host "==========================================================" -ForegroundColor Cyan
 
-if (-not $NoOpen) {
-    Start-Process $url
-}
+    if (-not $NoOpen) {
+        try {
+            Start-Process $url
+        } catch {
+            Write-Host "无法自动拉起默认浏览器，请手动在浏览器地址栏输入: $url" -ForegroundColor Yellow
+        }
+    }
 
-try {
-    $server.ServeForever()
-} finally {
-    $server.Stop()
+    try {
+        $server.ServeForever()
+    } finally {
+        $server.Stop()
+    }
+} catch {
+    Write-Host ""
+    Write-Host "[启动失败] $($_.Exception.Message)" -ForegroundColor Red
+    if ($_.Exception.InnerException) {
+        Write-Host "详细信息: $($_.Exception.InnerException.Message)" -ForegroundColor Red
+    }
+    [Environment]::Exit(1)
 }
