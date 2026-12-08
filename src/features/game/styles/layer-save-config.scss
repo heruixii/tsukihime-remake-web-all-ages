@@ -1,0 +1,27 @@
+%layer-save-config {
+	z-index: 100;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity var(--transition-time) ease-out;
+	background-color: #04133c;
+	background-size: cover;
+	background-position: center;
+	display: flex;
+
+	&.show {
+		pointer-events: auto;
+		opacity: 1;
+	}
+}
+
+#layer-save {
+	background-image:
+		linear-gradient(180deg, rgba(4, 15, 48, 0.34), rgba(3, 12, 38, 0.48)),
+		url('/res/ui/ui_bg_load_sky.webp');
+}
+
+#layer-config {
+	background-image:
+		linear-gradient(180deg, rgba(4, 15, 48, 0.25), rgba(3, 12, 38, 0.4)),
+		url('/res/ui/ui_bg_option_cobalt.webp');
+}

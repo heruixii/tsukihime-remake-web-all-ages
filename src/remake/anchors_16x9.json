@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "target_resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "defaults": {
+    "scale": 1.0,
+    "offset_x_pct": 0.0,
+    "offset_y_pct": 0.0,
+    "eye_line_pct": 0.34,
+    "max_height_pct": 0.92
+  },
+  "notes": "16:9 1080p baseline character staging anchor profiles. offset_x_pct/offset_y_pct are normalized frame offsets relative to slot center-bottom; eye_line_pct is measured from top of canvas; max_height_pct caps rendered sprite height relative to 1080px.",
+  "profiles": {
+    "ark": {
+      "character_key": "ark",
+      "display_name": "爱尔奎特·布伦史塔德 (Arcueid Brunestud)",
+      "scale": 1.0,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.34,
+      "max_height_pct": 0.92
+    },
+    "cel": {
+      "character_key": "cel",
+      "display_name": "希耶尔 (Ciel)",
+      "scale": 1.0,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.34,
+      "max_height_pct": 0.92
+    },
+    "aki": {
+      "character_key": "aki",
+      "display_name": "远野秋叶 (Akiha Tohno)",
+      "scale": 0.96,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.35,
+      "max_height_pct": 0.89
+    },
+    "his": {
+      "character_key": "his",
+      "display_name": "翡翠 (Hisui)",
+      "scale": 0.95,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.35,
+      "max_height_pct": 0.88
+    },
+    "koh": {
+      "character_key": "koh",
+      "display_name": "琥珀 (Kohaku)",
+      "scale": 0.95,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.35,
+      "max_height_pct": 0.88
+    },
+    "shiki": {
+      "character_key": "shiki",
+      "display_name": "远野志贵 (Shiki Tohno)",
+      "scale": 1.01,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.33,
+      "max_height_pct": 0.93
+    },
+    "nero": {
+      "character_key": "nero",
+      "display_name": "尼禄·卡奥斯 (Nrvnqsr Chaos)",
+      "scale": 1.06,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.30,
+      "max_height_pct": 0.96
+    },
+    "satsuki": {
+      "character_key": "satsuki",
+      "display_name": "弓冢五月 (Satsuki Yumizuka)",
+      "scale": 0.96,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.35,
+      "max_height_pct": 0.89
+    },
+    "arihiko": {
+      "character_key": "arihiko",
+      "display_name": "乾有彦 (Arihiko Inui)",
+      "scale": 1.01,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.33,
+      "max_height_pct": 0.93
+    },
+    "roa": {
+      "character_key": "roa",
+      "display_name": "米海尔·罗亚·巴尔丹姆杨 (Michael Roa Valdamjong)",
+      "scale": 1.04,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.31,
+      "max_height_pct": 0.95
+    },
+    "siki": {
+      "character_key": "siki",
+      "display_name": "远野四季（幼年）(Young Siki)",
+      "scale": 0.85,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.39,
+      "max_height_pct": 0.80
+    },
+    "man": {
+      "character_key": "man",
+      "display_name": "尸鬼男 (Dead Apostle Man)",
+      "scale": 1.02,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.32,
+      "max_height_pct": 0.94
+    },
+    "kemo": {
+      "character_key": "kemo",
+      "display_name": "黑之兽 (Black Beast)",
+      "scale": 0.88,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.45,
+      "max_height_pct": 0.78
+    },
+    "osiete": {
+      "character_key": "osiete",
+      "display_name": "教えて!! 知得留先生 (Teach Me Ciel-Sensei)",
+      "scale": 1.0,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.50,
+      "max_height_pct": 1.0
+    },
+    "hal": {
+      "character_key": "hal",
+      "display_name": "远野四季 (SHIKI Tohno)",
+      "scale": 1.02,
+      "offset_x_pct": 0.0,
+      "offset_y_pct": 0.0,
+      "eye_line_pct": 0.32,
+      "max_height_pct": 0.94
+    }
+  }
+}

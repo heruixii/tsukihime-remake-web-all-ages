@@ -1,0 +1,464 @@
+@use '@tsukiweb/common/styles/partials/_components.scss';
+@use '@tsukiweb/common/ui-core/styles/_mixins.scss' as *;
+
+@function diamond($fill) {
+	@return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 22 12 12 22 2 12Z' fill='#{$fill}' stroke='%23cfe2ff' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+@mixin range-thumb {
+	appearance: none;
+	width: 22px;
+	height: 22px;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: diamond('%23f7faff') center / contain no-repeat;
+	filter: drop-shadow(0 0 5px rgba(196, 222, 255, 0.72));
+
+	&:hover, &:active {
+		background: diamond('%23ffffff') center / contain no-repeat;
+		filter: drop-shadow(0 0 8px rgba(232, 244, 255, 0.95));
+	}
+}
+
+/* Full-bleed 2000 Original Tsukihime Swept Cobalt Silk (homage to option.jpg) */
+#config {
+	background-color: #062169;
+	background-image:
+		linear-gradient(180deg, rgba(4, 15, 48, 0.24) 0%, rgba(4, 15, 48, 0.34) 100%),
+		url('/res/ui/ui_bg_option_cobalt.webp');
+	background-size: cover;
+	background-position: center;
+}
+
+#config-layout {
+	@include mobile-landscape {
+		.page-section {
+			border: 0;
+			padding-inline: 1rem;
+		}
+	}
+	
+	.sub {
+		margin-block: .75rem;
+		background-color: rgba(4, 16, 52, 0.44);
+		border: 1px solid rgba(206, 224, 255, 0.24);
+		border-top: 1px solid rgba(226, 238, 255, 0.48);
+		padding: 1rem 1.15rem;
+		margin-inline: calc(var(--page-padding) * -1);
+		border-radius: 2px;
+
+		& > .title {
+			font-weight: 500;
+			letter-spacing: 0.14em;
+			color: #f4f8ff;
+			text-shadow: 0 0 10px rgba(186, 214, 255, 0.42);
+			padding-bottom: 0.35rem;
+			margin-bottom: 0.35rem;
+			border-bottom: 1px solid rgba(214, 232, 255, 0.2);
+		}
+
+		.config {
+			border-bottom: 0 !important;
+
+			&:not(:last-of-type) {
+				border-bottom: 1px solid rgba(208, 226, 255, 0.14) !important;
+			}
+		}
+
+		&.bilingual-sub-panel .config .config-btns .config-btn {
+			min-width: 84px;
+		}
+	}
+
+	.icon-help {
+		background-color: rgb(255 255 255 / 15%);
+		border-radius: 50%;
+		padding: 4px;
+		display: inline-flex;
+		align-items: center;
+		width: 24px;
+		height: 24px;
+		justify-content: center;
+		font-size: .8em;
+		margin-left: 6px;
+		transition: .1s ease-in-out;
+
+		&:hover, &:focus-visible, .keyboard-navigating &:focus {
+			box-shadow: var(--selected-shadow);
+			cursor: pointer;
+		}
+	}
+
+	.config, .key-map {
+		display: grid;
+		grid-template-columns: minmax(240px, 1fr) 2fr;
+		gap: .4rem;
+		padding: .85rem .8rem;
+		min-height: calc(3.6rem + 1px);
+		border-bottom: 1px solid rgba(214, 232, 255, 0.16);
+
+		&:last-of-type {
+			border-bottom: 0;
+		}
+
+		.config-name {
+			margin-top: .3em;
+			letter-spacing: 0.12em;
+			color: #eef3fc;
+		}
+
+		&:hover {
+			background: linear-gradient(90deg, rgba(214, 232, 255, 0.1), transparent 76%);
+		}
+	}
+	.config {
+		.config-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1em;
+		}
+
+		.config-btns {
+			flex: 1;
+			display: flex;
+			gap: 6px;
+			flex-wrap: wrap;
+
+			.config-btn {
+				min-width: 110px;
+
+				&:has(> svg) {
+					padding-left: .6em;
+				}
+			}
+		}
+
+		.config-range {
+			width: min(420px, 100%);
+			display: flex;
+			gap: .4em;
+			align-items: center;
+			min-height: 2.1rem;
+
+			input[type="range"] {
+				appearance: none;
+				width: 100%;
+				height: 2px;
+				background: linear-gradient(90deg, rgba(232, 242, 255, 0.92) var(--fill, 50%), rgba(186, 212, 252, 0.28) var(--fill, 50%));
+				box-shadow: 0 0 8px rgba(196, 222, 255, 0.28);
+				cursor: pointer;
+				border: 0;
+				border-radius: 2px;
+
+				&:hover {
+					background: linear-gradient(90deg, #ffffff var(--fill, 50%), rgba(202, 222, 255, 0.38) var(--fill, 50%));
+				}
+
+				&::-webkit-slider-thumb {
+					@include range-thumb;
+				}
+				&::-moz-range-thumb {
+					@include range-thumb;
+				}
+			}
+			.icon {
+				display: flex;
+				font-size: 1.2em;
+				&.btn {
+					padding: .2em;
+					border-radius: 3px;
+					transition: .1s ease-in-out;
+
+					.off {
+						color: var(--off-color);
+					}
+
+					&:hover, &:focus-visible, .keyboard-navigating &:focus {
+						box-shadow: var(--selected-shadow);
+					}
+				}
+			}
+		}
+
+		.text-speed-preview {
+			display: grid;
+			padding: .3rem .8rem;
+			background: rgb(0 0 0 / 40%);
+			border-radius: 3px;
+			font-size: .95em;
+
+			& > * {
+				grid-area: 1 / 1;
+			}
+			.placeholder {
+				visibility: hidden;
+			}
+		}
+
+		.bilingual-color-opt {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.42em;
+
+			.color-dot {
+				width: 0.72em;
+				height: 0.72em;
+				border-radius: 50%;
+				border: 1px solid rgba(0, 0, 0, 0.45);
+				box-shadow: 0 0 4px rgba(255, 255, 255, 0.35);
+				flex: none;
+			}
+		}
+
+		.bilingual-preview {
+			width: min(520px, 100%);
+			padding: 0.55rem 0.9rem;
+			background: rgba(0, 0, 0, 0.48);
+			border: 1px solid rgba(206, 224, 255, 0.22);
+			border-radius: 3px;
+			font-family: var(--game-font), sans-serif;
+			font-size: 1.05em;
+
+			.bilingual-preview-top {
+				font-size: var(--bilingual-size, 72%);
+				color: var(--bilingual-color, #b9c6d6);
+				line-height: 1.42;
+				margin-bottom: 0.08em;
+				text-shadow: 0.8px 0.8px 1px #000, -0.8px -0.8px 1px #000;
+
+				&[lang="ja"] {
+					font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", var(--game-font), sans-serif;
+				}
+
+				ruby {
+					ruby-position: over;
+					ruby-align: center;
+				}
+
+				rt {
+					font-size: 0.56em;
+					line-height: 1.05;
+					opacity: 0.94;
+				}
+			}
+
+			&.has-furigana .bilingual-preview-top {
+				line-height: 1.88;
+				padding-top: 0.14em;
+			}
+
+			.bilingual-preview-main {
+				color: #ffffff;
+				line-height: 1.5;
+				text-shadow: 0.8px 0.8px 1px #000, -0.8px -0.8px 1px #000;
+			}
+		}
+
+		.erase {
+			color: var(--off-color);
+			&:hover, &:focus-visible, .keyboard-navigating &:focus {
+				box-shadow: 0 0 0 1px rgb(255 0 0) inset, 0 0 90px 0 rgb(255 0 0 / 0.3) inset;
+			}
+		}
+	}
+
+	.key-map {
+		.config-actions {
+			display: flex;
+			flex-wrap: wrap;
+			column-gap: 8px;
+			row-gap: 6px;
+			align-self: center;
+			align-items: center;
+		}
+		.shortcut {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			background: hsl(222 100% 6% / 55%);
+			border: 1px solid var(--separator);
+			border-radius: 3px;
+		}
+		.keyboard .key {
+			border: 1px solid var(--theme-panel-border);
+			border-bottom-width: 2px;
+			background: linear-gradient(180deg, hsl(215 80% 20% / 70%), hsl(222 90% 10% / 70%));
+			gap: 6px;
+		}
+		.gamepad {
+			border-radius: 2em;
+			.key {
+				gap: 6px;
+			}
+		}
+		.key {
+			padding: 6px 12px;
+			font-size: .95em;
+			height: calc(2.1rem - 2px);
+			min-width: 36px;
+			letter-spacing: .5px;
+			border-radius: inherit;
+			text-transform: uppercase;
+			white-space: nowrap;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			svg {
+				font-size: 1.4em;
+			}
+		}
+		.info {
+			color: var(--text-muted);
+			text-transform: none;
+			font-size: .9em;
+			padding-right: 8px;
+		}
+	}
+
+	.font-selector {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		flex-wrap: wrap;
+
+		.config-input-wrapper {
+			flex: 1;
+			width: 226px;
+		}
+
+		.config-input {
+			width: 100%;
+			padding: 0 .8em;
+			font-size: .9em;
+			border: 1px solid var(--theme-panel-border);
+			border-radius: 0;
+			background: rgba(0 0 0 / .4);
+			color: var(--text-color);
+			height: 2.1rem;
+			transition: border-color 0.2s, box-shadow 0.2s;
+
+			&::-webkit-calendar-picker-indicator {
+				display: none !important;
+			}
+
+			&:focus {
+				outline-color: transparent;
+				border-color: var(--theme-cyan);
+				box-shadow: var(--theme-glow);
+			}
+
+			&::placeholder {
+				color: var(--text-muted);
+			}
+
+			&.loading {
+				opacity: 0.7;
+			}
+		}
+
+		.font-reset-btn {
+			font-size: .9em;
+		}
+	}
+
+	.config-reset {
+		margin-top: 1em;
+		display: flex;
+		justify-content: flex-end;
+
+		.btn {
+			min-width: 110px;
+		}
+	}
+
+	@include mobile-landscape {
+		.tabs {
+			flex-direction: column;
+
+			.tab {
+				width: 100%;
+			}
+		}
+	}
+	@include mobile-portrait {
+		section {
+			padding-inline: 0;
+		}
+		.sub {
+			padding-inline: 0;
+			margin-inline: 0;
+			.title {
+				padding-inline: 1rem;
+			}
+		}
+		.config, .key-map {
+			padding: 1.2rem;
+			grid-template-columns: 1fr;
+			min-height: auto;
+
+			.config-actions {
+				margin-inline: 1rem;
+			}
+		}
+		.config {
+			.config-btns {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+			}
+			.config-range {
+				justify-content: center;
+			}
+			.font-selector {
+				flex: 1;
+				.config-input-wrapper {
+					width: unset;
+				}
+			}
+		}
+		.config-reset {
+			justify-content: center;
+			margin-bottom: 2em;
+		}
+	}
+}
+
+.config-modal {
+	.modal-content {
+		h2 {
+			margin-top: 0;
+			font-size: 1.4em;
+			font-weight: 600;
+			letter-spacing: .5px;
+			color: var(--color-link);
+		}
+	}
+
+	b {
+		font-weight: 600;
+	}
+
+	.comparison {
+		margin-top: 2em;
+		display: flex;
+		justify-content: space-evenly;
+		gap: 8px;
+
+		.comparison-container {
+			display: flex;
+			width: min(260px, 100%);
+			place-self: center;
+			overflow: hidden;
+			border-radius: 2px;
+		}
+		
+		img {
+			width: 100%;
+			object-fit: contain;
+		}
+
+		.blurred {
+			filter: blur(1em);
+		}
+	}
+}

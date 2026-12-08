@@ -1,0 +1,8 @@
+monocro off
+wavestop
+playstop
+bg "bg/bg_06b",crossfade,1500
+`　今天也閒得無聊，就這麼上完了課。@
+br
+`　接著我要[line=3]
+\

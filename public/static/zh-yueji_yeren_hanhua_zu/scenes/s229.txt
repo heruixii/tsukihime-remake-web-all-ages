@@ -1,0 +1,19 @@
+monocro off
+playstop
+wavestop
+bg "bg/bg_01b",lcartain,800
+`　走出校门。@
+`　从这里开始，各自回家的方向就不同了。@
+br
+ld c,"tachi/cel_t03",crossfade,800
+`「那么就在这里说再见了。@总觉得一转眼就到了」@
+`　……同感。@学校如果能再大点就好了，我是真心这么想的。
+\
+`「那么再见了，学姐，明天见」@
+ld c,"tachi/cel_t04",crossfade,400
+`「嗯，明天在学校见吧」@
+cl c,lshutter,800
+`　笑着回答，学姐朝反方向走去。@
+`　目送她离开以后，我走上回家的路。
+\
+bg #000000,lcartain,1500

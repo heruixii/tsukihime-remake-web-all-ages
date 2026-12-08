@@ -1,0 +1,275 @@
+@use '@tsukiweb/common/ui-core/styles/_mixins.scss' as *;
+
+@property --extra-bleed {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+#extra {
+	@include page-container;
+	container-type: inline-size;
+	display: grid;
+	grid-template-columns: 12.5rem 1fr;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	grid-template-areas:
+		"extra-header extra-header"
+		"extra-menu extra-content"
+		"extra-footer extra-footer";
+	padding: 0;
+	isolation: isolate;
+
+	/* Full-bleed 2000 Original Tsukihime Dusk Cloudscape (homage to gallery1.jpg & endlist.jpg) */
+	.extra-dusk-bg {
+		position: fixed;
+		inset: 0;
+		z-index: -2;
+		background-color: #19132c;
+		background-image:
+			linear-gradient(180deg, rgba(16, 12, 34, 0.34) 0%, rgba(16, 12, 34, 0.16) 45%, rgba(12, 10, 28, 0.44) 100%),
+			url('/res/ui/ui_bg_dusk_clouds.webp');
+		background-size: cover;
+		background-position: center;
+		pointer-events: none;
+	}
+
+	.extra-menu .page-title {
+		margin-top: var(--page-padding);
+		font-size: 2.15rem;
+		white-space: normal;
+	}
+
+	.extra-header {
+		grid-area: extra-header;
+		padding-inline: var(--page-padding);
+	}
+
+	.extra-footer {
+		grid-area: extra-footer;
+		background: linear-gradient(180deg, transparent, rgba(12, 10, 28, 0.68));
+	}
+
+	.extra-menu {
+		grid-area: extra-menu;
+		display: flex;
+		padding-right: 0;
+		flex-direction: column;
+		position: relative;
+		padding-left: env(safe-area-inset-left, 0px);
+
+		&::before {
+			content: "";
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: calc((100cqw - 100vw) / 2);
+			right: 0;
+			z-index: -1;
+			background: linear-gradient(90deg, rgba(14, 12, 34, 0.62) 0%, rgba(18, 15, 42, 0.34) 100%);
+			border-right: 1px solid rgba(242, 238, 255, 0.24);
+		}
+
+		.menus {
+			flex: 1;
+			margin-top: 1.8em;
+			padding-left: var(--page-padding);
+			padding-right: .6rem;
+			display: flex;
+			flex-direction: column;
+
+			.menu-item {
+				font-family: var(--ui-font);
+				font-size: 1.15em;
+				font-weight: 400;
+				letter-spacing: 0.2em;
+				width: fit-content;
+				margin-block: .52em;
+				text-align: left;
+				padding: 0.22em 0.4em 0.22em 1.25em;
+				color: rgba(242, 240, 252, 0.78);
+
+				&:hover, &:focus-visible, .keyboard-navigating &:focus {
+					color: #ffffff;
+					transform: none;
+				}
+				&::before {
+					content: "";
+					position: absolute;
+					left: 0;
+					top: 50%;
+					right: auto;
+					bottom: auto;
+					width: .42em;
+					height: .42em;
+					margin: 0;
+					rotate: 45deg;
+					translate: 0 -50%;
+					border: 1px solid rgba(245, 240, 255, 0.68);
+					background: transparent;
+					opacity: .65;
+					letter-spacing: 0;
+					transition: .2s;
+				}
+				&:hover::before, &:focus-visible::before {
+					opacity: 1;
+					border-color: #ffffff;
+					box-shadow: 0 0 8px rgba(255, 244, 224, 0.7);
+				}
+				&.active, &[aria-selected="true"] {
+					color: #ffffff;
+					text-shadow: 0 0 12px rgba(255, 236, 206, 0.55);
+				}
+				&.active::before, &[aria-selected="true"]::before {
+					opacity: 1;
+					background: #ffffff;
+					border-color: #ffffff;
+					box-shadow: 0 0 10px rgba(255, 238, 210, 0.85);
+				}
+			}
+
+			.extra-unlock-toggle {
+				margin-top: 1.25rem;
+				padding: 0.45em 0.72em;
+				font-family: var(--ui-font);
+				font-size: 0.78em;
+				letter-spacing: 0.06em;
+				color: rgba(248, 228, 184, 0.92);
+				background: rgba(18, 26, 58, 0.62);
+				border: 1px solid rgba(238, 206, 148, 0.52);
+				border-radius: 4px;
+				cursor: pointer;
+				text-align: center;
+				transition: 0.18s;
+
+				&:hover, &:focus-visible {
+					color: #ffffff;
+					background: rgba(34, 52, 108, 0.82);
+					border-color: rgba(250, 226, 174, 0.92);
+					box-shadow: 0 0 10px rgba(244, 212, 152, 0.32);
+				}
+				&.unlocked {
+					color: #c8f7dc;
+					background: rgba(16, 62, 46, 0.65);
+					border-color: rgba(110, 231, 183, 0.68);
+				}
+			}
+		}
+		.page-title, .back-action {
+			display: none;
+		}
+		.back-action {
+			padding: .35rem var(--page-padding) calc(.35rem + var(--safe-area-max-inset-bottom));
+		}
+	}
+
+	.extra-content {
+		--extra-bleed: max(0px, (100vw - 100cqw) / 2);
+		grid-area: extra-content;
+		margin-right: calc(-1 * var(--extra-bleed));
+		min-width: 0;
+		min-height: 0;
+		display: grid;
+	}
+
+	#gallery, #endings, #plus-disc {
+		height: 100%;
+		overflow-y: auto;
+		clip-path: inset(0);
+		scrollbar-gutter: stable;
+		padding-top: .5rem;
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+	}
+
+	.extra-switcher, .extra-unlock-mobile {
+		display: none;
+	}
+
+	@include mobile-portrait {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: 1fr min-content;
+		grid-template-areas:
+			"extra-content"
+			"extra-footer";
+
+		.extra-header, .extra-menu {
+			display: none;
+		}
+
+		.extra-footer > :has(> .extra-switcher) {
+			flex: 1;
+			min-width: 0;
+			height: auto;
+			gap: 0.45rem;
+		}
+		.extra-switcher {
+			display: flex;
+			flex: 1;
+		}
+		.extra-unlock-mobile {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex: none;
+			padding: 0.34rem 0.65rem;
+			font-family: var(--ui-font);
+			font-size: 0.8rem;
+			letter-spacing: 0.05em;
+			white-space: nowrap;
+			color: rgba(248, 228, 184, 0.96);
+			background: rgba(18, 26, 58, 0.72);
+			border: 1px solid rgba(238, 206, 148, 0.56);
+			border-radius: 4px;
+			cursor: pointer;
+
+			&.unlocked {
+				color: #c8f7dc;
+				background: rgba(16, 62, 46, 0.75);
+				border-color: rgba(110, 231, 183, 0.72);
+			}
+		}
+	}
+
+	@include mobile-landscape {
+		grid-template-columns: minmax(156px, min-content) 1fr;
+		grid-template-rows: minmax(0, 1fr);
+		grid-template-areas: "extra-menu extra-content";
+
+		.extra-header, .extra-footer {
+			display: none;
+		}
+		.extra-menu {
+			font-size: .82em;
+			min-height: 0;
+
+			.page-title {
+				display: block;
+				contain: inline-size;
+				width: auto;
+				font-size: 1.55rem;
+				overflow-wrap: anywhere;
+				text-wrap: balance;
+			}
+			.back-action {
+				display: flex;
+			}
+
+			.menus {
+				min-height: 0;
+				margin-top: 0.4rem;
+				overflow-x: hidden;
+				overflow-y: auto;
+				-webkit-mask-image: linear-gradient(180deg, transparent, black .6rem, black calc(100% - .6rem), transparent);
+				mask-image: linear-gradient(180deg, transparent, black .6rem, black calc(100% - .6rem), transparent);
+
+				@media (pointer: coarse) {
+					scrollbar-width: none;
+					&::-webkit-scrollbar {
+						display: none;
+					}
+				}
+			}
+		}
+	}
+}

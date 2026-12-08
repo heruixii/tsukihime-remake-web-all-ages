@@ -1,0 +1,55 @@
+.ffw {
+	position: absolute;
+	top: .8em;
+	right: 1.2em;
+	font-size: 1rem;
+	pointer-events: none;
+
+	svg {
+		width: 64px;
+		height: 56px;
+		fill: url(#gradient-ffw);
+		filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.5));
+		animation: ffw-pulse 0.75s ease-in-out infinite alternate;
+	}
+}
+@keyframes ffw-pulse {
+	from {
+		transform: scale(1);
+		opacity: 0.8;
+	}
+	to {
+		transform: scale(1.1);
+		opacity: 1;
+	}
+}
+
+.cursor {
+	--size: 1em;
+	width: var(--size);
+	height: var(--size);
+	margin-left: .3em;
+	margin-top: .42em;
+	position: absolute;
+
+	&.hide {
+		opacity: 0;
+		visibility: hidden;
+		animation-play-state: paused !important;
+	}
+
+	img {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+}
+
+.adv-frame {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}

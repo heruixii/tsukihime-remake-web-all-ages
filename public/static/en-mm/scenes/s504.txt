@@ -1,0 +1,246 @@
+bg "bg/bg_17b",notrans,0
+playstop
+wavestop
+\
+bg #000000,lcartain,800
+bg "bg/bg_18c",lcartain,800
+play "*5"
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+eroskip 164
+\
+\
+\
+bg #000000,lshutter,400
+bg "bg/bg_18c",lshutter,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #000000,lshutter,400
+\
+\
+\
+\
+\
+\
+\
+\
+bg #000000,lshutter,400
+bg "bg/bg_18c",lshutter,400
+\
+\
+\
+\
+bg #000000,lshutter,400
+\
+\
+\
+\
+\
+\
+\
+bg #000000,lshutter,400
+bg "bg/bg_18c",lshutter,400
+\
+\
+\
+\
+\
+bg #000000,lshutter,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #000000,crossfade,400
+bg "bg/bg_18c",crossfade,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #ffffff,crossfade,400
+\
+bg "bg/bg_18c",lshutter,800
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg "bg/bg_18c",crossfade,800
+\
+\
+\
+\
+\
+\
+\
+bg #000000,crossfade,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg "bg/bg_18b",crossfade,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #000000,crossfade,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #ffffff,crossfade,800
+playstop
+bg "bg/bg_18b",crossfade,400
+\
+\
+\
+\
+\
+\
+`"[line=5]Ha, haha."@
+` I start to laugh.@
+` I am carrying a bomb called Roa, but I don't even feel worried about that now.@
+br
+` …… The person who I thought I lost so many times is here with me now.@
+` As long as she is here, there's nothing to be worried about.
+\
+` I embraced her at school.@
+` But that was more out of sadness than love.@
+br
+` But this is different.@
+` This is only love.@
+` I love her so much, I almost want her to just stay here.
+\
+bg #000000,lshutter,400
+bg "bg/bg_18b",lshutter,400
+` …… In the end, the two of us ended up in bed, staring up at the ceiling without sleeping.@
+br
+` If I said something, I'm sure I would not let her go.@
+` So, without speaking, I just felt her breathing and her warmth next to mine.@
+` When morning came, she left the bed.
+\
+bg "bg/bg_18a",lshutter,400
+ld c,"tachi/cel_t01b",crossfade,400
+`"I'm going.@ I'll be back as soon as I can, so please don't leave the room, okay?"@
+br
+` It seems like she's bought enough food to last two weeks.@
+` I'll leave aside the fact that most of it seems to be curry.
+\
+`"Please don't run off with some floozy while I'm gone.@ I get really jealous."@
+cl c,lshutter,1500
+` She says a scary thing with a deep smile, and exits the room.@
+br
+` It's before five o'clock in the morning.@
+` This is how the last Monday in October began.@
+bg #000000,crossfade,800
+!w3000

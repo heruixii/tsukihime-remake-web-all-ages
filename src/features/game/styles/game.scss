@@ -1,0 +1,120 @@
+@use './layer-text';
+@use './layer-menu';
+@use './layer-save-config';
+@use './layer-history';
+@use './layer-skip';
+@use './layer-choices';
+
+:root {
+	--transition-time: 0.2s;
+	--transition: all var(--transition-time) ease-out;
+	--text-bg: linear-gradient(90deg,
+		rgba(2, 6, 18, 0.22) 0%,
+		rgba(2, 6, 18, 0.50) 6%,
+		rgba(2, 6, 18, 0.58) 12%,
+		rgba(2, 6, 18, 0.58) 88%,
+		rgba(2, 6, 18, 0.50) 94%,
+		rgba(2, 6, 18, 0.22) 100%);
+	--text-bg-portrait: linear-gradient(90deg,
+		rgba(2, 6, 18, 0.56) 0%,
+		rgba(2, 6, 18, 0.56) 100%);
+	--menu-button-bg: rgba(8, 28, 78, 0.85);
+	--gradient-layer: linear-gradient(180deg, rgba(3, 12, 38, 0.94), rgba(8, 26, 72, 0.92));
+	--transparent-layer: rgba(3, 12, 38, 0.86);
+	--history-separator: linear-gradient(90deg, transparent 0%, rgba(212, 228, 255, 0.65) 50%, transparent 100%);
+	--textbox-adv-bg: linear-gradient(180deg, rgba(3, 10, 32, 0.82) 0%, rgba(5, 16, 48, 0.9) 100%);
+}
+
+.progress-panel {
+	.row, .ending-list {
+		height: 100%;
+		display: flex;
+		align-items: center;
+		gap: .2em;
+		font-weight: 500;
+
+		.badge {
+			height: 100%;
+			width: auto;
+		}
+	}
+
+	.flags-list {
+		display: flex;
+		gap: 4px;
+		flex-wrap: wrap;
+		align-items: end;
+		.badge {
+			height: 34px;
+			width: auto;
+		}
+	}
+}
+
+.window {
+	color: var(--text-color);
+	display: flex;
+	background-color: #000;
+	isolation: isolate;
+
+	.layer {
+		width: 100%;
+		height: 100%;
+		position: absolute;
+		inset: 0;
+		isolation: isolate;
+	}
+	#layer-graphics {
+		z-index: 0;
+		overflow: hidden;
+		pointer-events: none;
+		container-type: inline-size;
+
+		.blur {
+			filter: blur(80px) brightness(0.4);
+		}
+	}
+	#layer-text {
+		@extend %layer-text;
+	}
+	#layer-choices {
+		@extend %layer-choices;
+	}
+	#layer-menu {
+		@extend %layer-menu;
+	}
+	#layer-save, #layer-config {
+		@extend %layer-save-config;
+	}
+	#layer-history {
+		@extend %layer-history;
+	}
+	#skip-layer {
+		@extend %layer-skip;
+	}
+
+	.menu-button {
+		display: none;
+	}
+	// touch / mobile screens
+	@media not all and (hover: hover) and (pointer: fine) {
+		.menu-button {
+			display: flex;
+			position: absolute;
+			bottom: min(3em, 10vh);
+			right: 0;
+			z-index: 3;
+			background-color: var(--menu-button-bg);
+			border: 1px solid rgba(208, 226, 255, 0.34);
+			border-right: 0;
+			padding: 16px 5px;
+			border-radius: 4px 0 0 4px;
+			opacity: .62;
+			transition: var(--transition);
+
+			&:hover {
+				opacity: 1;
+			}
+		}
+	}
+}

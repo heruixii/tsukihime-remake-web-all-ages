@@ -1,0 +1,186 @@
+// Tsukihime Remake (2021 Visual Mode) + 2000 Original Tsukihime Reading Harmony
+// Strictly preserves 16:9 sprite anchors under body.remake-mode and harmonizes reading layers & toast.
+
+@keyframes remake-toast-in {
+	from {
+		opacity: 0;
+		transform: translateY(-8px) scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+.remake-toast {
+	position: fixed;
+	top: max(16px, calc(env(safe-area-inset-top, 0px) + 10px));
+	right: max(16px, calc(env(safe-area-inset-right, 0px) + 10px));
+	z-index: 9999;
+	pointer-events: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 16px;
+	border-radius: 2px;
+	font-family: var(--ui-font, "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif);
+	font-size: 0.88rem;
+	font-weight: 400;
+	letter-spacing: 0.12em;
+	color: #eef3fc;
+	background: linear-gradient(135deg, rgba(4, 15, 48, 0.92), rgba(10, 32, 86, 0.88));
+	border: 1px solid rgba(206, 224, 255, 0.44);
+	box-shadow:
+		0 10px 28px rgba(0, 4, 18, 0.62),
+		inset 0 1px 0 rgba(226, 238, 255, 0.2);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	animation: remake-toast-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+	&__dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		flex: none;
+	}
+
+	&.is-remake .remake-toast__dot {
+		background: #dceaff;
+		box-shadow: 0 0 8px rgba(214, 232, 255, 0.9), 0 0 14px rgba(128, 174, 245, 0.65);
+	}
+
+	&.is-original {
+		border-color: rgba(229, 195, 135, 0.5);
+
+		.remake-toast__dot {
+			background: #e5c387;
+			box-shadow: 0 0 8px rgba(229, 195, 135, 0.78);
+		}
+	}
+}
+
+body.remake-mode {
+	--remake-cjk-font: var(--game-font), "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", serif;
+
+	// 16:9 Sprite Anchor Transforms on <img> only (leaves div.l/c/r .rocket & .quake untouched)
+	.graphics {
+		div.l, div.c, div.r {
+			img.remake-sprite {
+				height: inherit;
+				max-height: var(--remake-max-h, 94%);
+				width: auto;
+				max-width: none;
+				object-fit: contain;
+				transform: translate(var(--remake-offset-x, 0%), var(--remake-offset-y, 0%)) scale(var(--remake-scale, 1));
+				transform-origin: bottom center;
+			}
+		}
+	}
+
+	// Stage & In-game UI — Old-Tsukihime Serene NVL / ADV / Choices Harmony
+	.window {
+		background-color: #02050d;
+
+		// NVL & ADV Textboxes
+		#layer-text {
+			background-image: linear-gradient(
+				180deg,
+				rgba(2, 6, 18, 0.36) 0%,
+				rgba(2, 7, 20, 0.56) 16%,
+				rgba(2, 7, 20, 0.58) 84%,
+				rgba(2, 6, 18, 0.42) 100%
+			);
+			backdrop-filter: none;
+			-webkit-backdrop-filter: none;
+
+			.text-container {
+				font-family: var(--remake-cjk-font);
+				line-height: 1.96;
+				letter-spacing: 0.05em;
+				color: #f4f7ff;
+				text-shadow:
+					0 1px 2px rgba(0, 0, 0, 0.96),
+					0 0 8px rgba(0, 4, 14, 0.85);
+			}
+
+			&.adv {
+				max-width: min(1140px, 90%);
+				bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+				background: linear-gradient(
+					180deg,
+					rgba(3, 10, 32, 0.78) 0%,
+					rgba(4, 15, 44, 0.88) 100%
+				);
+				backdrop-filter: blur(6px);
+				-webkit-backdrop-filter: blur(6px);
+				border-top: 1px solid rgba(224, 238, 255, 0.58);
+				border-bottom: 1px solid rgba(224, 238, 255, 0.24);
+				border-inline: 0;
+				border-radius: 0;
+				box-shadow: 0 10px 30px rgba(0, 2, 10, 0.65);
+
+				> svg[class*="adv-frame"] {
+					opacity: 0;
+				}
+
+				.text-container {
+					padding: 1.1rem 1.85rem;
+					line-height: 1.88;
+				}
+			}
+		}
+
+		// Choices Overlay — Old-Tsukihime Dark Night Mist + 1px Moonlight Hairlines
+		#layer-choices {
+			background: radial-gradient(
+				ellipse 78% 68% at 50% 50%,
+				rgba(2, 8, 26, 0.44),
+				rgba(1, 5, 16, 0.78)
+			);
+			backdrop-filter: blur(3px);
+			-webkit-backdrop-filter: blur(3px);
+			font-family: var(--remake-cjk-font);
+
+			ul li button {
+				font-family: var(--remake-cjk-font);
+				letter-spacing: 0.14em;
+				background: linear-gradient(
+					90deg,
+					transparent 0%,
+					rgba(4, 14, 42, 0.8) 14%,
+					rgba(7, 22, 62, 0.84) 50%,
+					rgba(4, 14, 42, 0.8) 86%,
+					transparent 100%
+				);
+				transition:
+					color 0.24s ease-out,
+					letter-spacing 0.24s ease-out,
+					box-shadow 0.24s ease-out,
+					background 0.24s ease-out;
+
+				&:not(:disabled):is(:hover, :focus-visible) {
+					letter-spacing: 0.18em;
+					background: linear-gradient(
+						90deg,
+						transparent 0%,
+						rgba(16, 52, 126, 0.82) 16%,
+						rgba(24, 68, 156, 0.86) 50%,
+						rgba(16, 52, 126, 0.82) 84%,
+						transparent 100%
+					);
+					box-shadow: 0 0 24px rgba(176, 208, 255, 0.26);
+				}
+			}
+		}
+
+		// History Panel
+		#layer-history #history {
+			background: none;
+			backdrop-filter: none;
+
+			.text-container {
+				font-family: var(--remake-cjk-font);
+			}
+		}
+	}
+}

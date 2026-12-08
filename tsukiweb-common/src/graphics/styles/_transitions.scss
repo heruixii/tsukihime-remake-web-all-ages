@@ -1,0 +1,103 @@
+@use "sass:math";
+
+$shutter-size: 25px;
+
+@property --progress {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes progress { to { --progress: 1; } }
+
+[data-effect] {
+	animation: var(--transition-time) linear forwards;
+	--step: calc(var(--progress) + var(--phase-offset));
+}
+[data-phase="in"]  { --phase-offset: -1; }
+[data-phase="out"] { --phase-offset: 0; }
+
+[data-dir="l"] { --dx: 1;  --dy: 0;  --axis: to right; }
+[data-dir="r"] { --dx: -1; --dy: 0;  --axis: to right; }
+[data-dir="t"] { --dx: 0;  --dy: 1;  --axis: to bottom; }
+[data-dir="b"] { --dx: 0;  --dy: -1; --axis: to bottom; }
+
+//_________________________________crossfade____________________________________
+
+[data-effect="crossfade"][data-phase="in"],
+[data-effect="fade"][data-phase="in"]       { animation-name: fade-in; }
+[data-effect="crossfade"][data-phase="out"] { animation-name: fade-out; }
+
+[data-crossfade-mask] img {
+	mask-image: var(--from-image), var(--to-image);
+	mask-size: cover;
+	mask-composite: intersect;
+}
+
+//___________________________________scroll_____________________________________
+
+[data-effect="scroll"] {
+	animation-name: progress;
+	mask-image: linear-gradient(var(--axis),
+		transparent 20%, #fff 40%, #fff 60%, transparent 80%);
+	mask-size: 500% 500%;
+	mask-position:
+		calc(50% + 50% * var(--dx) * var(--step))
+		calc(50% + 50% * var(--dy) * var(--step));
+}
+
+//__________________________________shutter_____________________________________
+
+[data-effect="shutter"] {
+	$stripes: linear-gradient(var(--axis), transparent 50%, #fff 50%);
+	animation-name: progress;
+	mask-image: $stripes, $stripes;
+	mask-size: $shutter-size * 2 $shutter-size * 2;
+	mask-composite: exclude;
+	mask-position: 0 0,
+		calc($shutter-size * (1 + var(--dx) * var(--step)))
+		calc($shutter-size * (1 + var(--dy) * var(--step)));
+}
+
+//______________________________circle, explosion_______________________________
+
+$circle-radius: math.div(6 * 0.25, math.sqrt(2)) * 100cqw;
+
+[data-effect="circle"]    { --origin: 50% 100%; }
+[data-effect="explosion"] { --origin: 20% 50%; }
+
+:is([data-effect="circle"], [data-effect="explosion"])[data-phase="in"] {
+	animation-name: progress;
+	mask-image: radial-gradient(circle at var(--origin),
+		#fff calc(var(--progress) * $circle-radius),
+		transparent calc(var(--progress) * $circle-radius * 2));
+	opacity: min(1, var(--progress) * 2);
+}
+
+//____________________________________quake_____________________________________
+
+@keyframes quake {
+	0% { transform: translate(0, 0); }
+	25% { transform: translate(calc(-1 * var(--quake-x)), calc(-1 * var(--quake-y))); }
+	75% { transform: translate(var(--quake-x), var(--quake-y)); }
+	100% { transform: translate(0, 0); }
+}
+
+.quake {
+	animation: quake var(--quake-time) linear forwards;
+}
+
+//____________________________________rocket____________________________________
+
+@keyframes rocket {
+	to {
+		transform: translateY(var(--rocket-my)) scale(var(--rocket-magnify));
+		opacity: var(--rocket-opacity);
+	}
+}
+
+.rocket {
+	animation: rocket var(--rocket-duration) ease-in-out forwards;
+}

@@ -1,0 +1,63 @@
+monocro off
+wave se_03
+bg "bg/bg_06a",notrans,0
+play "*3"
+ld c,"tachi/osiete",lcartain,800
+!w1000
+cl c,lcartain,800
+ld r,"tachi/cel_t20",tshutter,800
+`　Merci！@
+`　恭喜！@希耶尔小姐的Good End达成！@
+br
+`　……、诶？@
+`　…………咦？@
+`　…………咦咦咦？？@
+`　等一下！@
+`　这算什么啊。@
+`　这个结局算是怎么一回事啊！
+\
+ld l,"tachi/ark_t30",crossfade,800
+`「………………………………潜行潜行」@
+br
+`　站住！@不许动，偷腥猫[line=4]！@
+bg #ffffff,crossfade,%smooth
+wait 100
+bg "bg/bg_06a",crossfade,%smooth
+wave se_10
+quakey 1,50
+!w1000
+ld l,"tachi/ark_t31a",crossfade,800
+br
+`「痛痛痛—，反对暴力啊—。@希耶尔老师动不动就体罚，这样不好哟—」
+\
+bg #ffffff,crossfade,%smooth
+wait 100
+bg "bg/bg_06a",crossfade,%smooth
+wave se_10
+quakey 1,50
+ld r,"tachi/cel_t20",lshutter,400
+`[line=4]驳回。@
+`　……啊啊真是的，那个！@
+`　每名女主角都有两种结局。@
+`　这是希耶尔小姐的Good End。@
+`　请退回到稍早一些的选项，选择另一种故事！@
+`　那会是True End！
+\
+`　啊、还有一点。@
+`　希耶尔小姐和爱尔奎特的路线是表路线，还有完全不同的里路线存在。@
+`　那是以秋叶小姐为代表的『远野家』路线。@
+`　其中的选择方法不太容易明白，所以以下是线索。
+\
+`　第一天，请不要主动去见希耶尔小姐。@
+br
+`　午休时最好留在教室。@
+br
+`　而且最重要的是。@
+`　远野君要是没见到那个叫尼禄的吸血鬼的话，就不会发生这样的事了。@
+`　所以，先从事情的起因着手。@
+`　在那个时候只要不试着做那件事，接下来的剧情应该就会完全不同。@
+br
+`　那么，我们在本篇中再会吧！
+\
+bg #000000,crossfade,800
+playstop

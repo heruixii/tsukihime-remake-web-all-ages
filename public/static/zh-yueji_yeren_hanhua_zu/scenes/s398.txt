@@ -1,0 +1,222 @@
+playstop
+wavestop
+bg "bg/bg_40d",notrans,0
+`[line=3]今天晚上要是不睡就可以了。@
+br
+`「……是啊。@今天晚上不睡觉的话，如果[line=2]」@
+`　明天，要是又出现了新的受害者，就说明我和杀人事件毫无关系了。
+\
+`「[line=4]好」@
+`　这个方法，在某些地方有一些微妙的偏差，这我也清楚。@
+`　就这样一直醒着，等待着我不认识的某个人被杀死，怎么想也觉得很奇怪。@
+`「[line=3]但是，除了这个以外我还能做些什么吗」@
+`　对于我[line=3]对于连自己的记忆都没把握的我来讲，没有什么别的办法了。@
+br
+`[line=3]无论如何。@
+`　除了今天晚上不睡觉，也不做梦，一直等到早上之外，也没有其他方法了。
+\
+bg #000000,crossfade,800
+bg "bg/bg_40d",crossfade,800
+br
+br
+br
+`[line=4]过了一个小时。@
+`　意识，还很清醒。
+\
+bg #000000,crossfade,800
+bg "bg/bg_40d",crossfade,800
+br
+br
+br
+br
+br
+`[line=4]又过了一小时。@
+`　意识，还很清醒。
+\
+bg #000000,crossfade,400
+bg "bg/bg_40d",crossfade,400
+br
+br
+br
+br
+br
+br
+br
+`[line=4]过了一小时。@
+`　意识　很清醒。
+\
+bg #000000,crossfade,%smooth
+wait 100
+bg "bg/bg_40d",crossfade,%smooth
+br
+br
+br
+br
+br
+br
+br
+br
+br
+`[line=4]时间，过了凌晨一点。@
+bg #000000,crossfade,%smooth
+wait 100
+bg "bg/bg_40d",crossfade,%smooth
+`　意识　还　很　清醒。
+\
+bg #000000,crossfade,400
+br
+br
+br
+br
+br
+br
+br
+br
+br
+br
+br
+`[line=4]再过，四个小时，就到早上。
+\
+bg #9c0120,crossfade,%smooth
+wait 100
+bg "bg/bg_40d",crossfade,%smooth
+`　……有点，不对劲。@
+`　意识　明明　清清楚楚地　还在。@
+bg #000000,crossfade,%smooth
+wait 100
+bg "bg/bg_40d",crossfade,%smooth
+`　……视野，渐渐地　闭合。@
+bg #9c0120,crossfade,%smooth
+wait 100
+bg "bg/bg_40d",crossfade,%smooth
+wait 100
+bg #000000,crossfade,%smooth
+bg "bg/bg_40d",crossfade,800
+br
+`　明明，非得醒着不可。@
+`　明明，还一点也不困。@
+`　为什么
+!w750
+`　为什么
+!w1350
+`　为什么
+!w1750
+`　身体　却这么地　渴望着　睡眠、呢[line=5]
+\
+bg #000000,tcartain,800
+!w2000
+!w3000
+waveloop se_11
+bg "bg/bg_26a",notrans,0
+`「嗬啊[line=3]嗬啊[line=3]嗬啊」
+\
+`　总觉得，有人在看着。@
+`　“我”。@
+`　转着布满血丝的眼睛，物色着过路的人。
+\
+br
+br
+br
+br
+br
+br
+`[line=3]是因为这个钟点吗。@
+`　　和昨夜比，路上一个人也没有。
+\
+`　……有人，在看着。@
+`　找不到。@
+`　今夜也，找不到要找的人。@
+br
+br
+br
+br
+textcolor #ff0000
+`　　　　焦躁　起来
+\
+textcolor #ffffff
+`「嗬啊[line=3]嗬啊[line=3]嗬啊[line=3]」
+\
+`　换个地方吧。@
+`　今夜，街上就算了。
+\
+bg "bg/bg_24c",crossfade,400
+`　踩着屋顶一栋一栋地过去，到了一片乱糟糟的地方。@
+`　……从一处格外高的屋顶上，望着下面的路。
+\
+br
+br
+br
+br
+br
+br
+br
+textcolor #ff0000
+`　　　　　不要看
+\
+textcolor #ffffff
+`「[line=3]有了」@
+`　一个人走在路上。@
+`　是女人。@
+`　这一次，千真万确
+`　是Akiha的话，就好了。
+\
+textcolor #ff0000
+br
+br
+br
+br
+br
+br
+br
+`　　　　　不要　看“我”
+\
+textcolor #ffffff
+`　不，不是也无所谓。@
+`　再一次。@
+`　再一次，想尝尝那种感觉[line=3]
+\
+bg #000000,notrans,0
+wave se_13
+bg "bg/ima_12b",lshutter,400
+`　从背后，尽量不伤到身体，杀了。@
+`　抓着头发，把Akiha的身体在地上拖着走。@
+bg "bg/bg_22c",lshutter,800
+`「嗬啊[line=3]嗬啊[line=3]嗬啊」@
+`　咬住Akiha的脖子，吸了血。@
+br
+`[line=3]没意思。@
+`　今夜的，没有昨夜的，那么好玩。@
+`　头发这么短，果然不是Akiha。
+\
+`「……没意思……！」@
+`　来气。@
+`　把尸体拆得支离破碎，气也一点没消。@
+`　冒牌货。@
+`　冒牌货，让人来气。
+\
+textcolor #ff0000
+br
+br
+br
+br
+br
+br
+br
+`　　　　　不要偷看
+\
+textcolor #ffffff
+`「嗬啊[line=3]嗬啊[line=3]嗬啊[line=3]」@
+br
+`　白白多费了体力。@
+`　天快亮了。@
+`　到了早上，志贵就会醒来。@
+br
+`「今夜，累了。@明天，再来吧」@
+`　嗯，这样好。@就这么办。
+\
+`　好了。@
+`　趁天还没亮，别让任何人发现，今天得回学校去[line=3]
+\
+bg #000000,crossfade,800
+wavestop
+!w3000

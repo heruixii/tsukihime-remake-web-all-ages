@@ -1,0 +1,236 @@
+@use '@tsukiweb/common/ui-core/styles/_mixins.scss' as *;
+
+/* ==========================================================================
+   2000 Original Tsukihime Ending List (homage to endlist.jpg)
+   Wide-tracked "E n d i n g   l i s t" + Staggered 1px Pure-White Ruler Lines
+   ========================================================================== */
+
+#endings {
+	padding-inline: var(--page-padding);
+	padding-right: calc(var(--page-padding) + var(--extra-bleed));
+
+	.ending-list-kicker {
+		text-align: center;
+		font-family: "Times New Roman", Georgia, var(--ui-font), serif;
+		font-size: clamp(0.95rem, 2.2vmin, 1.35rem);
+		font-weight: 400;
+		letter-spacing: 0.42em;
+		text-indent: 0.42em;
+		color: rgba(255, 250, 244, 0.92);
+		text-shadow: 0 1px 10px rgba(18, 10, 34, 0.85);
+		margin: 0.35rem 0 1.25rem;
+		user-select: none;
+	}
+
+	.endings-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+		max-width: 56rem;
+		width: 100%;
+		margin-inline: auto;
+		isolation: isolate;
+		flex-grow: 0;
+
+		/* Transform each SceneShortcut card into a poetic 2000 staggered horizontal ruler row */
+		> * {
+			height: auto !important;
+			min-height: 3.45rem;
+			width: min(36rem, 84%);
+			flex-direction: row !important;
+			align-items: center;
+			gap: 1rem;
+			padding: 0.42rem 0.9rem 0.58rem;
+			background: linear-gradient(90deg, rgba(16, 12, 36, 0.56) 0%, rgba(16, 12, 36, 0.28) 72%, transparent 100%) !important;
+			border: 0 !important;
+			border-bottom: 1px solid rgba(255, 252, 248, 0.82) !important;
+			border-radius: 0 !important;
+			overflow: visible !important;
+			box-shadow: none !important;
+			transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+
+			/* Iconic alternating horizontal stagger echoing endlist.jpg */
+			&:nth-child(odd) {
+				align-self: flex-start;
+			}
+			&:nth-child(even) {
+				align-self: flex-end;
+			}
+			&:nth-child(1) { margin-left: 0%; }
+			&:nth-child(2) { margin-right: 0%; }
+			&:nth-child(3) { margin-left: 7%; }
+			&:nth-child(4) { margin-right: 7%; }
+			&:nth-child(5) { margin-left: 13%; }
+			&:nth-child(6) { margin-right: 11%; }
+			&:nth-child(7) { margin-left: 4%; }
+			&:nth-child(8) { align-self: center; width: min(38rem, 90%); }
+
+			&[class*="image"],
+			[class*="image"] {
+				flex: none !important;
+				width: 5.4rem !important;
+				height: 3.2rem !important;
+				margin-bottom: 0 !important;
+				mask-image: none !important;
+				-webkit-mask-image: none !important;
+				border: 1px solid rgba(255, 248, 240, 0.35);
+				overflow: hidden;
+				border-radius: 1px;
+			}
+
+			[class*="text"] {
+				position: static !important;
+				flex: 1;
+				min-width: 0;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 0.25rem 1rem;
+				text-align: left !important;
+				margin-inline: 0 !important;
+
+				[class*="sceneTitle"] {
+					font-family: var(--ui-font);
+					font-weight: 400 !important;
+					font-size: 1.08rem;
+					letter-spacing: 0.16em !important;
+					color: rgba(255, 250, 244, 0.94);
+					text-shadow: 0 1px 8px rgba(14, 8, 28, 0.9);
+				}
+
+				[class*="sceneSubtitle"] {
+					margin-top: 0 !important;
+					font-size: 0.84rem !important;
+					letter-spacing: 0.14em;
+					color: rgba(244, 232, 224, 0.82);
+					text-shadow: 0 1px 6px rgba(14, 8, 28, 0.85);
+				}
+			}
+
+			&:not(.unlocked) {
+				opacity: 0.62;
+				border-bottom-color: rgba(255, 248, 240, 0.42) !important;
+			}
+
+			&.unlocked:hover,
+			&.unlocked:focus-visible {
+				background: linear-gradient(90deg, rgba(28, 20, 56, 0.72) 0%, rgba(44, 28, 66, 0.42) 76%, transparent 100%) !important;
+				border-bottom-color: #ffffff !important;
+				box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+				transform: translateY(-1px);
+			}
+		}
+
+		@mixin ending-accent($color) {
+			border-bottom-color: color-mix(in srgb, #{$color} 45%, #ffffff) !important;
+			[class*="sceneTitle"] {
+				color: color-mix(in srgb, #{$color} 32%, #ffffff) !important;
+			}
+		}
+
+		.unlocked {
+			&.ark { @include ending-accent(var(--route-ark)) }
+			&.cel { @include ending-accent(var(--route-cel)) }
+			&.aki { @include ending-accent(var(--route-aki)) }
+			&.his { @include ending-accent(var(--route-his)) }
+			&.koha { @include ending-accent(var(--route-koha)) }
+			&.eclipse { @include ending-accent(var(--route-eclipse)) }
+		}
+
+		.separator {
+			user-select: none;
+			margin: 0 4px;
+			font-size: .8em;
+		}
+	}
+
+	.badendings {
+		padding-block: 2.8em 2em;
+		max-width: 56rem;
+		width: 100%;
+		margin-inline: auto;
+
+		h3 {
+			all: unset;
+			display: block;
+			font-family: var(--ui-font);
+			font-size: 1.12em;
+			letter-spacing: 0.18em;
+			color: rgba(255, 248, 240, 0.92);
+			padding-bottom: 0.5rem;
+			border-bottom: 1px solid rgba(255, 248, 240, 0.36);
+			text-shadow: 0 1px 8px rgba(14, 8, 28, 0.85);
+		}
+	}
+
+	.badendings-list {
+		margin-top: 1.1em;
+		gap: 0.85em;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+		place-content: flex-start;
+
+		.badending {
+			filter: brightness(0.55);
+			opacity: .56;
+			cursor: default;
+			pointer-events: none;
+			user-select: none;
+			border: 1px solid rgba(255, 245, 236, 0.22);
+			background: rgba(14, 10, 30, 0.5);
+			transition: border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+
+			.label {
+				position: absolute;
+				inset: 0;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-family: var(--ui-font);
+				text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+			}
+
+			&.seen {
+				filter: grayscale(0);
+				opacity: 1;
+				cursor: pointer;
+				pointer-events: auto;
+				border-color: rgba(255, 248, 240, 0.55);
+
+				&:hover, &:focus-visible {
+					border-color: #ffffff;
+					transform: translateY(-2px);
+				}
+			}
+		}
+	}
+
+	@include mobile {
+		.ending-list-kicker {
+			margin: 0.15rem 0 0.75rem;
+			font-size: 0.92rem;
+		}
+		.endings-list {
+			gap: 0.55rem;
+
+			> * {
+				width: 100% !important;
+				margin-left: 0 !important;
+				margin-right: 0 !important;
+				align-self: stretch !important;
+				min-height: 2.9rem;
+				padding: 0.32rem 0.55rem 0.42rem;
+
+				[class*="image"] {
+					width: 4.1rem !important;
+					height: 2.45rem !important;
+				}
+				[class*="text"] [class*="sceneTitle"] {
+					font-size: 0.95rem;
+					letter-spacing: 0.1em !important;
+				}
+			}
+		}
+	}
+}

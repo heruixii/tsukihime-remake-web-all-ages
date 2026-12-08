@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no" class="notranslate">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="google" content="notranslate" />
+		<meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
+		<link rel="icon" type="image/webp" href="/icons/icon_32.webp" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-title" content="月姬 · 重制版" />
+		<meta name="theme-color" content="#020d38" />
+		<meta name="description" content="月姬 · 重制版 — 2000 原版剧情 × 2021 高清画风与全日文配音网页重制版，由 ALTIRKIE 制作。" />
+
+<link rel="manifest" href="/manifest.json">
+		<title>月姬 · 重制版 | Tsukihime Remaster</title>
+		<script>window.__TSUKI_MEDIA_BASE__ = "__LOCAL__";</script>
+
+		<script>
+			try {
+				if (window.location.pathname === '/') {
+					if (!sessionStorage.getItem('app_entry_path')) {
+						sessionStorage.setItem('app_entry_path', '/');
+						document.documentElement.dataset.preloading = 'disclaimer';
+					}
+					['/res/ui/ui_bg_title_sky.webp', '/res/ui/ui_moon_disc.webp'].forEach(function (href, idx) {
+						var link = document.createElement('link');
+						link.rel = 'preload';
+						link.as = 'image';
+						link.type = 'image/webp';
+						link.href = href;
+						if (idx === 0) link.setAttribute('fetchpriority', 'high');
+						document.head.appendChild(link);
+					});
+				} else if (!sessionStorage.getItem('app_entry_path')) {
+					sessionStorage.setItem('app_entry_path', window.location.pathname);
+				}
+			} catch (e) {
+				// ignore restricted storage access
+			}
+		</script>
+		<style>
+			:root {
+				--ui-font: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+				--game-font: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+			}
+			* {
+				box-sizing: border-box;
+				-webkit-tap-highlight-color: transparent;
+			}
+			html {
+				font-family: var(--ui-font, Georgia, serif);
+				font-size: clamp(1.05rem, min(2.1vh, 1.18vw), 1.68rem);
+				line-height: 1.55;
+				font-weight: normal;
+
+				color-scheme: dark;
+				color: #edf2fb;
+				background-color: #000000;
+
+				font-synthesis: none;
+				text-rendering: optimizeLegibility;
+				-webkit-font-smoothing: antialiased;
+				-moz-osx-font-smoothing: grayscale;
+				-webkit-text-size-adjust: 100%;
+			}
+			body {
+				margin: 0;
+				display: flex;
+				touch-action: manipulation;
+			}
+			#root {
+				background: linear-gradient(180deg, #01092e 0%, #071e63 60%, #173f94 100%);
+				height: 100vh;
+				height: 100svh;
+				height: 100dvh;
+				width: 100vw;
+				width: 100dvw;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				overflow: hidden;
+				isolation: isolate;
+				position: relative;
+			}
+			html[data-preloading='disclaimer'] #root {
+				background: black !important;
+			}
+		</style>
+	</head>
+	<body>
+		<noscript>You need to enable javascript to run this visual novel.</noscript>
+		<div id="root"></div>
+		<script type="module" src="/src/app/main.tsx"></script>
+	</body>
+</html>

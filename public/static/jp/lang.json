@@ -1,0 +1,231 @@
+{
+  "translation": {
+    "name": "日本語・オリジナルテキスト",
+    "desc": "ALTIRKIE 制作による非営利ファン・リマスター版『月姫』（全年齢版：R18シーン・H-CG・関連ボイスはすべて削除済）。2000年オリジナル日本語シナリオに、598点のリメイク風16:9ビジュアルと主要10名・9,523セリフの日本語ボイスを収録。\n\n原作謝辞：TYPE-MOON（2000）オリジナル日本語シナリオ。",
+    "url": "",
+    "vndb": ""
+  },
+  "translation-pd": {
+    "name": "PLUS-DISC・日本語",
+    "desc": "2001年発売の『月姫 PLUS-DISC』短編・特典シナリオを収録（原作：TYPE-MOON）。",
+    "url": "",
+    "vndb": ""
+  },
+  "disclaimer": [
+    "本サイトは ALTIRKIE による個人研究・ファン交流目的の非公式・非営利『月姫』ウェブ・リマスター版です。TYPE-MOON および公式キャスト・関係者とは一切関係ございません。",
+    "原作シナリオ・キャラクター・音楽・公式素材の権利はすべて TYPE-MOON に帰属します。完全無料・広告なしであり、営利利用・転売・有料配布を固く禁じます。公式リメイク版のご購入を強く推奨いたします。",
+    "一部の補完画像および追加日本語ボイスには AI 補助描画・音声合成技術を使用しており、声優ご本人の収録や公式品質ではありません。抽出・転用は厳禁です。権利者様からのご要請があれば速やかに削除・停止いたします。",
+    "本サイトは全年齢版であり、R18成人向けシーン・H-CGおよび該当箇所のボイスはすべて恒久的に削除しております（本編のサスペンス・ホラー描写のみ収録）。"
+  ],
+  "title": {
+    "start": "はじめから",
+    "resume": "つづきから",
+    "load": "ロード",
+    "config": "設定",
+    "extra": "エクストラ",
+    "about": {
+      "port": "2000年発売のビジュアルノベル『月姫』に最新画風とボイスを統合した、[b]ALTIRKIE[/b] による非公式・非営利ウェブ・リマスター版です。",
+      "visuals": "グラフィック刷新：全5ルート＋月蝕の全年齢598点を16:9リメイク調へ一新（F2キーまたはメニューで原版4:3切替可）。",
+      "voices": "日本語ボイス：本編・『教えて!! 知得留先生』全33幕・PLUS-DISC 全年齢計9,523セリフを収録（🔊ボタン・履歴・Vキーでいつでも再再生可能）。",
+      "project": "",
+      "feedback": "",
+      "data": "ローカル保存：個人情報収集ゼロ。セーブデータはすべてお使いのブラウザに保存されます。管理・書き出しは%0こちら%1。",
+      "remake": "",
+      "credits": "",
+      "credits-title": "謝辞・クレジット（責任分離）",
+      "credits-items": [
+        "[b]原作[/b]：2000年原作『月姫』および2021年公式リメイク版を生み出した TYPE-MOON に深い敬意を表します。",
+        "[b]Webエンジン基盤[/b]：オープンソースプロジェクト tsukiweb（requinDr 氏および貢献者各位）を元に独自改修しています。",
+        "[b]多言語テキスト[/b]：中国語翻訳コミュニティ（月姫野人漢化組・假面騎士・朱月臨時漢化組）および英語翻訳 mirror moon に感謝いたします。",
+        "[b]二言語・振り仮名協力[/b]：日中二言語表示およびオフライン振り仮名辞書データを提供くださった Bilibili 投稿者「空巢老郎」氏に深く感謝いたします（漢字難易度は KANJIDIC2 / CC BY-SA 準拠）。",
+        "[b]上流との責任分離[/b]：本版のグラフィック改修・AIボイス統合・UI再設計はすべて ALTIRKIE が独自に実施したものであり、元のエンジン開発者および各翻訳チームは一切関与しておりません。"
+      ],
+      "legal-title": "非営利宣言・免責事項",
+      "legal-items": [
+        "[b]非公式・無関係[/b]：TYPE-MOON・Aniplex・原画家・声優各位による公認・監修・提携は一切ない個人制作ファンプロジェクトです。",
+        "[b]完全無料・転売禁止[/b]：広告・課金・寄付受付は一切なく、商用利用や転売・有料誘導を厳禁します（有料で購入された場合は詐欺被害です）。",
+        "[b]AI生成素材に関する注記[/b]：一部補完画像と追加音声は AI 補助技術により生成されたもので、声優ご本人の収録ではありません。素材の抽出・再学習・なりすまし・二次転用を禁じます。",
+        "[b]権利帰属と公式応援[/b]：原作の一切の権利は TYPE-MOON に帰属します。公式作品 %0『月姫 -A piece of blue glass moon-』%1 をぜひお買い求めください。",
+        "[b]全年齢版・現状有姿[/b]：R18シーン・H-CGおよび関連ボイスはすべて削除済です。永続的な公開やブラウザデータ保持は保証いたしません。",
+        "[b]権利者申し立て時即時対応[/b]：権利者様・声優様・貢献者様から削除等のご要請があった場合、確認次第速やかに該当コンテンツの削除または公開停止を行います。"
+      ]
+    },
+    "install": "アプリを追加",
+    "share": "リンクを共有",
+    "copied": "クリップボードにコピーしました"
+  },
+  "extra": {
+    "gallery": "ギャラリー",
+    "endings": "エンディング",
+    "scenes": "フローチャート",
+    "eclipse": "Eclipse"
+  },
+  "config": {
+    "on": "ON",
+    "off": "OFF",
+    "reset": "初期設定に戻す",
+    "default": "Default",
+    "tab-game": "Game",
+    "tab-audio": "Audio",
+    "tab-controls": "操作設定",
+    "tab-advanced": "詳細設定",
+    "volume-master": "音量",
+    "volume-track": "BGM 音量",
+    "volume-se": "SFX 音量",
+    "volume-voice": "ボイス音量",
+    "volume-title-track": "TITLE BGM 音量",
+    "volume-system-se": "SYS SFX 音量",
+    "track-source": "Music source",
+    "track-sources": {
+      "original": "Original (2000)",
+      "everafter": "Ever After (2002)",
+      "tsukibako": "Tsuki-Bako (2003)",
+      "remake": "月姫R (2021)"
+    },
+    "track-source-help": [
+      "[b]Original[/b]: Original soundtrack of the complete game from 2000.",
+      "[b]Ever After[/b]: Remake of the original soundtrack, published in 2002.",
+      "[b]Tsuki-Bako[/b]: Remixed soundtrack that came with a Tsukihime + PLUS-DISC + Kagetsu Tohya package in 2003.",
+      "[b]月姫R (2021)[/b]: 2021年リメイク版サウンドトラック（全32曲）。場面やイベントに合わせて専用BGMを自動再生します。"
+    ],
+    "auto-mute": "Mute when leaving the app",
+    "ratio": "アスペクト比",
+    "ratio-auto": "Auto",
+    "ratio-4-3": "4:3",
+    "ratio-16-9": "16:9",
+    "text-speed": "メッセージ表示間隔: %0ms",
+    "text-speed-test": "ふと、目が覚めた。",
+    "auto-play-delay-text": "オートモード時のメッセージ表示時間：%0s",
+    "auto-play-delay-page": "オートモード時のページ切り替え時間：%0s",
+    "adult-title": "エロ設定",
+    "adult-blur": "Blur images",
+    "adult-blur-help": [
+      "Apply a blur effect on the images of the adult scenes."
+    ],
+    "adult-warn": "エロシーンを読むところで注意される",
+    "fullscreen": "フルスクリーン",
+    "language": "言語",
+    "show-locked-content": "Reveal locked content",
+    "show-locked-content-help": [
+      "Reveals the complete Gallery, Flowchart, Endings, Eclipse, …",
+      "Also fulfills the requirement to access the Far Side.",
+      "It can be toggled on and off at any time."
+    ],
+    "smooth-flashes": "Reduce background flashes",
+    "smooth-flashes-low": "Low",
+    "smooth-flashes-high": "High",
+    "smooth-flashes-help": [
+      "Replace instant background changes with a fade-in transition.",
+      "The transition lasts 0.08s (%0) or 0.15s (%1)"
+    ],
+    "game-font": "Game text font",
+    "game-font-help": [
+      "The default font is served with the project.",
+      "To select a different font, input its name. It will be loaded from %0 if available, else from your device."
+    ],
+    "display-badges": "Display affection points and flags",
+    "data": "データストレージ",
+    "data-export": "エクスポート",
+    "data-import": "インポート",
+    "data-erase": "削除",
+    "data-erase-warning": "本当にセーブを全て削除して、初期設定に戻したいですか？",
+    "data-erase-confirm": "セーブを全て削除しました。If you leave this website without making any change to the settings and without starting a new game, no data will remain stored on your device",
+    "controls": {
+      "next": "つぎ",
+      "graphics": "Show / hide text",
+      "back": "Back, Show / Hide menu",
+      "bg_move": "Move background image",
+      "auto_play": "オートモード",
+      "page_nav": "次／前のページへ",
+      "history": "ログを表示／非表示する",
+      "flowchart": "Open Flowchart",
+      "load": "ロードのページを開く",
+      "save": "Open save panel",
+      "q_save": "クイックセーブ",
+      "q_load": "クイックロード",
+      "config": "Open config panel",
+      "_hold": "hold",
+      "_layer-text": "when text is displayed",
+      "_layer-graphics": "in graphics mode",
+      "_layer-menu": "when menu is opened"
+    }
+  },
+  "endings": {
+    "normal": "エンド",
+    "good": "グッドエンド",
+    "true": "トゥルーエンド",
+    "osiete": "おしえて‼知得留先生"
+  },
+  "saves": {
+    "title-load": "ロード",
+    "title-save": "セーブ",
+    "create": "New save",
+    "empty": "No save data found.",
+    "import": "Import a save file?",
+    "export": "エクスポート",
+    "delete": "削除",
+    "delete-warning": "このセーブを本当に削除したいですか？",
+    "overwrite-warning": "このセーブを本当に上書きしたいですか？",
+    "quick-save": "クイックセーブ",
+    "local-storage-warning": "Savefiles and settings are stored locally in the web browser, and might get deleted by the browser after a delay of inactivity. Regularly export your data.",
+    "local-storage-last-export": "Last full data export date: %0"
+  },
+  "game": {
+    "skip-viewed": "このシーンはもう見ました。",
+    "skip-hcontent": "This passage contains adult content.",
+    "skip-prompt": "スキップしますか？",
+    "toast-qsave": "セーブは成功しました",
+    "toast-qload": "ロードは成功しました",
+    "toast-load-success": "ロードは成功しました",
+    "toast-load-fail": "ロードは失敗しました",
+    "toast-save-fail": "セーブは失敗しました",
+    "toast-autoplay-stop": "オートモードを停止しました"
+  },
+  "menu": {
+    "graphics": "グラフィック",
+    "history": "ログ",
+    "save": "セーブ",
+    "load": "ロード",
+    "config": "設定",
+    "auto-play": "オートモード",
+    "ffw": "早送り",
+    "title": "タイトルに戻る",
+    "q-save": "クイックセーブ",
+    "q-load": "クイックロード",
+    "copy-scene-url": "Share scene",
+    "replay-voice": "ボイス再生",
+    "visual-remake": "リメイク 16:9",
+    "visual-original": "原版 4:3"
+  },
+  "history": {
+    "load-warning": "Rewind to this scene? Unsaved progress since this point will be lost",
+    "load": "ロード",
+    "skipped": "%0のシーンをスキップしました"
+  },
+  "characters": {
+    "aki": "秋葉",
+    "ark": "アルクェイド",
+    "cel": "シエル",
+    "his": "翡翠",
+    "koha": "琥珀",
+    "others": "Others"
+  },
+  "plus_disc": {
+    "desc": [
+      "2001年発売のファンディスク『月姫 PLUS-DISC』の短編ストーリーと特典コンテンツを収録しています。",
+      "ヒント：まずは『月姫』本編のクリアをおすすめします。",
+      "ボイス追加：『月茶』ヒロイン6名・『火曜日の実験室』・『幻視同盟』電話シーンに計274セリフの日本語ボイスを追加しました。"
+    ],
+    "viewed": "Viewed",
+    "gallery": "ギャラリー",
+    "scenes": "Scenes"
+  },
+  "yes": "はい",
+  "no": "いいえ",
+  "ok": "はい",
+  "back": "戻る",
+  "close": "閉じる",
+  "hint-confirm": "Confirm",
+  "hint-navigate": "Navigate",
+  "later": "Later"
+}

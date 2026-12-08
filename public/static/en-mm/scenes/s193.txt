@@ -1,0 +1,731 @@
+monocro off
+playstop
+wavestop
+bg "bg/bg_29b",crossfade,800
+` Time passes by.@
+` The clock ticks mechanically, recording the passing of each second.@
+`"[line=8]"@
+` I feel like I'm drowning.@
+` My body doesn't want to wait a minute longer.@
+` Just sitting here waiting seems like the utmost in idiocy and I want to run off and search for her again.
+\
+`"[line=8]"@
+` But, my heart is calm.@
+` Even though my body urges me to hurry, my heart remains calm.@
+` I continue waiting, staring up at the moon.
+\
+br
+` [line=4]It's horribly quiet.@
+` No sounds, as if the night froze everything.@
+br
+` A quiet stillness as if Arcueid and I were the only ones in the entire world.@
+` If I can stay in such a place, then it isn't painful at all to wait for any amount of time.@
+br
+` So, right now,
+` I'm drowning in bliss.
+\
+` Only time passes by.@
+` Just two hours until dawn.@
+` If the day breaks, Arcueid and I will probably never see each other again.
+\
+!w4000
+br
+br
+br
+br
+br
+` And time just passes by.@
+` And then like a white rabbit in the snow,
+` she unexpectedly arrives in the park.
+\
+bg #000000,crossfade,800
+bg "event/ark_e10",crossfade,800
+play "*7"
+`"………………"@
+` Arcueid doesn't say anything.@
+` With downcast eyes, she doesn't make a move to come closer.@
+`"[line=4]Arcueid."@
+` I call out to her.@
+` She doesn't respond or even look in my direction.
+\
+`"……………………"@
+` I can't speak.@
+` I don't know what I can say to make her smile again.@
+` Right now, I feel like any words coming out of my mouth will only make her sadder.
+\
+` ………@
+` ………………@
+` ………………………@
+` Time seems to stretch to eternity.@
+` In reality, the ticking of the clock can't have happened even close to a thousand times.@
+` Arcueid lifts her head, looking like she's watching a dream.
+\
+`"You wouldn't go home at all, Shiki.@ So I came here because I couldn't leave you alone.@ …… Even though I really was thinking of going back to my room."@
+` She hesitates as she speaks, but she says this in her usual cheerful manner.
+\
+`"…… Of course I wouldn't go back.@ Didn't I say I'd keep my promise?@ I still haven't been any help tonight."@
+`"[line=4]That's enough.@ You don't have to do that anymore."@
+`"Enough?[line=2]Just what's enough, Arcueid……!?"
+\
+`"Doesn't it go without saying?@ It's just that I'm a vampire and you're a human, Shiki.@
+` I didn't have any right to receive help from you.@ I didn't understand that earlier, and I would have ruined you if I went a bit farther.@
+` That's why[line=4]"@
+` it's enough, she whispers.
+\
+` [line=4]What are you saying, all of a sudden?@
+br
+` I was ready for that from the time I agreed to help you.@
+` I understood far better than you that you were a vampire.@
+` Knowing that, I still said I'd help you.@
+` This[line=4]is nothing I can agree with……!
+\
+`"…… Arcueid, you don't need to worry about what happened earlier.@ You were just tired and weak.@
+` I'm an idiot, so I couldn't realize your lie.@
+` You weren't in pain because of your wounds, but because of your vampiric impulses, right?@
+` …… Senpai told me all about it."
+\
+`"…… That woman.@ Since when did agents from the Burial Agency become so talkative?"@
+` Less with hate and more with exhaustion, Arcueid gives a deep sigh.
+\
+`"…… I heard it all from Senpai.@ So I'll be direct.@
+` I don't see any problem, Arcueid.@
+` You're in pain now, but you'll return to normal in a few days, right?@ So you don't need to worry.@
+` And about before[line=4]even though you were in so much pain, you held yourself back, didn't you?@
+` So it's alright.@ Let's just continue like we were until now."@
+`"………………"@
+` With some difficulty, Arcueid smiles weakly.
+\
+`"…… Shiki, you don't understand at all.@ It's useless to do this.@ Even now, I want to drink your blood."@
+`"[line=4]But you only think that.@ Then try hard and resist it.@ …… Haven't you tried so hard like that until now?"@
+`"…… That's true, until now I've held myself back, no I was able to.@
+` But I guess it's useless now.@ Even though the only meaning for my existence is to hunt other vampires, I did a lot of extra things.@
+` If I didn't know anything, I never would have thought of wanting anything.@ If I didn't rely on you and pursued the enemy by myself, it would have been alright."
+\
+`"[line=6]"@
+` It would've been okay if she was by herself……?@
+` Is she serious?@ Does she seriously believe that?@
+` With such a sad face?@
+` With such a sad voice?@
+` With such a solitary appearance and on the verge of collapse?
+\
+`"[line=4]That just pisses me off!@ Snap out of it, you idiot……!"@
+bg #000000,tshutter,400
+bg "bg/bg_29b",bshutter,400
+ld c,"tachi/ark_t06",crossfade,400
+`"Wha………"@
+`"Don't be ridiculous……!@
+` What do you mean if you pursued the enemy by yourself, it would have been alright!?@ Because it was impossible by yourself[line=4]because you finally realized there are things you can't do by yourself, you asked me for help, right!?@
+` Then rely on me until the very end……!@ I'll help you.@ No matter what happens, I'll help you, so[line=4]"@
+br
+` Don't look like that.@
+br
+`"[line=4]Don't say those… things."
+\
+` …… Finally.@
+` If you've finally realized that life is fun,
+` please don't simply give up on such happiness.
+\
+ld c,"tachi/ark_t13",crossfade,400
+`"Shiki[line=4]are you, crying……?"@
+`"Like hell I am……!@ Why would I cry over you……!?"@
+br
+` It's just… she's saying such stupid things.@
+` It makes me so angry, that my emotions are going crazy.
+\
+`"Anyway, we'll continue searching for this vampire, okay!?@ If we can defeat this Roa guy, then you can get some rest.@ Then, everything's solved.@ There aren't any problems at all……!"@
+cl c,crossfade,400
+` With terribly peaceful eyes, she gives a quiet nod.
+\
+ld c,"tachi/ark_t01b",crossfade,400
+`"But[line=4]It's too late for me, Shiki.@
+` You said I held myself back before, but I really didn't.@
+` Back then, I only stopped because you became afraid of me.@
+` Many people have been afraid of me, like a monster.@ So I didn't feel anything when hated or feared.
+\
+`"…… But it really is strange, you know?@ I really didn't want you to look at me like I was a monster.@ But I am a monster no matter how you look at me."@
+` Ahaha.@
+` She forces out a dry laugh.@
+cl c,crossfade,400
+\
+`"…… No[line=4]it just happened so fast, I was just surprised[line=4]"@
+` …… That's a lie.@
+` That's a lie I can't even fool myself with.@
+br
+` Arcueid painfully looks away.@
+` …… Sensei told me before.@
+` That you'll only hurt the other person when you tell lies that you can't even deceive yourself with.
+\
+ld c,"tachi/ark_t10",crossfade,400
+`"…… That's why I stopped for an instant.@ I was scared of you looking at me like that.@ I would break apart if you look at me like that in the future too.@
+` So[line=4]I won't see you anymore."@
+`"Wha[line=6]"@
+ld c,"tachi/ark_t22",crossfade,400
+`"Let's say goodbye here, Shiki.@
+` We probably associated too much with each other."@
+` She turns around swiftly.@
+` She says this while trying not to look at me.
+\
+` …… associated too much, huh?@
+` Maybe that's true.@
+` For both me and Arcueid.@
+` If we never knew much about each other, this would have never happened.@
+` I would have just returned to my normal life, and she'd have probably kept going by herself.
+\
+`"…… You're right.@ Maybe we have associated too much already.@
+` But, I think we're fine like that.@ Because, isn't always being by yourself lonely?"@
+`"[line=4]"@
+` Arcueid doesn't answer.@
+` She looks so vulnerable.@
+` I want to embrace her and support her.
+\
+`"And to be honest, I really enjoyed these past few days.@ I almost died, but it wasn't all bad.@
+` …… So let me help you until the very end.@ How could I sleep if I knew I left you alone?"
+\
+`"…… No, you don't have to worry about me.@
+` I will kill Roa no matter what.@ I will destroy him even if it kills me.@ …… You've done enough already, Shiki.@ This city will soon return to normal, so you don't have to worry anymore."@
+` Her voice as she faces away from me has no trace of her usual brightness.@
+` …… I can't bear this anymore.@
+` I'm going to stop acting like this.
+\
+`"…… Idiot.@ That's not what I'm worried about."@
+` Saying that, I draw closer to her.@
+cl c,crossfade,400
+`"Ah[line=4]"@
+` Arcueid tries to escape.@
+` I grab her arm from behind and make her turn around.@
+ld c,"tachi/ark_t10",crossfade,400
+`"Shi[line=4]ki."@
+`"Since you don't understand me unless I'm direct, I'll be direct.@
+` …… Look, I didn't agree to help you to stop the vampire in this city.@ I really don't have any fine ideals such as protecting this city I live in."
+\
+` Right, I was only fooling myself.@ The reason isn't anywhere near to being that noble.@
+` I just…
+\
+`"I just like you.@ I wanted to help you, so I agreed to help you.@
+` So now[line=4]I just can't leave you."@
+br
+` I reveal it all.@
+` And I embrace Arcueid straight on.
+\
+playstop
+bg #000000,crossfade,800
+bg "bg/ima_01",crossfade,800
+play "*8"
+`"Oh[line=4]"@
+` Her gasp isn't one of resistance.@
+` She simply stands there in astonishment, accepting my embrace.@
+br
+` Thump.
+\
+`"There's nothing wrong with you wanting to drink my blood."@
+br
+` Thump.
+\
+`"…… Shiki, it hurts[line=4]my arms, hurt[line=4]"@
+br
+` Thump.
+\
+`"That'll make it even.@ Because I[line=4]"@
+br
+` Thump.
+\
+`"I have always wanted you too.@ Even now[line=4]I'm consumed with passion just hearing your heartbeat."@
+br
+` Thump.@
+` From her arms I hold, from her body up against mine,
+` I can feel the beating of her heart.
+\
+`"…… No, Shiki.@ That's just…… for right now, it's only a whim of yours…"@
+br
+` Thump, Thump.@
+` Just hearing this sound[line=4]makes me want to hug her to death.
+\
+`"[line=4]Even so, if I love you right now Arcueid, that is my truth.@ I don't care about what happens later."@
+br
+` Thu, mp.
+\
+`"Or do you[line=4]hate me?"@
+br
+` Thu, mp.@
+` The heartbeat skips.
+\
+`"…… No.@ I can't answer that."@
+br
+` The heartbeat stops.@
+` In its place,
+` her arms wrap around my back like falling rain.@
+br
+` At first, just gently.@
+` Then, hard as if answering me.@
+` Her arms squeeze my body into hers.
+\
+bg #000000,crossfade,800
+bg "bg/bg_29b",crossfade,800
+` Our embrace lasted only an instant.@
+` I don't even know which one of us separated first.@
+` But as if we planned it, we both let go.
+\
+ld c,"tachi/ark_t17",crossfade,400
+`"………………"@
+` She blushes, looking away.@
+`"[line=6]"@
+` There is only about an hour until dawn.@
+` As the night ends, so does Arcueid's time.@
+` But[line=4]I can't bear parting with her anymore.@
+` If it can be forgiven, right now, I want to[line=4]
+\
+`"[line=4]My room."@
+`"Eh?"@
+`"…… Um, can we go, to my room……?@ If you say you're going to protect me[line=4]I don't want you, to go back."@
+` A hesitant voice.@
+br
+` …… Even I can understand what she means.@
+` Nodding wordlessly, I walk with Arcueid to her room.
+\
+bg #000000,crossfade,800
+!w2000
+bg "bg/bg_15b",crossfade,800
+` I enter before her.@
+` …… Behind me, I can sense Arcueid.@
+` If I turn around, I know my feelings will rise out of control.@
+` But still, my mind is almost surprisingly calm.@
+br
+` I don't quite understand it myself,
+` but perhaps it is the contradicting impulse of being insane yet sane that loving someone brings.
+\
+`"[line=4]Arcueid."@
+` I try to turn around.@
+` Before I finish[line=4]I feel her hand lightly rest on my back.@
+br
+`"Don't turn around.@ …… Wait just like this for a while."@
+` …… Her voice is exceedingly calm.@
+` The hand on my back doesn't move, as if making sure of something.
+\
+`"…… Hey Shiki.@ Do you remember when I first waited for you?"@
+`"Yeah, I remember.@ The one I killed was waiting with a smiling face.@ How could I forget?"@
+`"Yeah[line=4]back then, I really hated you."@
+` Despite her words, her voice is very gentle.
+\
+`"…… Arcueid?"@
+`"[line=2]I knew I wouldn't be able to suppress my vampiric impulses by myself any longer, and I knew this probably would be my chance, and I pursued Roa.@
+` I thought I finally found him, and then someone I didn't even know killed me and ruined everything.@
+` Back then, all I could feel was hatred."
+\
+`"And I found the one who killed me and waited at that road for such a long time.@
+` I was thinking you should just hurry up.@ Hurry up and come here.@ Once I saw you, I'd make you suffer the same fate.@
+` …… I really did hate you.@ I hated you so much I thought my chest would burst with hatred as I waited."@
+br
+` The pressure on my back increases.
+\
+`"…… Ar…… cueid……?"@
+`"But, no one has ever killed me like that before.@ I was a bit curious about what kind of person you were too.@
+` And[line=4]I never thought so strongly about someone before."
+\
+`"In the beginning, it was just hatred.@ But it started to slip when I wondered what kind of human you were.@
+` Soon, I wanted to meet you to find out about you.@ The one who killed me like that, and for the first time I almost lost track of myself[line=4]and I kept wondering."
+\
+`"[line=4]Shiki, what you said before.@ About how being by yourself is lonely.@
+` I thought that wasn't true.@
+` But[line=4]when I waited for you, the one who I madly thought about, I felt happy.
+\
+`"I wanted to meet you right away, but it turned out great that I held on and waited for you.@
+` It was really fun.@ I was so excited, I kept imagining what kind of person you were."@
+br
+` …… She pulls her hand from my back.@
+` I[line=4]
+\
+`"[line=4]Thinking back, I started to feel the need for someone else from that time, and I felt unsatisfied with just being by myself.@
+` You said you liked me,
+` …… but I think I fell in love with you before we even met[line=4]"@
+br
+` Her voice is… just so… lovely.@
+` …… There's no need for hesitation.@
+` Turning around, I embrace her.
+\
+playstop
+bg #000000,lshutter,800
+bg "event/ark_h05",lshutter,800
+play "*5"
+`"N……"@
+` Our lips come together naturally.@
+` I don't know who started it, maybe we both did.@
+br
+` We just did it gently.@
+` We kissed to feel each other's presence just a bit closer.
+\
+br
+` [line=4]Hha…… ah.@
+br
+` Holding my breath, I take in everything about the way she feels.@
+` Her soft lips.@ The skin that would never touch anything… is touching me right now.@
+` Just thinking about it makes my head spin, yet touching her is so warm and relaxing.@
+` Her body is trembling lightly.@
+` But she doesn't seem to be scared at all.@
+` Her closed eyes, the shade of red on her cheeks is so adorable.
+\
+` …… I really can't believe it.@
+` This Arcueid is the one I love so much.@
+` I couldn't even imagine that just doing this would make me feel more love toward her[line=4]
+\
+bg #000000,crossfade,400
+bg "bg/bg_15b",crossfade,800
+` We pull back.@
+` Still holding each other, we look at each other in embarrassment.
+\
+`"…… That was a… kiss… wasn't it?"@
+` She says this with a deep blush.@
+` Her red eyes looking up at me imploringly.@
+` Her golden hair waving before my eyes.@
+br
+`"Arcueid…… you don't like this kind of thing?"@
+`"[line=4]That's not it.@ My heart's beating fast right now."@
+` Thump.@
+` Certainly, her heart is beating loudly.@
+` Or[line=4]is it my heartbeat?@
+` She looks straight into my eyes.
+\
+`"But, this is troubling.@ …… I'm wondering, if this is really okay?"@
+`"Is what okay?"@
+`"Because, there aren't any vampires that kiss."@
+` Blushing,
+` She smiles embarrassedly.@
+br
+`"[line=8]"@
+` That gesture was checkmate.@
+` Taking off my glasses, I embrace her once more.
+\
+eroskip 130
+bg #000000,lshutter,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg "bg/bg_15b",crossfade,800
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #000000,lshutter,800
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #ffffff,crossfade,1500
+bg "bg/bg_15b",lshutter,1500
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #000000,crossfade,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #000000,crossfade,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #ffffff,crossfade,800
+\
+\
+\
+\
+bg #ffffff,crossfade,400
+\
+bg #ffffff,crossfade,800
+bg "bg/bg_15b",crossfade,800
+\
+\
+bg #000000,crossfade,800
+playstop
+bg "bg/bg_15b",crossfade,800
+`"……… I'm…… spent……"@
+` I look down at her as I breathe heavily.@
+` She's breathing peacefully as she sleeps.
+\
+`"……… Nn."@
+` I start to feel a little embarrassed thinking back on it.@
+` I feel no regrets over having sex with her.@
+` Well, maybe just a little.@
+` I wanted to be a bit calmer, so that I could've enjoyed more of the sensation of her skin and the look of her embarrassed expressions.
+\
+`"…… I guess I still can't.@ I'm doing my best only keeping up with her."@
+` …… Actually, I'm not sure a day will come where I can be calm about Arcueid's body.@
+` Even today, I don't remember much about what I did.@
+` All I can remember is how good it all felt.@
+` If tiredness is any indication of how good it was, I'm so exhausted I can't even walk now.
+\
+`"[line=4]Hwah."@
+` Stifling a yawn, I look down at her sleeping face.@
+` …… I really do love her.@
+` She answered my selfish love.@
+` It might be a different form than the love I'm feeling, but Arcueid needs me too.
+\
+` Just that.@
+` Just that makes me extremely happy.@
+` Not the fact that I'm needed.@
+` But for her[line=4]who until now was always alone, for her to need someone else makes me happy.
+\
+`"[line=4]And you know, with this, you're not alone anymore, Arcueid."@
+br
+` Everything starts to sway a little.@
+` …… It seems I'm getting sleepy too.@
+` Laying down on my back next to her, I take a deep breath.@
+` Like that, I sink into a deep sleep.
+\
+bg #000000,crossfade,1500
+` In the midst of a deep sleep,
+` I have a dream where Arcueid wakes up before me, and is doing something terrible.
+\
+` Arcueid is rustling about by herself.@
+` What are you doing?@ I ask.@
+br
+`"Oh.@ You're awake, Shiki?"@
+br
+` Not really, I'm more asleep than awake.@ Thanks to you, my body isn't quite doing what I tell it to.
+\
+`"[line=4]I see.@
+` I'm flattered, but it's a bit embarrassing."@
+br
+` …… Arcueid smiles like a little girl.@
+` I think it's strange for me to know what she looks like when I have my eyes closed, but since she looked so happy, I decide to ignore such a trivial thing.
+\
+`"Hey, Shiki?"@
+br
+` What is it?@ You must be tired too, so you should sleep until nighttime.@
+br
+`"What if… What if I became a true vampire?@ What would you do, Shiki?"@
+br
+` …… such a strange question.@
+` But, that wouldn't ever happen.@
+` Because you're afraid of drinking blood, right?
+\
+`"[line=4]That's why it's a 'what if' question.@
+` It is only natural to steal other lives to preserve your own in nature, right?@ So[line=4]it's just a story of 'what if I became like that'."@
+br
+` …… Cut it out.@
+` That won't ever happen[line=4]and I don't like talking about "what ifs".@ Didn't I say that before?
+\
+`"Really?@ I like 'what ifs'.@ Not knowing how things will turn out, yet still having hope at least for that moment."@
+br
+` …… That's right, you said something like that before too, Arcueid.
+\
+`"Yeah.@ So…… I was wondering what I would have done if you were a horrible person."
+\
+` …… Ar…… cueid……?@
+br
+`"[line=4]I love you, Shiki.@
+` You let me feel this way, and enabled me to tell you like this.@ You really were kind to me."@
+br
+` …… Why?@
+` Why is Arcueid crying?
+\
+br
+`"Well Shiki, I'll be leaving before you wake up.@
+` …… I won't be able to say goodbye directly, so forgive me for doing it this way."@
+br
+br
+br
+` …… The sound of a door shutting.@
+` Still sleeping,
+` I hear it close.
+\
+bg #ffffff,crossfade,1500
+!w1000
+bg "bg/bg_15a",crossfade,800
+`"[line=8]Mm."@
+` I wake up.@
+` Bright sunlight streams in through the curtains.@
+` Looking at the clock, it just turned noon.
+\
+`"Crap, school……!"@
+` I quickly get up.@
+` …… But, come to think of it, it's Sunday today.@
+` There's no need to go to school.@ If there's anything I should worry about, it's the fact that I stayed over at Arcueid's place without calling home.
+\
+`"[line=6]"@
+` Come to think of it, I think I saw a weird dream.@
+` A dream where I was talking to Arcueid and she kissed me at the end.@
+br
+` …… *sigh*@
+`"I'm really out of it."@
+` For me to see such a happy dream when Arcueid is sleeping next to me might be proof I'm really happy right now though.@
+br
+`"Don't you think so, Arc[line=4]"@
+` I turn to the bed.@
+` And my voice cuts off there.
+\
+`"[line=4]Ar…… cueid?"@
+` I look at the bed in shock.@
+` There's no one there.@
+` Arcueid isn't around anywhere.@
+br
+` [line=4]I'll be going now.@
+br
+` In my dream,
+` Arcueid said that.
+\
+`"Hey, wait."@
+` I look around the room.@
+` But of course she isn't anywhere.@
+` The only thing I find,
+` is a single piece of paper on the table.@
+`"[line=4]Wha…"@
+` …… I don't know if it's some kind of a joke or it's in another language,
+` but the paper only has the word "Bye" written on it.
+\
+`"[line=4]Why?"@
+` I don't want to believe it.@
+` But more than that[line=4]I can understand what Arcueid did.
+\
+br
+`"[line=4]Why?"@
+br
+` …… You've got to be kidding me.@
+` "Bye" is just too simple.@
+` We even promised.@
+` We promised to be together.@ I told her I'd help her until the very end.@
+` Why[line=5]Why did she go off by herself again[line=4]
+\
+`"Why, Arcueid[line=4]!!?"@
+br
+` I scream as loud as I can and crumble the piece of paper.
+\
+bg #000000,crossfade,800
+!w3000
+br
+` [line=4]After that,
+` I fly out of the room and look all over like I've gone mad.
+\
+bg "bg/bg_29b",crossfade,800
+` …… I can't find Arcueid.@
+` I know.@
+` I already know that she won't ever appear before me again.@
+br
+` [line=4]But I still can't give up.@
+` I'll go crazy like this.@
+` I'll go crazy unless I find her and yell at her for how much of an idiot she's been, but I still can't find her.@
+br
+` I'll never… see her again.
+\
+`"[line=8]"@
+br
+` Something, desperately ends.@
+br
+` She will settle things with Roa and disappear by herself.@
+` …… No, I think she's already finished and left the city.
+\
+`"[line=6]"@
+` I stop thinking before I go crazy.@
+` …… I hear the voices of cicadas in the back of my ear.@
+` The discarded shells of cicadas.@
+` My body becomes light with nothing inside it, and I cannot think anymore.@
+` So this is what it means to be truly empty.
+\
+` Not even tears come forth.@
+` Still an empty shell, my legs move.@
+` I guess it's just like an animal's instinctual sense to go home.@
+` Even though I have nothing left in me, I am walking towards my house[line=4]
+\
+bg #000000,lcartain,1500
+!w3000

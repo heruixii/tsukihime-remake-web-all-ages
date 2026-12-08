@@ -1,0 +1,296 @@
+playstop
+bg #000000,notrans,0
+waveloop se_11
+\
+waveloop se_11
+\
+bg "bg/bg_40d",crossfade,800
+\
+\
+\
+\
+\
+wavestop
+play "*1"
+\
+\
+\
+\
+\
+playstop
+\
+\
+\
+\
+\
+bg #ffffff,crossfade,400
+waveloop se_02
+bg "bg/bg_40d",crossfade,400
+\
+\
+\
+eroskip 46
+wavestop
+play "*5"
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #ffffff,crossfade,400
+bg "bg/bg_40d",crossfade,400
+\
+\
+\
+\
+\
+\
+\
+\
+bg #000000,crossfade,800
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #ffffff,crossfade,400
+\
+bg #ffffff,crossfade,800
+\
+!w4000
+playstop
+if (%flgE>=1) skip 3
+phase "bg/bg_06g",l,ark,06a,6
+skip 2
+phase "bg/bg_27b",l,cel,06a,6
+bg #ffffff,crossfade,1500
+bg "bg/bg_40a",lcartain,400
+play "*2"
+` ………, ………………, ……………………@
+br
+`"[line=3]Mor[line=3]ning?"@
+` I dazedly open my eyes.@
+` Sunshine pours in from the window, and the room is enveloped in a warm atmosphere.
+\
+`"[line=8]"@
+` I stare down at my hands.@
+` My hands are a little sweaty.@ My body is drenched in sweat as well, as if I was in an incredibly hot night.@
+` My body is sluggish.@ It isn't uncomfortable, rather it is more the feeling of completion.@
+br
+`"[line=7]?"@
+` I shake out my shoulders.@
+` …… My body seems just fine.@
+` But Hisui is not in front of me.@ Her fingers and breath that were caressing me until now have disappeared like they were never there.
+\
+`"Huh[line=5]?"@
+` Hisui's fingers, and breath……?@
+br
+`"AAH[line=7]!"@
+br
+` I jump out of bed.@
+` Thinking back to that dream, I'm suddenly assailed by regret.@
+`"I don't, believe it[line=4]"@
+` …… Just what kind of dream was I having?@
+` I imagined Hisui coming here and telling me she's here to do her nighttime duty…… I really have to question my taste.
+\
+`"Haa[line=4]ahhh."@
+` Stretching my back, I take in a deep breath.@
+` …… I try to forget about my dream, but it won't fade that easily.@
+`"……………… Hisui."@
+` I know it had to be a dream[line=3]but it felt too real.@ It makes me think it might have actually happened.
+\
+` …… All the same, it had to have been a dream.@
+` I could say that it was good at least on that note.
+\
+`"…… But she sure was cute."@
+br
+` [line=3]As I remember the dream, my feelings are mixed.@
+` The real Hisui is never that open about her feelings.@
+` She is always calm and expressionless, and she rarely blushes.@
+`"……………………"@
+` …… So I still can't help but feel regret on that part.@
+` I know it's wrong, but I think back to the honest Hisui in my dream.
+\
+` And, then,
+ld c,"tachi/his_t01",lshutter,400
+`"Shiki-sama."@
+`"Uwaaaaaaa!"@
+quakey 2,100
+br
+` [line=3]Hisui appears with her usual expression.
+\
+`"AAAhHHHhh Hisui!"@
+` Scramble, scramble, roll, thud.@
+` The shock causes me to roll out of the bed and plaster the nearby wall.@
+` Thankfully, the sheets were still wrapped around my waist.
+\
+ld c,"tachi/his_t18",crossfade,400
+`"…… Shiki-sama.@ Do you have something against me?"@
+` She looks angry.@
+` …… Well, suddenly spinning around like that and calling her name, she probably has a right to feel I'm acting strange.@
+`"…… N-no, it's nothing…… uh, anyway, how long, were you here?"@
+` …… Still in disarray, I blurt the first thing to come to mind.
+\
+ld c,"tachi/his_t08",crossfade,400
+`"Before you awoke, Shiki-sama, why do you ask?"@
+` She looks at me with a dissatisfied expression.@
+`"Uh……………"@
+` Seeing her eyes like that, I feel like I am the lowest form of life on earth.@
+cl c,crossfade,400
+br
+`"…… Oh.@ Before I, woke up……"@
+` [line=3]Eh.@
+` That means,
+` Hisui saw my face when I was having that dream?[line=3]
+\
+`"Hisu, Hisui, um[line=5]"@
+` Still lying on the floor tangled in the sheets and unable to stand, I look up at Hisui's face.@
+` Hisui just stands there expressionless as usual and makes no attempt to speak.@
+`"Um…… Did I look, strange……?"@
+ld c,"tachi/his_t01b",crossfade,400
+`"I do not wish to describe it."@
+`"Ah[line=3]oh."@
+` …… I knew it.@ I must have looked really weird.
+\
+ld c,"tachi/his_t01",crossfade,400
+`"But, if you insist, Shiki-sama, I can describe it as accurately as I can."@
+`"…… No, you don't… have to do that……"@
+` My face still flushed, I speak in a fading voice.@
+`"Um, Hisui-san?"@
+`"What is it, Shiki-sama?"@
+`"Um, I'm going to change, so could you please go outside?"@
+br
+` [line=2]Or rather, I'm so embarrassed, I just want her to leave.
+\
+`"…… I understand.@ Please excuse me."@
+cl c,crossfade,800
+` She gives a bow and goes to leave.@
+` I take a deep breath,
+` and relax.@
+ld c,"tachi/his_t18",crossfade,400
+`"…… By the way, Shiki-sama."@
+` She turns around with a fearsome expression.@
+`"Could you please tell me what kind of dream you were having?"@
+` She looks at me.@
+` …… This isn't good.@ I might have said something really bad in my sleep.
+\
+`"…… Um, it isn't much to talk about.@
+` I may have spoke something in my sleep, but it would be great if you'd think it has nothing to do with me at all……"@
+ld c,"tachi/his_t09",crossfade,400
+`"…… That is fine.@ But from now on, please refrain from sleeping while talking about the smallness of someone's chest, or the wideness of their foreheads, or other characteristics of their body.@
+` It makes my duty to wake you up a little more difficult."@
+cl c,crossfade,400
+` "Please excuse me," Hisui says as she leaves the room.
+\
+bg #000000,lcartain,800
+bg "bg/bg_34a",lcartain,800
+` After calming down enough, I head to the sitting room.@
+` As usual, Akiha is sitting on the sofa, elegantly sipping tea.@
+ld c,"tachi/aki_t04a",crossfade,400
+`"Oh, good morning Nii-san.@ You are certainly up early this morning."@
+` She must be happy I woke up early because she greets me with a smile.@
+cl c,crossfade,400
+`"Yeah, good morning.@ There were, well, a lot of things going on this morning."@
+`"?@ A lot of things?@ What do you mean by that?"@
+`"Um, well[line=5]"@
+br
+` [line=4]And then,
+` I suddenly recall my dream about Hisui.
+\
+`"Ugh[line=3]"@
+` This isn't good.@ I can tell my face is blushing beyond my control.@
+`"Nii-san[line=3]?"@
+` A brief clamor.@
+ld c,"tachi/aki_t01a",crossfade,400
+`"What's wrong?@ Your face is red, do you have a fever?"@
+`"[line=5]!"@
+` Rushing over to me, she looks up at me from below.@
+` But, that angle,
+` Looking up at me like that, it resembles too much of the dream last night[line=4]
+\
+ld c,"tachi/aki_t12a",crossfade,400
+` Akiha sighs.@
+`"You do seem to have a fever.@ Kohaku, come quickly.@ Nii-san doesn't seem to be well."@
+` Akiha calls out to the dining room.@
+` Kohaku-san has to be preparing my breakfast in the kitchen.
+\
+`"I'm fine[line=2]!@ It's just a minor cold, so don't worry!"@
+ld c,"tachi/aki_t21",crossfade,400
+`"If it is a cold, then I can't let it go by.@ For you, a trivial illness is a big deal.@ The strength of your immune system is much lower than most people's."@
+cl c,crossfade,400
+` Akiha seems to be fed up and puts her hand on my forehead.@
+br
+` The sensation of her cool, delicate hand.@
+` Her white, delicate fingers.@
+` Completely different from a man's, those slender, pretty, white fingers[line=6]
+\
+`"Ah!"@
+` This isn't good.@
+` This isn't good at all, so I break loose and run out to the lobby.
+\
+bg "bg/bg_33a",lcartain,800
+br
+` The sound of my footsteps trails behind me.@
+br
+bg "bg/bg_40a",lcartain,800
+ld c,"tachi/his_t01",crossfade,400
+`"Shiki-sama?@ Have you finished your breakfast already?"@
+`"No, that's not it, but[line=2]um, where's my bag?"@
+`"I have your bag here.@ Are you already going to school?"@
+` Nodding, I snatch my bag from Hisui.@
+`"I'm going.@ Don't worry about seeing me off!"
+\
+bg "bg/bg_33a",lcartain,800
+ld c,"tachi/aki_t02",crossfade,400
+`"Nii-san, you've been acting strange.@ What are you doing with that fever?"@
+`"Geez, I told you it's nothing!@ Since it's nothing, I'm going to school!@ I'll have breakfast later, so leave me alone!"@
+`"Leave you alone[line=3]hey, Nii-san!?"@
+br
+` The sound of my running footsteps is my only response.
+\
+bg "bg/bg_32a",lcartain,800
+` *sigh*@
+` Even if it is Akiha, she wouldn't chase me this far.
+\
+` Since we're not kids anymore, she won't stop me from going to school.
+\
+`"[line=4]Whew."@
+` I take a deep breath and calm down.@
+`"……… What am I running away for?"@
+` Once I calm down, I can think clearly.@
+` I didn't do anything wrong, so there was no need for me to run away like that.
+\
+`"[line=3]I don't believe it.@ I look like a complete idiot."@
+` But, to go back to the mansion to eat breakfast sounds more dumb.@
+`"[line=3]School, then?"@
+` Letting out a sigh, I go downhill along the residential street.
+\
+playstop
+bg #000000,lcartain,800
+!w1000

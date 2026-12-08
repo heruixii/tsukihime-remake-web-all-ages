@@ -1,0 +1,23 @@
+monocro off
+play "*3"
+wavestop
+bg "bg/bg_11a",notrans,0
+ld c,"tachi/cel_t03",crossfade,400
+`「远野君，昨晚睡得好吗？」@
+`「诶？」@
+`　学姐用认真的眼神望着我。@
+cl c,crossfade,400
+`　……你问我睡得好吗，这种事还用问吗。@昨晚睡不着，况且[line=3]
+\
+`「呜……」@
+`　昨晚的回忆又鲜活起来，自己都能感觉到脸红了。@
+`　学姐抬眼直盯着我。@
+`「学姐，那个[line=3]」@
+ld c,"tachi/cel_t08",crossfade,400
+`「远野君真色啊」@
+`「哈？」@
+cl c,lshutter,800
+`　带着似有不满的眼神，学姐迈着小碎步从我面前走掉了。
+\
+bg #000000,crossfade,800
+!w1000

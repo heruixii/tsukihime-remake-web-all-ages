@@ -1,0 +1,53 @@
+@mixin color-vars {
+	/* 2000 Original Tsukihime — Deep Midnight Indigo × Moonlight Silver Palette */
+	--surface-light: #18479e;
+	--surface-light-active: #dceaff;
+	--surface-dark: #04133c;
+	--color-link: #a6c8fa;
+
+	--text-color: #eef3fc;
+	--text-muted: #a6b9dc;
+
+	--menu-container: rgba(3, 12, 40, 0.78);
+
+	--selected-shadow:
+		inset 0 0 0 1px rgba(214, 232, 255, 0.52),
+		inset 0 0 26px rgba(42, 100, 206, 0.34);
+
+	--separator: rgba(208, 226, 255, 0.22);
+
+	--scrollbar-color: rgba(138, 176, 238, 0.58);
+	--scrollbar-hover: rgba(196, 220, 255, 0.85);
+
+	--message-container-border: rgba(196, 218, 252, 0.28);
+	--message-container-background: rgba(5, 19, 58, 0.62);
+
+	--btn-select-accent: rgba(216, 234, 255, 0.82);
+	--btn-select-bg: rgba(16, 52, 126, 0.52);
+
+	--btn-title-menu-bg: linear-gradient(180deg, #ffffff, #d5e5ff);
+	--btn-title-menu-shadow: rgba(164, 202, 255, 0.72);
+	--btn-title-menu-active-color: #ffffff;
+	--btn-title-menu-active-shadow: rgba(176, 210, 255, 0.82);
+
+	--page-title: linear-gradient(180deg, #ffffff 0%, #d4e4fc 100%);
+	--page-header-line: linear-gradient(90deg, transparent 0%, rgba(232, 242, 255, 0.72) 14%, rgba(214, 230, 255, 0.36) 72%, transparent 100%);
+	--page-section-edge: rgba(2, 10, 34, 0.42);
+
+	/* Retained variable names remapped from neon cyan to serene moonlight silver-blue */
+	--theme-cyan: #dceaff;
+	--theme-cyan-soft: #bfd8fc;
+	--theme-glow: 0 0 12px rgba(176, 208, 255, 0.48), 0 0 26px rgba(48, 102, 204, 0.32);
+	--theme-panel-border: rgba(202, 222, 252, 0.34);
+
+	--choice-accent: #e8f1ff;
+	--choice-glow: rgba(168, 202, 255, 0.5);
+	--choice-line: linear-gradient(90deg, transparent 0%, rgba(226, 238, 255, 0.76) 50%, transparent 100%);
+	--choice-band: rgba(2, 10, 32, 0.76);
+	--choice-band-active: rgba(16, 48, 118, 0.78);
+	--choice-text-active: #ffffff;
+
+	--placeholder: #0c2c6e;
+	--attention: #e5c387;
+	--off-color: #c84654;
+}

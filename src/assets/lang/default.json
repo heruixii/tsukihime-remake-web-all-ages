@@ -1,0 +1,291 @@
+{
+  "translation": {
+    "name": "",
+    "desc": "",
+    "url": "",
+    "vndb": ""
+  },
+  "translation-pd": {
+    "name": "",
+    "desc": "",
+    "url": "",
+    "vndb": ""
+  },
+
+  "disclaimer": [
+    "Loading language…"
+  ],
+  "title": {
+    "start": "",
+    "resume": "",
+    "load": "",
+    "config": "",
+    "extra": "",
+    "about": {
+      "port": "",
+      "visuals": "",
+      "voices": "",
+      "project": "",
+      "feedback": "",
+      "data": "",
+      "remake": "",
+      "credits": "",
+      "credits-title": "",
+      "credits-items": [""],
+      "legal-title": "",
+      "legal-items": [""]
+    },
+    "install": "",
+    "share": "",
+    "copied": ""
+  },
+  "extra": {
+    "gallery": "",
+    "endings": "",
+    "scenes": "",
+    "eclipse": ""
+  },
+  "config": {
+    "on": "",
+    "off": "",
+    "reset": "",
+    "default": "",
+    "tab-game": "",
+    "tab-audio": "",
+    "tab-controls": "",
+    "tab-advanced": "",
+    "volume-master": "",
+    "volume-track": "",
+    "volume-se": "",
+    "volume-voice": "Voice",
+    "volume-title-track": "",
+    "volume-system-se": "",
+    "track-source": "",
+    "track-sources": {
+      "original": "",
+      "everafter": "test2",
+      "tsukibako": "t3",
+      "remake": "Remake (2021)"
+    },
+    "track-source-help": [""],
+    "auto-mute": "",
+    "ratio": "",
+    "ratio-auto": "",
+    "ratio-4-3": "",
+    "ratio-16-9": "",
+    "text-speed": "",
+    "text-speed-test": "",
+    "auto-play-delay-text": "",
+    "auto-play-delay-page": "",
+    "adult-title": "",
+    "adult-blur": "",
+    "adult-blur-help": [""],
+    "adult-warn": "",
+    "fullscreen": "",
+    "language": "",
+    "show-locked-content": "",
+    "show-locked-content-help": [""],
+    "smooth-flashes": "",
+    "smooth-flashes-low": "",
+    "smooth-flashes-high": "",
+    "smooth-flashes-help": [""],
+    "game-font": "",
+    "game-font-help": [""],
+    "display-badges": "",
+    "data": "",
+    "data-export": "",
+    "data-import": "",
+    "data-erase": "",
+    "data-erase-warning": "",
+    "data-erase-confirm": "",
+    "controls": {
+      "next": "",
+      "graphics": "",
+      "back": "",
+      "bg_move": "",
+      "auto_play": "",
+      "page_nav": "",
+      "history": "",
+      "flowchart": "",
+      "load": "",
+      "save": "",
+      "q_save": "",
+      "q_load": "",
+      "config": "",
+      "_hold": "",
+      "_layer-text": "",
+      "_layer-graphics": "",
+      "_layer-menu": ""
+    }
+  },
+  "endings": {
+    "normal": "",
+    "good": "",
+    "true": "",
+    "osiete": ""
+  },
+  "saves": {
+    "title-load": "",
+    "title-save": "",
+    "create": "",
+    "empty": "",
+    "import": "",
+    "export": "",
+    "delete": "",
+    "delete-warning": "",
+    "overwrite-warning": "",
+    "quick-save": "",
+    "local-storage-warning": "",
+    "local-storage-last-export": ""
+  },
+  "game": {
+    "skip-viewed": "",
+    "skip-hcontent": "",
+    "skip-prompt": "",
+    "toast-qsave": "",
+    "toast-qload": "",
+    "toast-load-success": "",
+    "toast-load-fail": "",
+    "toast-save-fail": "",
+    "toast-autoplay-stop": ""
+  },
+  "menu": {
+    "graphics": "",
+    "history": "",
+    "save": "",
+    "load": "",
+    "config": "",
+    "auto-play": "",
+    "ffw": "",
+    "title": "",
+    "q-save": "",
+    "q-load": "",
+    "copy-scene-url": "",
+    "replay-voice": "Replay voice",
+    "visual-remake": "HD 16:9",
+    "visual-original": "Classic 4:3"
+  },
+  "history": {
+    "load-warning": "",
+    "load": "",
+    "skipped": ""
+  },
+  "characters": {
+    "aki": "",
+    "ark": "",
+    "cel": "",
+    "his": "",
+    "koha": "",
+    "others": ""
+  },
+  "plus_disc": {
+    "desc": [""],
+    "viewed": "",
+    "gallery": "",
+    "scenes": "s"
+  },
+  "yes": "",
+  "no": "",
+  "ok": "",
+  "back": "",
+  "close": "",
+  "hint-confirm": "",
+  "hint-navigate": "",
+  "later": "",
+
+  "scripts-dir": "./jp/scenes/",
+
+  "images": {
+    "words": {
+      "end": "#fff",
+      "fin": "#fff",
+      "pd_fin": "#000",
+      "pd_genshi": "#000",
+      "pd_tea": "#000",
+      "pd_one_a": "#000",
+      "pd_one_b": "#000",
+      "pd_two": "#000",
+      "pd_three": "#000"
+    },
+    "thumb": {
+      "": "./jp/images_thumb/%0"
+    },
+    "src": {
+      "": "./jp/images/%0"
+    }
+  },
+  "audio": {
+    "tracks": {
+      "original": ["./jp/CD_original/track%"],
+      "everafter": ["./jp/CD_everafter/track%"],
+      "tsukibako": ["./jp/CD_tsukibako/track%"],
+      "remake": ["./jp/bgm_remake/track%"]
+    },
+    "waves": ["./jp/wave/%"],
+    "waves-pd": ["./jp/wave_pd/%"]
+  },
+  "choices": [],
+
+  "scenario": {
+    "days": [
+      "1","2","3","4","5","6","7","8","9","A","B","C","D"
+    ],
+    
+    "routes": {
+      "aki": {
+        "03a": "", "03b": "", "04a": "",
+        "05a": "", "06a": "", "07a": "",
+        "08a": "", "09a": "", "10a": "",
+        "11a": "", "12a": "", "13a": "",
+        "13b": ""
+      },
+      "ark": {
+        "01a": "", "02a": "", "03a": "",
+        "04a": "", "05a": "", "06a": "",
+        "07a": "", "08a": "", "09a": "",
+        "10a": "", "11a": "", "11b": "",
+        "12a": "", "13a": "", "13b": ""
+      },
+      "cel": {
+        "05a": "", "06a": "", "07a": "",
+        "08a": "", "09a": "", "09b": "",
+        "10a": "", "11a": "", "11b": "",
+        "12a": "", "13a": "", "13b": ""
+      },
+      "his": {
+        "04a": "", "05a": "", "06a": "",
+        "07a": "", "07b": "", "08a": "",
+        "09a": "", "10a": "", "11a": "",
+        "12a": "", "13a": "", "14a": "",
+        "14b": ""
+      },
+      "koha": {
+        "05a": "", "06a": "", "06b": "",
+        "07a": "", "08a": "", "09a": "",
+        "10a": "", "11a": "", "12a": ""
+      },
+      "others": {
+        "pro": "", "epi": ""
+      }
+    },
+
+    "scenes": {
+      "openning": "",
+      "eclipse": "",
+      "ending": ""
+    },
+
+    "dead-end": "",
+    "osiete": ""
+  },
+  
+  "credits": [
+    {"center": ""}
+  ],
+  "plus_disc_scenario": {
+    "pd_alliance": "",
+    "pd_geccha": "",
+    "pd_geccha2": "",
+    "pd_experiment": ""
+  }
+}

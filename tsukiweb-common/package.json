@@ -1,0 +1,45 @@
+{
+	"name": "@tsukiweb/common",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "tsc --noEmit"
+	},
+	"exports": {
+		"./choices": "./src/choices/index.ts",
+		"./constants": "./src/constants.ts",
+		"./context": "./src/context.tsx",
+		"./flowchart": "./src/flowchart/index.ts",
+		"./graphics": "./src/graphics/index.ts",
+		"./hooks": "./src/hooks/index.ts",
+		"./script/utils": "./src/script/utils.tsx",
+		"./types": "./src/types.ts",
+		"./ui-core": "./src/ui-core/index.ts",
+		"./ui-core/components/*": "./src/ui-core/components/*.tsx",
+		"./utils/Bbcode": "./src/utils/Bbcode.tsx",
+		"./*.scss": "./src/*.scss",
+		"./tools/*": "./tools/*",
+		"./*": "./src/*.ts",
+		"./icons/*": "./src/assets/icons/*.tsx"
+	},
+	"dependencies": {
+		"classnames": "^2.5.1",
+		"react-icons": "^5.7.0",
+		"sharp": "^0.35.5"
+	},
+	"peerDependencies": {
+		"motion": "^14.14.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"sass": "^1.108.2",
+		"wouter": "^3.13.0"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.6",
+		"@types/react": "^19.3.0",
+		"@types/react-dom": "^19.3.0",
+		"typescript": "^7.0.2",
+		"vite": "^8.3.8"
+	}
+}

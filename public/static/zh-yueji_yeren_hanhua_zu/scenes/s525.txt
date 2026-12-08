@@ -1,0 +1,40 @@
+monocro off
+wave se_03
+bg "bg/bg_06a",notrans,0
+play "*4"
+ld c,"tachi/osiete",lcartain,800
+!w1000
+cl c,lcartain,800
+ld r,"tachi/nero_t02a",tshutter,800
+`「年青人、有问题吗」@
+br
+ld l,"tachi/ark_t31a",lshutter,400
+`「啊、太过分了。@尼禄真是的，为了抢镜头，连这种地方都跑来了啊」@
+br
+ld r,"tachi/nero_t03",crossfade,400
+`「笨蛋。@知得留君去咖喱店了。@我是来代课的」@
+br
+`「哼。@那么给点提示吧」@
+br
+cl r,crossfade,400
+ld r,"tachi/nero_t04",crossfade,400
+`「争斗双方都要受罚。@不可无谓杀生」
+\
+ld l,"tachi/ark_t31b",lshutter,400
+ld l,"tachi/ark_t31a",lshutter,400
+`「听起来完全没说服力哪～。@就算不想和希耶尔作战，也应该有无条件摘掉眼镜的志贵喵。@
+`　那又该怎么解释呢」@
+ld r,"tachi/nero_t02a",crossfade,400
+br
+`「不偷盗、不邪淫、不妄语。@犯诸戒者，想必心中有数。@那么，请回到今天早晨重新开始吧。@
+`　呵。@说来公主殿下也心中有数吧？」
+\
+ld l,"tachi/ark_t30",lshutter,400
+`「什、什么喵？@我听不懂你在说什么喵」@
+br
+ld r,"tachi/nero_t02c",crossfade,400
+`「……算了，别人的事都是小事。@
+`　那么我便在这里静待你们的终末[line=5]」
+\
+bg #000000,crossfade,800
+playstop

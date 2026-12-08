@@ -1,0 +1,41 @@
+monocro off
+wave se_03
+bg "bg/bg_06a",notrans,0
+play "*3"
+ld c,"tachi/osiete",lcartain,800
+!w1000
+cl c,lcartain,800
+ld r,"tachi/cel_t20",tshutter,800
+`　Bonjour！@
+`　這個Corner是特意為不幸的遠野君準備的。@他又輕易迎來了Dead End。@
+`「教教我吧！@知得留老師！」@的時間終於到了。@
+br
+`　那麼第二回的課程開始了哦。@
+`　這次放送的是詳細觀察野生動物的連載系列，『心驚膽戰動物樂園』，其之一。
+\
+ld l,"tachi/ark_t30",lshutter,400
+`「老師，開始之前我提個問題～。@這個名字好傻啊～。@明明可以讀成Siel嘛～」@
+br
+`　不予受理。@
+cl l,lshutter,400
+`[line=4]那麼，遠野君。@
+`　慎重行事的確是個好習慣，不過這次卻適得其反了啊。@
+`　遠野君作為男主角，稍微胡來一點倒也可以容許。@
+`　雖說如此，面對鯊魚這種脫離常識的生物，也是沒辦法的吧。@
+`　這時候就應該果斷地甩掉愛爾奎特，
+\
+ld l,"tachi/ark_t31a",lshutter,400
+ld l,"tachi/ark_t31b",lshutter,400
+`「唔～！@真不想被Siel這麼說～」@
+br
+`[line=3]趕緊把她甩了！@
+cl l,lshutter,400
+br
+`「呀～、反對暴力～」@
+br
+`　總之還請遠野君做好覺悟，獨自在飯店內探險吧。@
+`　動物王國欣欣向榮。@
+`　作為靈長類的代表，好好地讓野獸們長長見識吧～。
+\
+bg #000000,crossfade,800
+playstop

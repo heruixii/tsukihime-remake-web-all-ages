@@ -1,0 +1,81 @@
+{
+  "id": "tsukihime-remaster-altirkie",
+  "name": "月姬 · 重制版 — Tsukihime Remaster",
+  "description": "月姬 2000 原版剧情 × 2021 画风与全日文配音网页重制版 (by ALTIRKIE)",
+  "short_name": "月姬 · 重制版",
+  "start_url": "./",
+  "scope": "./",
+  "theme_color": "#020d38",
+  "background_color": "#01092a",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon.ico",
+      "sizes": "32x32 48x48 72x72 96x96 128x128"
+    },
+    {
+      "src": "icons/icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon_256_maskable.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "file_handlers": [
+    {
+      "action": "/config?tab=advanced",
+      "accept": {
+        "application/thfull+json": [
+          ".thfull"
+        ]
+      }
+    },
+    {
+      "action": "/load",
+      "accept": {
+        "application/thweb+json": [
+          ".thweb"
+        ]
+      }
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Plus-Disc",
+      "url": "/plus-disc"
+    },
+    {
+      "name": "Flowchart",
+      "url": "/scenes"
+    }
+  ]
+}

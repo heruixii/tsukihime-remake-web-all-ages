@@ -1,0 +1,107 @@
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-family: var(--ui-font);
+	letter-spacing: 0.06em;
+
+	&:disabled {
+		pointer-events: none;
+	}
+}
+
+.btnVariantDefault {
+	justify-content: center;
+	color: var(--text-color);
+	padding: .35rem .85rem;
+	border-radius: 2px;
+	transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+
+	&:hover,
+	&:focus-visible, :global(.keyboard-navigating) &:focus {
+		background-color: rgba(22, 62, 144, 0.38);
+		box-shadow: var(--selected-shadow);
+		text-decoration: none;
+	}
+}
+
+.btnVariantSelect {
+	justify-content: center;
+	padding: .38rem .88rem;
+	background-color: transparent;
+	position: relative;
+	transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+	border-radius: 2px;
+	border: 1px solid transparent;
+	overflow: hidden;
+
+	&::after {
+		content: "";
+		position: absolute;
+		left: 12%;
+		right: 12%;
+		bottom: 0;
+		height: 1px;
+		background: linear-gradient(90deg, transparent, rgba(224, 238, 255, 0.78), transparent);
+		opacity: 0;
+		transition: opacity 0.22s ease, left 0.22s ease, right 0.22s ease;
+		pointer-events: none;
+	}
+
+	&.active, &:hover, &:focus-visible, :global(.keyboard-navigating) &:focus {
+		background-color: var(--btn-select-bg);
+		border-color: rgba(204, 224, 255, 0.34);
+		color: #ffffff;
+
+		&::after {
+			left: 6%;
+			right: 6%;
+			opacity: 1;
+		}
+	}
+	&.active {
+		background-color: rgba(22, 64, 148, 0.62);
+		border-color: rgba(218, 234, 255, 0.56);
+	}
+	&.active:focus-visible, :global(.keyboard-navigating) &:focus {
+		border-color: rgba(240, 248, 255, 0.85);
+	}
+	&:disabled {
+		border-color: rgba(204, 224, 255, 0.16);
+		background-color: rgba(255, 255, 255, 0.08);
+		opacity: 0.62;
+	}
+}
+
+.btnVariantUnderlineLeft {
+	text-align: left;
+	color: var(--text-color);
+	transition: color 0.2s ease, letter-spacing 0.2s ease;
+	display: inline-flex;
+	position: relative;
+	padding: 3px 6px;
+	letter-spacing: 0.14em;
+	--underline: linear-gradient(to right, rgba(236, 244, 255, 0.88) 72%, rgba(236, 244, 255, 0));
+
+	&::after {
+		content: "";
+		position: absolute;
+		bottom: -2px;
+		left: 0;
+		width: 32%;
+		height: 1px;
+		background-image: var(--underline);
+		transition: width 0.24s ease, opacity 0.24s ease;
+		opacity: 0.2;
+	}
+
+	&:hover, &:focus-visible, :global(.keyboard-navigating) &:focus {
+		color: #ffffff;
+		text-shadow: 0 0 12px rgba(188, 216, 255, 0.55);
+
+		&::after {
+			width: 96%;
+			opacity: 1;
+		}
+	}
+}

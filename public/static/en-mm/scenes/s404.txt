@@ -1,0 +1,101 @@
+playstop
+wavestop
+bg "bg/bg_40a",notrans,0
+` [line=8]It's not enough.@
+br
+textcolor #ff0000
+` *pant* *pant* *pant*
+textcolor #ffffff
+br
+` I'm out of breath, but…
+` It's not even close to being enough.@
+` Being done this much.@
+` Being done this much by Hisui, I can't let it end now.
+\
+`"[line=3]Shiki-sama……?@ You should be able to move your body now……"@
+`"[line=5]"@
+` Hisui comes a little closer.@
+` Her face sets it off.@ Pulling on her arms, I yank her onto the bed.
+\
+`"Ah[line=3]Shi, Shiki-sama, what are you……!"@
+`"What does it look like?@ After doing all that[line=3]are you going to say no, Hisui?"@
+`"N, No……!@ I was just trying to help you, and[line=3]"@
+` Hisui tries to escape.@
+` But that doesn't last very long.@
+` With her back against the pillow, she realizes that she can't move back any further.
+\
+\
+\
+bg #9c0120,crossfade,%smooth
+bg "bg/bg_40a",crossfade,%smooth
+bg #9c0120,crossfade,400
+\
+eroskip 30
+play "*6"
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #ffffff,crossfade,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #ffffff,crossfade,800
+\
+\
+\
+\
+bg #ffffff,crossfade,800
+playstop
+bg "bg/bg_40a",crossfade,800
+\
+ld c,"tachi/his_t20",lshutter,800
+`"[line=6]"@
+` Hisui straightens her clothes and moves away from the bed.@
+` I[line=3]can't say anything to her.@
+` Even though I was so excited[line=3]I did such terrible things to her.@ There's no way I can give her any justification.
+\
+`"…… Hisui…… I"@
+`"Shiki-sama.@ Let's forget about this."@
+`"[line=3]But Hisui, I"@
+`"I've already forgotten about it.@ So… please do the same, Shiki-sama."@
+`"[line=7]"@
+` I don't know how to respond.@
+` I don't have words to apologize to her, and I don't have the words to thank her either.
+\
+ld c,"tachi/his_t16b",crossfade,800
+`"Well then, please excuse me.@ I'm repeating myself, but please don't tell Akiha-sama or my sister about this."@
+cl c,lshutter,800
+`"A………"@
+` Hisui leaves, or rather, escapes the room.@
+` …… But that's understandable.@
+` After going through that, she probably doesn't want to be in this room for even a second longer.
+\
+bg #000000,crossfade,800
+!w2000
+bg "bg/bg_40a",crossfade,400
+` …… It's two o'clock.@
+` Even though it's time for my checkup, Hisui probably won't come.@
+` *sigh*@
+` All I can do is sigh.@
+` How did all of this happen?@
+` Even though Hisui started it and my body got so excited, I didn't have to force her down and treat her that roughly.
+\

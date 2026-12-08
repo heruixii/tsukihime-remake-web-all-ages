@@ -1,0 +1,142 @@
+%layer-menu {
+	--menu-bg: linear-gradient(160deg, rgba(4, 15, 48, 0.94) 0%, rgba(10, 34, 92, 0.9) 100%);
+	--menu-bg-strips: linear-gradient(180deg, rgba(214, 232, 255, 0.1), rgba(226, 238, 255, 0.78) 50%, rgba(214, 232, 255, 0.1));
+	--menu-backdrop: rgba(2, 8, 28, 0.56);
+	--panel-trans-time: 0.32s;
+
+	z-index: 4;
+	opacity: 0;
+	pointer-events: none;
+	touch-action: manipulation;
+	transition: opacity var(--transition-time) ease-out;
+	transition-delay: calc(var(--panel-trans-time) - var(--transition-time));
+	will-change: opacity;
+	display: flex;
+	justify-content: flex-end;
+	overflow: hidden;
+	direction: ltr;
+
+	&.show {
+		pointer-events: auto;
+		opacity: 1;
+		transition-delay: 0s;
+		background: var(--menu-backdrop);
+
+		.menu-container {
+			transform: translateX(0);
+		}
+	}
+
+	$width: clamp(250px, 24vw, 340px);
+	.menu-container {
+		will-change: transform;
+		transform: translateX(calc($width));
+		width: $width;
+		height: 100%;
+		transition: transform var(--panel-trans-time) ease-out;
+		display: flex;
+		align-items: center;
+		position: relative;
+		background: var(--menu-bg);
+		border-left: 1px solid rgba(206, 224, 255, 0.28);
+		box-shadow: -12px 0 36px rgba(0, 4, 18, 0.65);
+
+		menu {
+			height: 100%;
+			flex: 1;
+			display: grid;
+			grid-template-rows: minmax(1em, 1fr) 2fr minmax(68px, 1fr);
+			overflow-y: auto;
+			padding-left: 2.2em;
+
+			/* Iconic Old-Tsukihime double delicate vertical silver hairline strips */
+			&::before, &::after {
+				content: "";
+				position: absolute;
+				pointer-events: none;
+				z-index: 0;
+				width: 1px;
+				top: 6%;
+				bottom: 6%;
+				background-image: var(--menu-bg-strips);
+			}
+			&::before {
+				left: 8px;
+			}
+			&::after {
+				left: 12px;
+				opacity: 0.45;
+			}
+		}
+
+		.layer-btns {
+			display: flex;
+			flex-direction: column;
+			row-gap: min(3.6vh, 1.35em);
+			button {
+				font-family: var(--ui-font);
+				font-size: clamp(1.12em, 2.9vmin, 1.32em);
+				letter-spacing: 0.22em;
+				font-weight: 400;
+			}
+		}
+	}
+
+	.footer {
+		position: fixed;
+		bottom: 0px;
+		background: rgba(3, 12, 38, 0.86);
+		border-top: 1px solid rgba(208, 226, 255, 0.22);
+
+		.action-btns {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 5px;
+		}
+		svg {
+			width: 1.35em;
+			height: 1.35em;
+		}
+		button {
+			flex: 1 0 auto;
+			padding: 6px 6px;
+			letter-spacing: 0.08em;
+			font-size: 0.92em;
+
+			&.visual-mode-btn {
+				font-size: 0.82em;
+				padding-inline: 8px;
+				white-space: nowrap;
+
+				&.is-remake {
+					color: #e4f0ff;
+					border-color: rgba(196, 220, 255, 0.35);
+				}
+				&.is-original {
+					color: #f0d7a4;
+					border-color: rgba(229, 195, 135, 0.45);
+				}
+			}
+
+			&.on {
+				background: linear-gradient(90deg, rgba(24, 72, 166, 0.85) 35%, rgba(124, 174, 248, 0.72) 55%, rgba(24, 72, 166, 0.85));
+				background-size: 260% 100%;
+				border-color: rgba(224, 238, 255, 0.65);
+				color: #ffffff;
+				animation: gradientAnimation 4s linear infinite;
+				@keyframes gradientAnimation {
+					0% { background-position: -100% 50%; }
+					100% { background-position: 200% 50%; }
+				}
+			}
+			&.off {
+				color: var(--off-color);
+			}
+
+			&:disabled {
+				opacity: 0.45;
+				pointer-events: none;
+			}
+		}
+	}
+}

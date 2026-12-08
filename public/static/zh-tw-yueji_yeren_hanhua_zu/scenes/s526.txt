@@ -1,0 +1,63 @@
+monocro off
+wave se_03
+bg "bg/bg_06a",notrans,0
+play "*3"
+ld c,"tachi/osiete",lcartain,800
+!w1000
+cl c,lcartain,800
+ld r,"tachi/cel_t20",tshutter,800
+`　Merci！@
+`　恭喜！@希耶爾小姐的Good End達成！@
+br
+`　……、誒？@
+`　…………咦？@
+`　…………咦咦咦？？@
+`　等一下！@
+`　這算什麼啊。@
+`　這個結局算是怎麼一回事啊！
+\
+ld l,"tachi/ark_t30",crossfade,800
+`「………………………………潛行潛行」@
+br
+`　站住！@不許動，偷腥貓[line=4]！@
+bg #ffffff,crossfade,%smooth
+wait 100
+bg "bg/bg_06a",crossfade,%smooth
+wave se_10
+quakey 1,50
+!w1000
+ld l,"tachi/ark_t31a",crossfade,800
+br
+`「痛痛痛—，反對暴力啊—。@希耶爾老師動不動就體罰，這樣不好喲—」
+\
+bg #ffffff,crossfade,%smooth
+wait 100
+bg "bg/bg_06a",crossfade,%smooth
+wave se_10
+quakey 1,50
+ld r,"tachi/cel_t20",lshutter,400
+`[line=4]駁回。@
+`　……啊啊真是的，那個！@
+`　每名女主角都有兩種結局。@
+`　這是希耶爾小姐的Good End。@
+`　請退回到稍早一些的選項，選擇另一種故事！@
+`　那會是True End！
+\
+`　啊、還有一點。@
+`　希耶爾小姐和愛爾奎特的路線是表路線，還有完全不同的裡路線存在。@
+`　那是以秋葉小姐為代表的『遠野家』路線。@
+`　其中的選擇方法不太容易明白，所以以下是線索。
+\
+`　第一天，請不要主動去見希耶爾小姐。@
+br
+`　午休時最好留在教室。@
+br
+`　而且最重要的是。@
+`　遠野君要是沒見到那個叫尼祿的吸血鬼的話，就不會發生這樣的事了。@
+`　所以，先從事情的起因著手。@
+`　在那個時候只要不試著做那件事，接下來的劇情應該就會完全不同。@
+br
+`　那麼，我們在本篇中再會吧！
+\
+bg #000000,crossfade,800
+playstop

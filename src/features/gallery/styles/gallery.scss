@@ -1,0 +1,157 @@
+@use '@tsukiweb/common/styles/partials/_components.scss';
+@use '@tsukiweb/common/ui-core/styles/_mixins.scss' as *;
+
+#gallery {
+	padding-right: var(--extra-bleed);
+}
+
+#gallery, #endings, #plus-disc {
+	height: 100%;
+	overflow-y: auto;
+	clip-path: inset(0);
+	scrollbar-gutter: stable;
+	padding-top: .5rem;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+
+	section {
+		position: relative;
+		flex-grow: 1;
+		padding-top: 0.4em;
+	}
+
+	.gallery-container {
+		--preferred-width: clamp(112px, 14vw, 180px);
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(var(--preferred-width), 100%), 1fr));
+		gap: 8px;
+		padding-bottom: 40px;
+		padding-inline: var(--page-padding);
+
+		button {
+			overflow: hidden;
+			position: relative;
+			border: 1px solid rgba(242, 236, 255, 0.28);
+			background-color: rgba(16, 12, 34, 0.45);
+			transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+
+			&:hover, &:focus-visible {
+				border-color: rgba(255, 248, 236, 0.85);
+				box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 236, 206, 0.32);
+			}
+		}
+		
+		.thumb, .placeholder {
+			display: block;
+			aspect-ratio: 4/3;
+			width: 100%;
+		}
+		.placeholder {
+			&:focus-visible, .keyboard-navigating &:focus {
+				outline: 1px solid rgba(255, 245, 230, 0.78);
+			}
+		}
+		.thumb {
+			transition: .2s ease-out;
+			background-color: rgba(14, 12, 32, 0.55);
+			object-fit: cover;
+			object-position: top;
+
+			&.is-alternative {
+				opacity: 0.52;
+			}
+		}
+		.placeholder {
+			border: 1px solid rgba(240, 232, 250, 0.22);
+			background-color: rgba(14, 10, 28, 0.46);
+			position: relative;
+		}
+
+		.alternative {
+			position: absolute;
+			bottom: 0;
+			right: 0;
+			padding: 1px 8px 0 16px;
+			font-size: 0.9em;
+			background-image: linear-gradient(270deg, var(--surface-dark) 70%, transparent);
+		}
+
+		button:has(> .thumb.blur) {
+			> .thumb.blur {
+				filter: blur(18px);
+				transform: scale(1.12);
+				transition: filter .22s ease-out, transform .22s ease-out;
+			}
+			&:hover > .thumb.blur, &:focus-visible > .thumb.blur, .keyboard-navigating &:focus > .thumb.blur {
+				filter: blur(0px);
+				transform: scale(1);
+				transition-delay: .45s;
+			}
+		}
+	}
+
+}
+
+.yarl {
+	&__root {
+		--yarl__thumbnails_thumbnail_border_color: var(--surface-light);
+		--yarl__thumbnails_thumbnail_active_border_color: var(--surface-light-active);
+		--yarl__thumbnails_thumbnail_height: 96px;
+		--yarl__thumbnails_thumbnail_width: 128px;
+		--yarl__thumbnails_thumbnail_padding: 0px;
+		--yarl__thumbnails_thumbnail_border_radius: 2px;
+
+		.header {
+			position: absolute;
+			top: 2em;
+			right: 0;
+			z-index: 1;
+			padding: .4em 1em .4em 2em;
+			font-size: 1.2em;
+			background-image: linear-gradient(270deg, var(--surface-dark) 40%, transparent);
+		}
+	}
+	&__thumbnails_thumbnail_active {
+		position: relative;
+
+		&::after {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			box-shadow: var(--selected-shadow);
+		}
+	}
+	&__progressive-container {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		> .yarl__slide_image {
+			position: relative;
+			z-index: 1;
+		}
+	}
+	&__thumb-preview {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		pointer-events: none;
+		z-index: 0;
+		filter: blur(2px);
+	}
+	&__thumb-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+}

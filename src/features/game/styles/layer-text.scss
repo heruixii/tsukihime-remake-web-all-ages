@@ -1,0 +1,312 @@
+@use '@tsukiweb/common/ui-core/styles/_mixins.scss' as *;
+
+@mixin game-text {
+	font-family: var(--game-font), sans-serif;
+	font-size: clamp(1.05em, min(2.4cqw, 3.8cqh), 1.9em);
+	line-height: 1.94;
+	letter-spacing: 1px;
+	--sc: #000;
+	--ts: clamp(.8px, .045em, 1.1px);
+	--nts: calc(-1 * var(--ts));
+	text-shadow:
+		var(--ts) var(--ts) var(--ts) var(--sc),
+		var(--nts) var(--ts) var(--ts) var(--sc),
+		var(--nts) var(--nts) var(--ts) var(--sc),
+		var(--ts) var(--nts) var(--ts) var(--sc),
+		0 0 calc(var(--ts) * 2) var(--sc);
+
+	span {
+		white-space: pre-wrap;
+		overflow-wrap: break-word;
+	}
+	.dash {
+		letter-spacing: 0;
+	}
+
+	@include mobile-portrait {
+		font-size: min(2.15cqh, 1.5em);
+		line-height: 1.8;
+	}
+}
+
+%layer-text {
+	z-index: 2;
+	opacity: 1;
+	pointer-events: auto;
+	transition: opacity var(--transition-time) ease-out;
+	user-select: none;
+	background-image: var(--text-bg);
+	padding:
+		max(8cqmin, calc(env(safe-area-inset-top, 0px) + 1rem))
+		max(6cqmin, env(safe-area-inset-right, 0px))
+		max(8cqmin, env(safe-area-inset-bottom, 0px))
+		max(6cqmin, env(safe-area-inset-left, 0px));
+	overflow-x: hidden;
+	touch-action: manipulation;
+	font-size: 16px;
+
+	&.hide {
+		pointer-events: none;
+		opacity: 0;
+	}
+
+	&.adv {
+		max-height: 260px;
+		min-height: fit-content;
+		padding: 0;
+		background: unset;
+		position: absolute;
+		top: auto;
+		bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+		left: max(0.5rem, env(safe-area-inset-left, 0px));
+		right: max(0.5rem, env(safe-area-inset-right, 0px));
+		width: unset;
+		font-size: .95em;
+		isolation: isolate;
+		max-width: 1060px;
+		margin-inline: auto;
+		--linear-bottom: rgba(8, 28, 78, 0.9);
+		--linear-top: rgba(3, 12, 36, 0.86);
+
+		.text-container {
+			max-width: unset;
+			font-size: clamp(1em, 4.7vmin, 1.5em);
+			padding: 1rem 1.5rem;
+		}
+
+		@media screen and (orientation: portrait) {
+			max-height: 300px;
+		}
+		@include mobile-landscape {
+			max-height: 160px;
+		}
+	}
+
+	&.hide-mouse-pointer {
+		cursor: none;
+	}
+
+	.text-container {
+		margin-inline: auto;
+		max-width: 70ch;
+		@include game-text;
+	}
+
+	@include mobile-portrait {
+		--text-bg: var(--text-bg-portrait);
+		padding-block: 12cqmin;
+	}
+	@include mobile-landscape {
+		.text-container {
+			max-width: 80ch;
+		}
+	}
+
+	#line, #page {
+		img {
+			animation: fadeIn 1s ease-out;
+		}
+	}
+	#line {
+		animation: rotate 4s ease-in-out infinite;
+		will-change: transform, opacity;
+		img {
+			filter: drop-shadow(0 0 3px rgba(214, 232, 255, 0.85)) brightness(1.15);
+		}
+		@keyframes rotate {
+			0% {
+				opacity: 0.4;
+				transform: rotate(0deg);
+			}
+			50% {
+				opacity: 1;
+			}
+			100% {
+				opacity: 0.4;
+				transform: rotate(360deg);
+			}
+		}
+	}
+	#page {
+		animation: rotate3d 4s ease-in-out infinite;
+		will-change: transform, opacity;
+		img {
+			filter: brightness(1.2);
+		}
+		@keyframes rotate3d {
+			0% {
+				opacity: 0.65;
+				transform: rotate3d(0, 1, 0, 0deg);
+			}
+			50% {
+				opacity: 1;
+			}
+			100% {
+				opacity: 0.65;
+				transform: rotate3d(0, 1, 0, 360deg);
+			}
+		}
+	}
+	@keyframes fadeIn {
+		0% { opacity: 0; }
+		100% { opacity: 1; }
+	}
+
+	.voice-replay-btn {
+		position: absolute;
+		right: max(1rem, env(safe-area-inset-right, 0px));
+		bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+		z-index: 6;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.35rem;
+		height: 2.35rem;
+		border-radius: 999px;
+		border: 1px solid rgba(196, 224, 255, 0.36);
+		background: rgba(6, 20, 56, 0.62);
+		color: rgba(232, 242, 255, 0.88);
+		font-size: 1.2rem;
+		backdrop-filter: blur(6px);
+		cursor: pointer;
+		pointer-events: auto;
+		touch-action: manipulation;
+		box-shadow: 0 2px 12px rgba(0, 6, 24, 0.45);
+		transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease, box-shadow 0.2s ease;
+
+		&:hover, &:focus-visible {
+			color: #ffffff;
+			background: rgba(18, 56, 132, 0.84);
+			border-color: rgba(214, 236, 255, 0.82);
+			box-shadow: 0 0 14px rgba(132, 198, 255, 0.48);
+		}
+		&:active {
+			transform: scale(0.92);
+		}
+		&.playing {
+			color: #9de4ff;
+			border-color: rgba(126, 218, 255, 0.78);
+			box-shadow: 0 0 16px rgba(102, 206, 255, 0.52);
+		}
+	}
+
+	&.bilingual {
+		padding-block: 4.8cqmin;
+
+		@include mobile-portrait {
+			padding-block: 4.5cqmin;
+		}
+
+		.text-container {
+			line-height: 1.5;
+			padding-bottom: 2.4rem;
+		}
+
+		&.adv {
+			max-height: min(46vh, 360px);
+			padding-block: 0;
+
+			@media screen and (orientation: portrait) {
+				max-height: min(48vh, 400px);
+			}
+			@include mobile-landscape {
+				max-height: min(54vh, 230px);
+			}
+
+			.text-container {
+				padding-bottom: 1.1rem;
+			}
+		}
+
+		.bilingual-entry {
+			margin-bottom: 0.36em;
+
+			&:last-of-type {
+				margin-bottom: 0;
+			}
+
+			@include mobile-portrait {
+				margin-bottom: 0.3em;
+			}
+		}
+
+		.bilingual-blank {
+			height: 0.65em;
+		}
+
+		.bilingual-main {
+			display: block;
+			line-height: 1.52;
+		}
+
+		.bilingual-top {
+			display: block;
+			font-size: var(--bilingual-size, 72%);
+			line-height: 1.42;
+			letter-spacing: 0.03em;
+			color: var(--bilingual-color, #b9c6d6);
+			margin: 0 0 0.04em;
+			font-weight: 400;
+			white-space: pre-wrap;
+			overflow-wrap: break-word;
+			animation: bilingualFadeIn 0.14s ease-out;
+			text-shadow:
+				0.8px 0.8px 1px #000,
+				-0.8px 0.8px 1px #000,
+				-0.8px -0.8px 1px #000,
+				0.8px -0.8px 1px #000,
+				0 1px 4px rgba(0, 0, 0, 0.92);
+
+			&.indented {
+				text-indent: calc(1em / var(--bilingual-scale, 0.72) + 1px);
+			}
+
+			&[lang="ja"] {
+				font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", var(--game-font), sans-serif;
+			}
+
+			ruby {
+				ruby-position: over;
+				ruby-align: center;
+			}
+
+			rt {
+				font-size: 0.6em;
+				line-height: 1.05;
+				letter-spacing: 0.02em;
+				opacity: 0.96;
+				font-weight: 400;
+				text-shadow:
+					0.7px 0.7px 1.2px #000,
+					-0.7px 0.7px 1.2px #000,
+					-0.7px -0.7px 1.2px #000,
+					0.7px -0.7px 1.2px #000,
+					0 1px 3px rgba(0, 0, 0, 0.95);
+			}
+		}
+
+		&.has-furigana .bilingual-top {
+			line-height: 1.88;
+			padding-top: 0.16em;
+
+			@include mobile-portrait {
+				line-height: 1.72;
+				padding-top: 0.1em;
+			}
+		}
+
+		@keyframes bilingualFadeIn {
+			from { opacity: 0; }
+			to { opacity: 1; }
+		}
+	}
+
+	&.adv .voice-replay-btn {
+		top: 0.55rem;
+		right: 0.65rem;
+		bottom: auto;
+		width: 2.05rem;
+		height: 2.05rem;
+		font-size: 1.05rem;
+	}
+}

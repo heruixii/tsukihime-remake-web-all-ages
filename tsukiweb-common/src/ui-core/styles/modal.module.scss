@@ -1,0 +1,140 @@
+@use 'mixins' as *;
+
+.modal {
+	position: fixed;
+	inset: 0;
+	isolation: isolate;
+	margin: auto;
+
+	display: flex;
+	flex-direction: column;
+	color: var(--text-color, #edf2fb);
+	background-color: var(--modal-bg, rgba(4, 15, 48, 0.94));
+	background-image: linear-gradient(180deg, rgba(28, 72, 162, 0.24) 0%, rgba(4, 14, 44, 0.92) 44%, rgba(2, 9, 32, 0.97) 100%);
+	border: 1px solid var(--modal-border, rgba(196, 218, 252, 0.3));
+	border-radius: 2px;
+	box-shadow: 0 24px 64px rgba(0, 4, 18, 0.78), 0 0 0 1px rgba(0, 0, 0, 0.55);
+	max-width: 50rem;
+	width: calc(100% - 1.5em);
+	height: fit-content;
+	max-height: 84vh;
+	max-height: 84svh;
+	padding: 0;
+	overflow: hidden;
+	overscroll-behavior: contain;
+	outline: none;
+	opacity: 0;
+
+	&::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 6%;
+		right: 6%;
+		height: 1px;
+		background-image: linear-gradient(90deg, transparent, rgba(224, 238, 255, 0.78), transparent);
+		pointer-events: none;
+		z-index: 2;
+	}
+
+	&::backdrop {
+		background-color: rgba(1, 6, 22, 0.68);
+		backdrop-filter: blur(3px);
+	}
+
+	&[open] {
+		opacity: 1;
+		pointer-events: auto;
+		animation: popIn 0.22s ease-out forwards;
+
+		&::backdrop {
+			animation: fadeIn 0.22s ease forwards;
+		}
+	}
+
+	&.isClosing {
+		animation: fadeOut 0.18s ease forwards;
+		&::backdrop {
+			animation: fadeOut 0.18s ease forwards;
+		}
+	}
+
+	@include mobile-landscape {
+		max-width: 44rem;
+		max-height: 92svh;
+		width: calc(100% - 2rem);
+	}
+}
+
+@keyframes fadeIn {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+	from { opacity: 1; }
+	to { opacity: 0; }
+}
+
+
+.prompt {
+	--prompt-color: var(--btn-select-accent, #7da8eb);
+	padding: 0;
+	width: calc(min(34rem, 100%) - 1rem);
+	display: grid;
+	grid-template-rows: 1fr auto;
+	text-align: center;
+	text-wrap: balance;
+	user-select: none;
+	font-size: 1.05rem;
+
+	color: #eef3fc;
+	background-color: rgba(4, 15, 48, 0.96);
+	background-image: linear-gradient(180deg, rgba(32, 82, 178, 0.26), rgba(3, 12, 38, 0.96) 58%);
+	border-color: rgba(202, 222, 252, 0.36);
+
+	&::before {
+		left: 0;
+		right: 0;
+		background-image: linear-gradient(90deg, transparent, rgba(226, 238, 255, 0.8), transparent);
+	}
+
+	&:focus-visible, .keyboard-navigating &:focus {
+		outline-color: transparent;
+	}
+
+	.body {
+		padding-inline: min(2.6em, 4vmin);
+		padding-top: 2em;
+		padding-bottom: 2em;
+		line-height: 1.65;
+		letter-spacing: 0.04em;
+	}
+
+	.buttons {
+		display: grid;
+		grid-template-columns: 1fr 1px 1fr;
+		font-size: 1.08em;
+		letter-spacing: 0.18em;
+		border-top: 1px solid rgba(202, 222, 252, 0.24);
+
+		&:not(:has(.separator)) {
+			grid-template-columns: 1fr;
+		}
+
+		& > button {
+			padding: .85rem .6rem;
+		}
+		.separator {
+			width: 1px;
+			height: 60%;
+			background-color: rgba(202, 222, 252, 0.24);
+			align-self: center;
+		}
+	}
+}
+
+@keyframes popIn {
+	from { opacity: 0; transform: translateY(6px) scale(.985); }
+	to { opacity: 1; transform: none; }
+}

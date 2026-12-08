@@ -1,0 +1,52 @@
+@use '@tsukiweb/common/ui-core/styles/_mixins.scss' as *;
+
+.footer {
+	min-height: 54px;
+	width: 100%;
+	background: rgba(3, 12, 38, 0.88);
+	border-top: 1px solid rgba(212, 230, 255, 0.24);
+	padding: 0.2em 1em 0 1em;
+	padding-bottom: var(--safe-area-max-inset-bottom);
+	display: flex;
+	place-self: end;
+	z-index: 10;
+	position: relative;
+	isolation: isolate;
+
+	@include mobile-landscape {
+		min-height: 46px;
+		font-size: .9em;
+	}
+}
+.footerContent {
+	width: var(--page-width);
+	margin: 2px auto;
+}
+
+.rightOrnament, .leftOrnament {
+	position: absolute;
+	pointer-events: none;
+	opacity: 0.24;
+	filter: saturate(0.22) brightness(1.05);
+	width: clamp(140px, 18vw, 220px);
+	-webkit-mask-image: linear-gradient(to right, transparent, black 8em);
+	mask-image: linear-gradient(to right, transparent, black 8em);
+	z-index: -1;
+}
+.rightOrnament {
+	bottom: 0;
+	right: 0;
+	z-index: 1;
+	transform: rotate(180deg) scale(-1, 1);
+}
+.leftOrnament {
+	bottom: 0;
+	left: 0;
+	z-index: 0;
+	rotate: 180deg;
+}
+@media (width < 400px) {
+	.leftOrnament {
+		display: none;
+	}
+}

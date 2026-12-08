@@ -1,0 +1,159 @@
+monocro off
+playstop
+bg "bg/bg_40f",notrans,0
+waveloop se_02
+br
+` …… The door opens.@
+` It's too late.@ Even if I send her away, she's already come inside.@
+` I guess I can at least let her leave the food.@ I haven't had anything since breakfast… so I'm starving.
+\
+` I'm dying of thirst.@
+` My body is burning up.@
+` I just have to…
+` do something about this urge… or I'll go insane.@
+br
+` …… *pant*…… *pant*…… *pant*……
+br
+` I breathe hard.@
+` Hurry.@
+` I have to take it out.
+\
+ld c,"tachi/koha_t02b",lshutter,800
+`"Shiki-san, I'm coming in…… wh, what happened?"@
+` Still smiling, she looks in surprise at the room lying in shambles.
+\
+` …… *pant*…… *pant*…… *pant*……
+br
+` Her cute face devoid of fear.@
+` Her completely unguarded, defenseless figure.@ Her red hair[line=4]and her delicious-looking skin.
+\
+br
+` Hurry.@
+` Hurry.
+\
+` Hurry.
+\
+bg #9c0120,crossfade,400
+bg "bg/bg_40f",crossfade,400
+`"Shiki-san……?@ This is strange, how did all of this happen?"@
+` Still smiling, she draws closer to where I lie curled on the bed.@
+br
+` Her white fingers lightly touch my shoulder.@
+` I can feel her blood singing through this brief, tiny contact.@
+` And her warmth.@
+` Small fireworks explode in the back of my head.
+\
+` Hurry.@ Hurry.@ Hurry.@
+` If I don't find a release for this burning inside of me, I'll go crazy.@
+` If I don't get rid of this boiling impulse, I'll lose my mind.@
+` Now.@ Now.@ Now.@
+` Anyone will do.@ So it doesn't show any sign of its original form, I have to destroy, destroy, destroy, destroy, destroy, destroy, destroy, destroy, destroy, destroy[line=5]
+\
+bg #000000,crossfade,400
+`"Kya…!"@
+` I hear a scream.@
+` My hand wraps around her throat.
+\
+`"Hwa[line=3]ha, a, h[line=3]"@
+` My breathing is out of control.@
+` But… there's no more pain.@
+` Fine.@ Right now, I feel fine.
+\
+`"Shiki-sa… n[line=3]"@
+` Her voice cuts off.@
+` Amazing.@ She can still breathe.@
+` I squeeze harder.@
+`"S… to[line=3]!"@
+` I hear a small tearing sound.@
+` Her fingers dig into my arm.
+\
+bg "bg/ima_13",crossfade,400
+`"Kk[line=3]"@
+` Ow.@
+` Her nails are tearing through my clothes.@
+` *pant*[line=3]*pant*[line=3]*pant*
+` Amazing.@ You're amazing Kohaku[line=2]you're so cute.@
+br
+` Becoming this frantic[line=3]your face turning red, tears running down your cheeks, saliva spilling past your lips.@
+` Begging for more like this is just too cute.
+\
+`"Ha[line=4]ha, haha."@
+` I was wrong.
+\
+` I was so wrong.
+\
+`"Kohaku…… san."@
+` That's right.@
+` I can't be doing THIS,
+` to… Kohaku… san.
+\
+\
+eroskip 34
+bg #000000,crossfade,400
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+bg #000000,crossfade,400
+bg "bg/bg_40c",crossfade,800
+wavestop
+\
+\
+\
+\
+` I'm so thirsty.@
+` I've[line=3]done such a terrible thing to Kohaku-san, but it never seems to end.@
+` The truth is… my regret is already fading as I look at Kohaku-san's neck.@
+` Her white neck.@
+` Put my teeth at her throat and.
+\
+bg #9c0120,crossfade,400
+bg "bg/bg_40c",crossfade,400
+`"[line=4]Haha."@
+` I broke apart.@
+!w1000
+`"Aha, ahaha."@
+` I really broke down.@
+!w1000
+` I'm done.@
+` No longer[line=3]do I have the confidence to stay sane.
+\
+`"Ahaha, ahahahaha."@
+` Outside.@
+` I have to go outside.@
+` If I stay here, I'll kill Kohaku-san.@
+` If I stay in the mansion.@ I'll kill even Akiha and Hisui.@
+` So before those urges come again, I have to disappear.
+\
+`"Ahahahahahaha!"@
+` Quickly.@
+` A place where no one is.@
+` I have to go to a place where no one is or I'll go crazy again[line=4]
+\
+bg #000000,crossfade,800

@@ -1,0 +1,893 @@
+bg #000000,crossfade,1500
+bg "bg/bg_59",bcartain,1000
+play "*03"
+wait 1000
+ld l,"tachi/stk_t01",rshutter,800
+textbox adv
+`　太好了～！@
+`　大家，說是我也可以在月茶裡出場了～！
+\
+`　既然月箱也已經發售了，我一直壓箱底的故事就終於能重見天日了……那個，咦？
+\
+ld l,"tachi/stk_t09",crossfade,200
+`　為什麼只有我一個人呢？
+\
+cl l,crossfade,200
+`　呼呼呼呼呼。@那是因為其他人都早就回去了喵。
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　……啊。我有種非常不祥的預感。
+\
+ld r,"tachi/neko_t01a",rshutter,400
+`　呼，東邊若有嘆息自己是小角色的聲音，就補上致命一擊，
+`　西邊若聽說有準女主角候選，就立刻讓她出局！
+\
+`　為了向沒得到報償的你插句嘴（沒用錯詞），我這個被神派來的瀟灑女主角隆重·登場！
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　那麼，你叫我了喵，五月？
+\
+ld l,"tachi/stk_t03",crossfade,200
+`　唔，沒有叫哦。@
+`　沒人叫你，快點回去吧♥
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　姆姆？@接收電波出錯了喵？@我好像聽到這裡有連Melty都無法出場的可憐的野薔薇喵？
+\
+ld l,"tachi/stk_t11",crossfade,200
+`　才，才沒有那種事呢！@明明有出場的，也一定會出場的啦！@喂，是吧，“法國麵包”裡面的大人物！
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　法國麵包？是說知得留喵？
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　誒……雖然不是那樣的，但我也不是很清楚。@目前是這麼聽說的，再怎麼說，法國麵包也，那個。
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　嗯，再怎麼說感覺都很好吃。@
+`　那麼，找知得留有事嗎？我把她叫來？
+\
+ld l,"tachi/stk_t03",crossfade,200
+`　沒事，不用叫她。
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　……說起來，你是誰呢？
+\
+ld r,"tachi/neko_t02",tshutter,200
+`　我嗎？@我是貓ARC。@是你的黑暗部分具現化的產物，也就是說是弓塚五月的本體，嘎嘎嘎嘎嘎～！
+\
+ld l,"tachi/stk_t11",crossfade,200
+`　騙人！@絕對是[line=3]騙人！@
+`　真是的，你快走吧！
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　姆，五月你生氣了嗎？@
+`　……沒辦法，差不多該進入正題了喵。
+\
+`　那麼請在那坐下，五月。@根據情況，
+`現在就得讓你當Miss Driller了。
+\
+ld l,"tachi/stk_t09",crossfade,200
+`　誒……？咦，你拿的是什麼……
+\
+ld l,"tachi/stk_t11",crossfade,200
+`　那個，那是我的劇本[line=7]！
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　你說對了。@這是從剛剛壞掉的硬碟裡拿出來的兩年前的出土武裝喵。
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　永遠的配角，弓塚五月。@你從現在開始將會面對自己的[ruby=劇]過[/ruby][ruby=本]去[/ruby]。
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　這就是這次的主題！@
+`　題為，
+\
+bg #ffffff,rshutter,800
+bg "bg/yumizuka",crossfade,5000
+bg "bg/bg_59",bshutter,800
+wait 800
+ld r,"tachi/neko_t01a",crossfade,200
+`　滿意嗎？@順便說一下五月的無雙亂舞是毆打接著毆打接著不停毆打？
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　……哈。@那個，貓先生。@
+`　說是要面對，可那個[ruby=劇]過[/ruby][ruby=本]去[/ruby]說到底就沒公開過啊。
+\
+ld r,"tachi/ark_t31a",crossfade,200
+`　閉嘴喵！@
+`　那麼，總之先開始進行今天的計畫。
+\
+cl a,crossfade,400
+textbox nvl
+wait 800
+br
+br
+br
+`　1.開場電影～貓ARC現場演出
+`　2.贈送花束
+`　3.上午部分·Melty Blood設定公開
+`　4.午飯
+`　5.午休
+`　6.遊戲大會
+`　7.解散
+\
+wait 800
+ld l,"tachi/stk_t12",bshutter,400
+textbox adv
+`　這不是沒有我的出場嗎！
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　誒，真的嗎？
+\
+ld l,"tachi/stk_t08",crossfade,200
+`　呵……呵呵，呵呵呵！
+\
+bg #ffffff,crossfade,200
+bg "bg/bg_59",crossfade,200
+bg #9c0120,crossfade,200
+bg "bg/bg_59",crossfade,200
+ld l,"tachi/stk_t03",crossfade,200
+`　喂，好好看著喲～。@這個計·劃裡，五·月的字一個都沒有吧。
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　唔……投降，投降。@
+`　不好意思喵，看起來是被那個害怕五月得勢的咖哩愛好者擅自改掉了。
+\
+`　那麼，縮減成這個樣子怎麼樣？
+\
+cl a,crossfade,800
+wait 800
+textbox nvl
+br
+br
+br
+br
+br
+`　1.開幕·捉弄五月
+`　2.五月設定畫介紹（1）
+`　3.五月休息
+`　4.五月設定畫介紹（2）
+\
+wait 800
+ld l,"tachi/stk_t12",bshutter,200
+textbox adv
+`　這不是只有我的出場嗎！
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　就算這樣也不滿意嗎……我算是領教了常年受欺壓之人的憤怒……
+\
+ld l,"tachi/stk_t09",crossfade,200
+`　誒[line=3]？@啊，這樣啊，有我的出場啊！@
+`　那我可以高興了吧！
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　所以說啊。@
+`　你應該高興啊。
+\
+ld l,"tachi/stk_t03",crossfade,200
+`　嗯！你真是個好人！
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　當然了喵。@除了知得留之外，我對誰都慈悲得像佛，
+`或者說是愛的化身。@但是在Melty裡如果比我出場還早的話我就要開殺戒了。
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　啊，對不起。@
+`　關於那部分我在這先道個歉。
+\
+ld r,"tachi/ark_t31a",crossfade,400
+ld r,"tachi/ark_t31b",crossfade,400
+`　怎麼了喵！？@那種同情的眼神是怎麼回事！@
+`　你是說不需要貓，不需要貓ARC嗎[line=4]！？
+\
+ld l,"tachi/stk_t03",crossfade,200
+`　嗯～，應該不需要吧。@
+`　啊，不過好像會作為招式登場哦？@你會坐著火箭在天上飛吧？
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　……姆姆。@既然這樣，那就行。@
+`　如果這招無法防禦·永遠追蹤·命中數一直累計到死的話那貓就相當高興了喵。
+\
+ld l,"tachi/stk_t01",crossfade,200
+`　是吧？@那麼我覺得差不多該進入正題了。@
+`　你拿著的那個，是我的立繪吧？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　是的哦。@……嗯～，雖然不是那麼好的東西，你想看嗎？
+`@　你可能會相當失望哦？@重新認識到自己的立場什麼的。
+\
+ld l,"tachi/stk_t03",crossfade,200
+`　好·了·啦·，讓·我·看·看。
+\
+cl a,crossfade,200
+bg #ffffff,crossfade,200
+bg "bg/bg_59",crossfade,200
+bg #ffffff,crossfade,200
+bg "bg/bg_59",crossfade,200
+cl a,crossfade,200
+ld r,"tachi/ark_t31b",crossfade,200
+`　好痛，五月別抓我腦袋啊。@
+`　因為你已經不是普通的女孩子了，就算只是撒嬌我也會當場死亡之類的。
+\
+ld l,"tachi/stk_t08",crossfade,200
+`　呵呵呵呵呵。@你這麼說的話我突然想試試了呢。
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　唔喵，你是認真的嗎？@
+`　……沒辦法，那麼總之先讓你看第一張。
+\
+bg #ffffff,bcartain,1000
+bg "bg/s01",bcartain,1000
+ld l,"tachi/stk_t01",crossfade,200
+`　啊，這是相對早期階段的草圖呢。@準備什麼時候用呢？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　嗯～，忘記做作業被罰站的時候。@
+`　還有就是向志貴表白被拒絕的時候。
+\
+cl r,bshutter,200
+wave pd/s09
+ld l,"tachi/stk_t03",crossfade,200
+`　那個，請不要說謊。@
+`　這是遠野君把不安的我丟下、一個人回去的時候用的。
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　啊，飛起來了。@像琥珀一樣成為壁畫了喵。@
+`　那麼下一張。
+\
+bg #ffffff,lcartain,1000
+bg "bg/s02",lcartain,1000
+ld l,"tachi/stk_t13",crossfade,200
+`　那個，這是？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　嗯～、交叉手臂格擋喵。@
+`　還有就是向志貴表白被拒絕的時候。
+\
+cl r,bshutter,200
+wave pd/s14
+ld l,"tachi/stk_t01",bshutter,200
+`　我想接著往下看了。@
+`　好的，下一張用在劇情到了中段、暫告一段落後的日常部分
+`……好像是這樣。
+\
+bg #ffffff,bcartain,1000
+bg "bg/s03",bcartain,1000
+ld l,"tachi/stk_t10",crossfade,200
+`　……那個，是在生氣呢。
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　呼呼呼，臉蛋還是那麼軟乎乎的好可愛哦。@
+`　我認為五月軟乎乎的臉蛋就是魅力所在哦，怎麼樣？
+\
+ld l,"tachi/stk_t07",crossfade,200
+`　那，那個下一張，下一張。
+\
+bg #ffffff,lcartain,1000
+bg "bg/s04",lcartain,1000
+ld r,"tachi/ark_t30",crossfade,200
+`　放學！？這是放學場景嗎！？
+\
+ld l,"tachi/stk_t03",crossfade,200
+`　不是不是，是普通的追加立繪。@
+`　看這副害羞卻又高興的樣子，我的劇本好像也不是只有殘酷的東西。
+\
+ld r,"tachi/neko_t02",crossfade,200
+`　真的是這樣嗎喵？@看了這個之後你還能說出這麼從容不迫的話嗎，五月？
+\
+ld l,"tachi/stk_t09",crossfade,200
+`　誒……你，你知道些什麼嗎，貓先生？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+ld r,"tachi/neko_t01b",crossfade,200
+`　呼呼呼，那麼，好好看著吧！@
+`　這是五月在劇本裡的主要舞臺，
+`　國內首次公開，五月的房間[line=5]！
+\
+playstop
+bg #ffffff,tshutter,800
+wait 1000
+bg "bg/bg_sp",bshutter,800
+wait 2000
+play "*03"
+ld l,"tachi/stk_t09",crossfade,200
+`　…………………………誒？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　嗯～，suite（room）。
+\
+ld l,"tachi/stk_t12",notrans,0
+`　不可能[line=4]怎麼能這樣啊[line=6]！
+\
+ld l,"tachi/stk_t11",notrans,0
+`　說起來這根本不是房間！@
+`　這不就是單純的廢墟，廢樓嗎！
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　姆呼呼。@也就是說是這樣的。@
+`　五月在這裡讓可憐的少年把十萬日元存款全部浪費了。
+\
+`　啊啊，讓人害怕呢，五月，真是能花錢的女人。@志貴危險，離存款餘額變成0還有3天！
+\
+ld l,"tachi/stk_t04",crossfade,200
+`　嗚嗚……對不起，遠野君……
+\
+bg #ffffff,lcartain,3000
+bg "bg/s05",lcartain,1000
+ld r,"tachi/neko_t01a",crossfade,200
+`　那麼這一張，是之後的喵。@
+`　讓志貴花光了存摺裡的錢之後擺出勝利手勢的五月。@
+`　是個妖女呢。
+\
+ld l,"tachi/stk_t11",bshutter,200
+`　才不是呢！@這明明應該是在更溫馨的場合下用的！
+\
+`　因為你看，不是寫著超級五月的嘛！
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　姆？@好像在哪聽到過的臺詞。@
+`　是那個吧，放學後對著沙袋喊著歐拉歐拉歐拉的那個女孩子吧？蘑菇那傢伙最喜歡她了喵。
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　誒……那個，到底是怎麼樣呢？
+\
+ld r,"tachi/ark_t31a",crossfade,200
+`　好了，那傢伙喜歡小孩子的趣味怎樣都無所謂啦喵。@
+`　那麼下一張。
+\
+bg #ffffff,rcartain,1000
+bg "bg/s06",rcartain,1000
+ld r,"tachi/ark_t30",crossfade,200
+`「噢噢。@這不是立繪而是事件CG的草圖喵。
+`五月，看到你的內褲了哦」
+\
+`「笨蛋，根本看不見吧！」
+\
+ld r,"tachi/neko_t01a",crossfade,400
+ld r,"tachi/neko_t01b",crossfade,200
+`「？？？@是回聲嗎喵？@
+`　姆～，觀察了一下，五月好像很困的樣子，看上去是熬了一夜後在做什麼事情。
+\
+`　她本人因為太害羞所以躲起來了，沒法進一步解說了喵。總之，這次是禁止劇透的」
+\
+bg "bg/s07",bcartain,1000
+ld r,"tachi/neko_t01a",bcartain,200
+`「下一張是這個喵。@唔姆唔姆，看起來劇本也到了中盤了喵。
+\
+`　……她本人還沒回來所以也不好說什麼，果然是因為被志貴甩了哭了嗎[line=4]」
+\
+bg #9c0120,crossfade,200
+bg #ffffff,crossfade,200
+bg "bg/bg_59",crossfade,200
+cl a,notrans,0
+`　好痛，好痛！@五月，鑽太陽穴是犯規的啊！@
+`　認輸！……認輸了喵，裁判@，嗚哇……頭蓋骨被弗朗肯斯坦[line=4]！？
+\
+bg #ffffff,crossfade,200
+bg #9c0120,crossfade,%smooth
+wait 100
+bg #000000,crossfade,%smooth
+playstop
+wait 100
+bg "bg/ima_13b",crossfade,%smooth
+wait 3000
+bg "bg/bg_59",bshutter,800
+play "*03"
+ld l,"tachi/stk_t06",crossfade,200
+`　好了，初期設定畫介紹（1）到這裡就告一段落。@
+`　接下來將介紹Melty Blood的事，
+\
+ld r,"tachi/ark_t31a",crossfade,200
+`　啊～，痛痛。@五月，你知道矇眼擊西瓜遊戲嗎？@
+`　幹這種事不是太好哦。
+\
+ld l,"tachi/stk_t01",crossfade,200
+`　說到Melty Blood，就是客串女主角紫苑了。@
+`　這次就重點公開她的初期設定吧。
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　被無視了？
+\
+bg #ffffff,bcartain,1000
+bg "bg/t01",bcartain,1000
+ld r,"tachi/ark_t30",crossfade,200
+`　唔哇，這傢伙是誰啊[line=4]！？
+\
+ld l,"tachi/stk_t03",crossfade,200
+`　是紫苑。@因為一開始設定是埃及人所以是褐色系的。
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　但是拿著棍子哦。果然是假的喵。
+\
+ld l,"tachi/stk_t01",crossfade,200
+`　這還是紫苑走圓乎乎可愛路線那會兒的事了。@
+`　那麼，紫苑到底是怎麼變成現在的紫苑的呢？
+`放映開始！
+\
+bg #ffffff,lcartain,1000
+bg "bg/t02",lcartain,1000
+bg #ffffff,bcartain,800
+bg "bg/t03",bcartain,1000
+bg #ffffff,lcartain,800
+bg "bg/t04",lcartain,1000
+ld r,"tachi/neko_t01a",crossfade,400
+ld r,"tachi/neko_t01b",crossfade,400
+`　呵呵。原來如此，漸漸變得有稜有角了呢，各種意義上。
+\
+ld l,"tachi/stk_t01",crossfade,200
+`　一開始不知道為什麼是年紀較小的設定呢～。
+\
+`　第二幅設定畫，雪白的衣服配上褐色的肌膚，雖然這種組合讓劇本擔當都心跳不已，但是因為確實風格不符就沒有采用。
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　姆姆姆。@怎麼說呢，很符合這種格鬥遊戲的設計呢喵。
+\
+ld l,"tachi/stk_t03",crossfade,200
+`　是啊。@紫苑的設計理念，就是做成在畫素圖裡好看的造型呢。@
+`代表色用鮮豔的紫色，也是為了讓人看一眼就能記住呢。
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　原來如此喵。@那傢伙也不只是喜歡女僕而已呢。
+\
+ld l,"tachi/stk_t01",crossfade,200
+`　那，那麼就換下一張吧。@
+`　下一張……咦。這是誰呢？
+\
+bg #ffffff,tcartain,1000
+bg "bg/t05",tcartain,1000
+ld r,"tachi/neko_t01a",crossfade,200
+`　啊，這傢伙啊～。@這傢伙嘛，因為會劇透所以說明就去掉了喵。@
+`　去掉去掉。
+\
+ld l,"tachi/stk_t09",crossfade,200
+`　？？？
+\
+ld r,"tachi/ark_t31a",crossfade,200
+`　嗯，雖然也不是月姬中準備採用的角色喵～。
+\
+`　在Melty Blood這個遊戲中，滿足「與全員戰鬥也不會產生矛盾」@這個條件的，這傢伙是最合適的喵。
+\
+`　其實這傢伙設計得比紫苑還早，就在確定這傢伙出場的瞬間，原本預定作為Ciel對手的角色就被廢棄了，
+`就換成紫苑出場了。
+\
+ld l,"tachi/stk_t11",crossfade,200
+`　誒誒！？@
+`　Ciel前輩的對手角色是什麼！？@我從來沒聽說過啊。
+\
+ld r,"tachi/neko_t01a",crossfade,400
+ld r,"tachi/neko_t01b",crossfade,400
+`　嗯～？啊，這樣啊，我沒說過啊。
+\
+`　其實呢，Melty的劇本想做得像其他那些格鬥遊戲那樣。
+`新角色是吸血鬼獵人喵。
+\
+`　因為月姬裡沒有正經的吸血鬼獵人喵。
+\
+`　那麼，從教會來了一位異端獵人，拿著叫做正式外典的盾。
+`這個盾呢喵，竟然是Pile Bunker。
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　誒……那麼，難道說Melty Blood是。
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　是的喵。@一開始的設想，是以Ciel為主角，講吸血鬼獵人之間的戰鬥喵。
+\
+`　黑衣代行者和聖盾騎士展開激戰！@
+`　作響吧！擊錘！戰鬥吧！Pile Bunker！
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　怎麼樣？
+\
+ld l,"tachi/stk_t10",crossfade,200
+`　唔哇……那麼利茲拜斐是？
+\
+ld r,"tachi/ark_t31b",crossfade,200
+`　是被紫苑搶走出場機會的小角色喵。@本來都已經設計好了哦。雖然原畫擔當極不情願，不肯拿出來。
+\
+ld l,"tachi/stk_t07",crossfade,200
+`　唔～嗯……感覺很容易和她交朋友呢。
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　那是不可能的喵。@
+`　她的絕技是大角度斷頭臺flag。
+\
+`　這招之所以這樣叫，是因為曾用Pile Bunker把吸血鬼五月的腦袋刺穿後像旗子一樣舉到天上搖來搖去，by民明書房。
+\
+ld l,"tachi/stk_t08",crossfade,200
+`　這樣啊，那麼沒辦法成為朋友了呢。
+\
+bg #ffffff,lcartain,1000
+bg "bg/t06",lcartain,1000
+ld l,"tachi/stk_t01",crossfade,200
+`　啊，這是紫苑的表情集？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　嗯，還有哦喵。
+\
+bg #ffffff,rcartain,1000
+bg "bg/t07",rcartain,1000
+ld l,"tachi/stk_t09",crossfade,200
+`　唔哇……這樣一看紫苑真是個美人呢……
+`咦？但是，閉著眼睛的臉和剛才的人……
+\
+ld r,"tachi/neko_t02b",notrans,0
+`　呼嘯的肉球！
+\
+cl r,notrans,0
+quakexy 10,10,400
+quakexy 10,10,1000
+wave pd/s09
+bg #ffffff,crossfade,400
+bg "bg/bg_59",crossfade,800
+ld r,"tachi/ark_t31b",crossfade,200
+`　不要說這麼冒失的話喵。@
+`　這樣不會長壽的喵。
+\
+ld l,"tachi/stk_t04",crossfade,200
+`　怎麼會……對成為吸血鬼的我造成這樣的傷害[line=4]
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　喵喵喵，想仗著吸血鬼身分逞強還早一百年呢。@
+`　五月和我比就是小孩子中的小孩子。@
+`　不好好注意的話把你送到火星上去哦？
+\
+ld l,"tachi/stk_t09",crossfade,200
+`　啊……好的，我知道了……（態度稍微尊敬了一些）。
+\
+ld r,"tachi/neko_t01b",crossfade,400
+ld r,"tachi/neko_t01a",crossfade,400
+`　聽話就好。@
+`　那麼進入午後的部分，各設定畫介紹（2）吧喵。
+\
+`　既然五月也有了吸血鬼的自覺了，接下來就把重點放在吸血鬼五月上試試看吧！
+\
+bg #ffffff,lcartain,1000
+bg "bg/s08",lcartain,1000
+wait 1500
+bg #ffffff,bcartain,400
+bg "bg/s09",bcartain,1000
+wait 1500
+bg #ffffff,lcartain,400
+bg "bg/s10",lcartain,1000
+wait 1500
+bg #ffffff,bcartain,400
+bg "bg/s11",bcartain,1000
+ld r,"tachi/neko_t01b",crossfade,200
+`　你看，怎麼樣啊喵。@
+`　能讓主婦都感到震驚的黑化。@剛才的就是吸血鬼化的五月了。
+\
+ld l,"tachi/stk_t11",crossfade,200
+`　才，才沒有黑化呢！@只，只是稍稍有些暴走而已！
+\
+ld r,"tachi/neko_t01a",crossfade,200
+ld r,"tachi/neko_t01b",crossfade,400
+`　呵呵。@這麼點程度就說暴走的話後面會更加吃驚的哦喵？不過和我沒什麼關係。
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　唔……但是最後的一張很普通啊。@雖然沒扎頭髮看起來很像吸血鬼。@
+`　……你知道那一張是用在什麼地方的嗎？
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　不知道。@劇本擔當也說今天才看到。@
+`　這張圖還讓蘑菇吃了一驚呢。他們兩個人關係真的那麼好嗎？
+\
+ld l,"tachi/stk_t08",crossfade,200
+`　這，這樣啊……但是表情很不錯呢？@原來也有能像那樣好好地笑出來的時候呢。
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　呼呼呼呼。@現在安心還太早了。@
+`　吃我這一張！
+\
+bg #ffffff,lcartain,800
+bg "bg/s14",lcartain,1000
+wait 1500
+bg #ffffff,tcartain,800
+bg "bg/s15",tcartain,1000
+wait 2000
+ld l,"tachi/stk_t11",crossfade,200
+`　誒，誒誒誒誒誒誒誒誒誒誒誒！？
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　…………這，是誰呢喵？
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　第，第一張是我……但，但這是……？
+\
+cl r,crossfade,200
+ld c,"tachi/neko_t01a",crossfade,200
+`　別裝傻喵。@這不是露出本性的五月嗎。@
+`　這個被逼入絕境後露出的小嘍囉般的表情，怎麼看除了五月以外都找不出第二個[line=4]
+\
+ld l,"tachi/stk_t08",crossfade,200
+`　呼呼，唔呼呼，唔呼呼呼呼呼！
+\
+wave pd/s09
+bg #ffffff,crossfade,%smooth
+wait 100
+bg #000000,crossfade,%smooth
+wait 100
+bg #9c0120,crossfade,%smooth
+quakexy 10,10,200
+bg "bg/bg_59",bshutter,800
+ld l,"tachi/stk_t06",crossfade,200
+`　那麼，接下來這一張。@和吸血鬼什麼的毫無關係，是描繪以前的我的草圖吧。
+\
+bg #ffffff,lcartain,1000
+bg "bg/s16",lcartain,1000
+ld r,"tachi/neko_t01b",crossfade,200
+`　不對，這也是吸血鬼五月喵。@
+`　也許是心理作用，不過畫上看著還真是個美少女。畢竟人類變成吸血鬼就會變得貌美喵。
+\
+`　至於頭髮變長……嗯，就像天線伸長了一樣吧喵。
+\
+ld l,"tachi/stk_t09",crossfade,200
+`　誒，是這樣嗎？變成吸血鬼後就變成美少女了嗎？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　正是如此。@那麼就把決定性的照片作為證據給你看看吧。@
+`　看著。
+\
+bg #ffffff,lcartain,1000
+bg "bg/s12",lcartain,1000
+wait 1500
+bg #ffffff,tcartain,1000
+bg "bg/s13",tcartain,1000
+wait 1500
+ld l,"tachi/stk_t09",crossfade,200
+`　唔哇。
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　不過這是另一個人喵。@
+`　沒有圓圓軟軟的感覺的五月就不再是五月了。
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　這次就請先忘了變成吸血鬼會變漂亮這條設定，畫事件CG吧？
+\
+ld l,"tachi/stk_t11",bshutter,200
+`　反，反對！@我反對無視設定！@因，因為到現在為止做出了那麼多細緻的設定，怎麼能不好好遵守呢！
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　好了好了。也沒有全部無視哦？
+\
+`　姆呼呼。@
+`　那麼就來看看這次的壓軸[line=2]最終五月吧喵[line=4]！
+\
+playstop
+bg #ffffff,tshutter,800
+bg "bg/scroll19",tshutter,1000,bottom
+wait 2000
+`　轟轟轟轟轟轟轟轟轟轟轟轟轟（擬聲）。
+\
+bg "bg/scroll19",bscroll,4000,top
+wait 2000
+ld r,"tachi/ark_t30",crossfade,200
+`　轟轟轟轟轟轟……咦？
+\
+ld l,"tachi/stk_t09",crossfade,200
+`　[line=12]。（目瞪口呆）
+\
+ld r,"tachi/ark_t31a",crossfade,200
+ld r,"tachi/ark_t31b",crossfade,200
+`　姆姆，發[line=6]現冒牌貨！@
+`　把這個沒見過的五月幹掉[line=5]！
+\
+ld r,"tachi/neko_t02",crossfade,200
+rocket layer=r my=-200 magnify=5.0 time=800 accel=4 opacity=64
+cl r,notrans,0
+ld l,"tachi/stk_t12",crossfade,200
+`　不，不能把她幹掉[line=8]！
+\
+bg #ffffff,lexpl,4000,center
+wait 4000
+play "*03"
+bg "bg/bg_59",crossfade,1000
+ld r,"tachi/ark_t30",bshutter,200
+`　哈！？@剛，剛剛的是什麼喵！？@
+`　難道說這就是五月的力量嗎……！？
+\
+ld l,"tachi/stk_t02",crossfade,200
+`　沒錯。@剛剛的就是完全覺醒的吸血鬼弓塚五月。
+\
+`　那個多餘的×××將×××，變成×××的時候
+`××××將會[line=4]
+\
+ld l,"tachi/stk_t11",crossfade,200
+`　這，全是叉，看不懂啊……！
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　不是說過了嗎，禁止劇透什麼的。
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　但是也沒什麼關係吧？@
+`　因為剛剛的五月到底是什麼，已經永遠地沉入黑暗中了，
+`知不知道都無所謂。
+\
+cl l,rshutter,800
+`　唔哇～！@
+`　才不會永遠地沉入黑暗中呢[line=4]！
+\
+bg #000000,rshutter,2000
+wait 1000
+bg "bg/bg_59",bcartain,800
+ld r,"tachi/neko_t01a",crossfade,200
+`　嗯，就到這裡吧喵。@
+`　最後這次風光登場，
+`這樣你滿足了嗎，五月？
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　……哼～，說什麼這就到最後了，不可能的。@
+`　因為劇本也有了，負責事件CG的人也增加了不少了[line=4]
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　蘑菇那傢伙，剛才重新看了一下劇本就抱住了腦袋哦？
+`　怎麼說也過了兩年了，那些劇情也過時了吧喵～。
+\
+ld l,"tachi/stk_t11",crossfade,200
+`　那，那樣的話會幫我重寫的！@
+`　Fate完了之後接下來就重製月姬什麼的，一個不認識的人都這樣說了！
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　那個不認識的人好像真的不知情，所以不要相信他說的話喵。
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　嗯～，但是按照道理來說，Fate後面也說不定是五月哦？
+`@　因為蘑菇和那個喜歡女僕的人似乎真的很想讓五月早日出風頭呢。
+\
+ld l,"tachi/stk_t09",crossfade,200
+`　誒，真的嗎！？
+\
+ld r,"tachi/neko_t01b",crossfade,200
+`　嗯喵。@但不是在月姬裡而是在某部說不清是什麼的作品裡喵。
+\
+ld l,"tachi/stk_t11",crossfade,200
+`　那，那可不行[line=4]！@
+`　那個作品裡不就沒有遠野君了嗎！
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　呃？@怎麼，五月，你不是想要自己的故事，而只是想和志貴lovelove嗎？
+\
+ld l,"tachi/stk_t07",crossfade,200
+`　誒……嗯，那個，沒錯哦。
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　因為我最後讓人哭出來了呢。@
+`　如果有別的結局的話，我希望至少分別時他能笑著。
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　這樣啊。@
+`　那麼，我就實現你這個願望喵。@
+`　倍率翻倍，再翻一倍。
+\
+bg #ffffff,crossfade,1500
+bg "bg/s17",crossfade,1000
+ld l,"tachi/neko_t01a",crossfade,200
+`　怎麼樣喵？@
+`　和志貴的lovelove。滿足了嗎？
+\
+`「××××××××××××××××××」
+\
+ld l,"tachi/neko_t01b",crossfade,200
+`　看來對五月來說太刺激了。@
+`　那麼最後就把從蘑菇那裡搶來的五月線最後的高潮部分給你看看吧喵。
+\
+play "*04"
+bg #000000,bshutter,800
+bg "bg/bg_52",crossfade,800
+`　[line=3]日復一日漸漸吸血鬼化的五月。@
+`　米海爾·羅亞·法丹楊認可了五月的資質，正在逼近並準備完全地支配她。
+\
+`　志貴為了保護五月，和白吸血鬼公主一起趕赴作為Roa
+`大本營的學校。@
+`　在那裡等著的是蛇的盟友，尼祿·卡奧斯。
+\
+`　燃燒的校舍，三咲街的大地正被黑色的野獸整個吞掉！
+\
+`　圍繞Roa的棺材展開的三方混戰中，五月終於下定決心加入戰鬥了[line=4]
+\
+`　月姬下一回，弓塚五月最終章，夢現解體。@
+`　手握所有謎題的鑰匙的是[line=4]
+\
+playstop
+bg #ffffff,crossfade,800
+wait 2000
+bg "bg/bg_sp02",crossfade,2000
+ld r,"tachi/neko_t01b",crossfade,200
+`　這個喵。
+\
+ld l,"tachi/stk_t12",crossfade,200
+`　呀[line=4]燃起來了[line=4]！？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　哎呀～，五月你真是好燃好燃～。
+\
+`　而且是大炮！@為什麼！？@為什麼大炮會出現呢！？
+\
+ld r,"tachi/ark_t31a",crossfade,200
+`　別小看它喵，這可不是普通的大炮哦。@
+`　這是在遠野家屋頂上安裝的吸血鬼殲滅炮。
+\
+`　用這個在丘陵上狙擊五月。
+\
+ld l,"tachi/stk_t04",crossfade,200
+`　唔哇，這是大危機啊，快來救我，遠野君……！@
+`　……那個，這到底變成了什麼劇本啊～！？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　那就留到玩的時候慢慢享受吧。@
+`　劇透太多的話就沒意思了呢。
+\
+bg #ffffff,crossfade,1000
+play "*03"
+bg "bg/bg_59",bcartain,800
+ld r,"tachi/neko_t01b",crossfade,200
+`　[line=3]好了，差不多到時限了喵。@
+`　到了告別的時間了，五月。
+\
+ld l,"tachi/stk_t13",crossfade,200
+`　誒……？@
+`　嗯，捏他大概也快用完了，結束倒也好……
+`時間限制是什麼？
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　是安裝在這個咖啡廳裡的核彈哦。@
+`　順便說一下，還有三秒爆炸。
+\
+ld l,"tachi/stk_t09",crossfade,200
+`　三秒……啊哈哈，那麼逃不掉了呢？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　嗯，祝你好運。@活下來的話就在五月劇本裡再會吧。@
+`　順便說一下，那個時候你就是我的敵人了。
+\
+ld l,"tachi/stk_t10",crossfade,200
+`　那倒是沒關係……怎麼覺得，那個核彈就裝在你背上
+`……而且那不是核彈而是核導彈吧？
+\
+ld r,"tachi/ark_t30",crossfade,200
+`　什麼喵～～～～～～！！！！？？？？
+\
+ld r,"tachi/neko_t01a",crossfade,200
+`　啊，五月，幫我拿下來，拿下來。
+\
+ld l,"tachi/stk_t03",crossfade,200
+`　對不起，我拒絕。
+\
+cl a,crossfade,200
+ld c,"tachi/ark_t30",bshutter,200
+`　喵～！@噴氣式飛行器什麼時候變成飛毛腿導彈了！？
+\
+rocket layer=c my=-600 magnify=0.2 time=1200 accel=5 mode=stNearest wait=false
+wave pd/fly
+bg #ffffff,lcircle,1200
+bg "bg/ima_06b",ccircle,400
+`　你，你算計我，知得留！@
+`　在鱷魚園仿照劉備兄弟立下的誓言到哪去了喵～～！
+\
+bg "bg/title_01",crossfade,800
+wave pd/s21
+bg #ffffff,crossfade,2000
+wait 4000
+play "*03"
+bg "bg/bg_59",lcartain,1000
+ld c,"tachi/stk_t13",crossfade,200
+`　……只剩我一個人了。
+\
+`　主持節目的貓先生不在了，我留下來也沒辦法呢。@
+`　不好意思，麻煩結賬！
+\
+ld c,"tachi/stk_t01",crossfade,200
+`　那麼，我也要回去了，最後說一句。@
+`　五月劇本不管以什麼方式都要正式發表。
+`聽說這就是工作組的共同意見。
+\
+`　雖然會等很久，請悠哉地等到那時候吧。
+\
+ld c,"tachi/stk_t03",crossfade,200
+`　那麼再見！@
+`　下次在月姬本篇中，在有人來迎接的夕暮坡道上相遇吧。
+\
+playstop
+cl c,tshutter,800
+bg #000000,crossfade,3000
+textbox nvl
