@@ -18,7 +18,8 @@
 
 ## 一键下载与游玩（推荐普通玩家）
 
-1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.3-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
+1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.4-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
+   - 若你已下载过 `v1.9.3` 整合包，无需重下 1.3 GB：直接下载同页面仅 **136 MB** 的 **`Tsukihime-Remaster-AllAges-v1.9.4-VoicePatch.zip`** 覆盖解压到原游戏目录即可秒升！
 2. 将压缩包**完整解压**到任意本地文件夹（不要在压缩软件内直接运行）。
 3. 启动本地服务：
    - **Windows**：直接双击 **`双击启动游戏.bat`**（纯系统内置 PowerShell 实现，已兼容 **Windows 7 / 8 / 10 / 11**，无需安装 Python 或 Node.js；Win7 用户请用 Chrome 109 / Edge 109 / Firefox 115 ESR / Supermium 打开）
@@ -57,7 +58,9 @@
 
 ---
 
-## 主要特性（Remaster v1.9.3 All-Ages）
+## 主要特性（Remaster v1.9.4 All-Ages）
+
+- **v1.9.4 语音定向精洗 + Win7 兼容升级**：采用全 10 角色微调 **GPT-SoVITS v2ProPlus (FP32)** 对全作 AI 语音定向精洗升级 1,418 条（高频 CFM 齿音/电音直降 55.8%、静音底噪再降 13.5 dB，官方 2,825 条 Switch 原配 0 改动）；同步修复 Windows 7 PowerShell 2.0 启动器黑窗闪退问题。
 
 - **高清 16:9 视觉重制 + 一键经典切换**：支持 2021 风格重制立绘/背景/事件 CG 与 2000 原版画风随时切换。
 - **全年龄日文角色语音**：覆盖全作 375 幕非 R18 剧情（9,508 条角色语音切片），支持 8 页后台预解码零延迟播放、连播与志贵语音独立开关。
