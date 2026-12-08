@@ -1,7 +1,7 @@
 monocro off
 playstop
 waveloop se_02
-bg "event/ark_h03",notrans,0
+bg "bg/bg_31b",notrans,0
 `[line=3]不能這麼做。@
 `　愛爾奎特不願意的事，我不能再對她做了。@
 `　從前有一次，我就是在這種頭痛的折磨中殺了她。@

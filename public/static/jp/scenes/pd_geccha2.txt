@@ -839,7 +839,7 @@ ld r,"tachi/neko_t01a",crossfade,200
 `　倍率どん、さらに倍。
 \
 bg #ffffff,crossfade,1500
-bg "bg/s17",crossfade,1000
+bg #000000,crossfade,1000
 ld l,"tachi/neko_t01a",crossfade,200
 `　どうにゃ？@
 `　志貴とらぶらぶ。満足か？

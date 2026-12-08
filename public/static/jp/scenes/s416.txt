@@ -890,7 +890,7 @@ br
 `　さっきのが何だったのかは解らないが[line=3]
 \
 monocro #ff0000
-bg "event/his_h14",notrans,0
+bg "bg/bg_40c",notrans,0
 bg "bg/bg_01c",notrans,0
 br
 br

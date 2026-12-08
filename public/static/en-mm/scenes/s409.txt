@@ -321,7 +321,7 @@ ld c,"tachi/his_t01",crossfade,400
 \
 bg #000000,crossfade,400
 monocro #0000ff
-bg "event/his_h02",crossfade,400
+bg "bg/bg_40c",crossfade,400
 bg #000000,crossfade,400
 monocro off
 bg "bg/bg_40c",crossfade,400
@@ -330,7 +330,7 @@ bg "bg/bg_40c",crossfade,400
 br
 bg #000000,crossfade,400
 monocro #0000ff
-bg "event/his_h14",crossfade,400
+bg "bg/bg_40c",crossfade,400
 bg #000000,crossfade,400
 monocro off
 bg "bg/bg_40c",crossfade,400
@@ -785,9 +785,6 @@ bg #000000,crossfade,800
 ` She looks uneasily at me, like a scared rabbit.@
 ` …… But that just makes my heart go on fire.
 \
-`"Nope.@ If you don't take off your clothes, then I won't be able to do anything.@ …… Hmm, I wonder how this comes off."@
-` Holding onto Hisui from behind, I search for something like a zipper.@
-` But I can't seem to find it.
 \
 \
 \

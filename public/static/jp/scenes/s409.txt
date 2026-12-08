@@ -321,7 +321,7 @@ ld c,"tachi/his_t01",crossfade,400
 \
 bg #000000,crossfade,400
 monocro #0000ff
-bg "event/his_h02",crossfade,400
+bg "bg/bg_40c",crossfade,400
 bg #000000,crossfade,400
 monocro off
 bg "bg/bg_40c",crossfade,400
@@ -330,7 +330,7 @@ bg "bg/bg_40c",crossfade,400
 br
 bg #000000,crossfade,400
 monocro #0000ff
-bg "event/his_h14",crossfade,400
+bg "bg/bg_40c",crossfade,400
 bg #000000,crossfade,400
 monocro off
 bg "bg/bg_40c",crossfade,400
@@ -781,9 +781,6 @@ bg #000000,crossfade,800
 `　翡翠はおびえたウサギみたいに不安そうな瞳をする。@
 `　……それが、どくん、とこっちの心臓に火をつけた。
 \
-`「だーめ。@ちゃんと服を脱がないとできないだろ。@……んー、これってどうやって脱がすんだろうな」@
-`　翡翠の体を後ろから抱いたまま、チャックなどを探してみる。@
-`　が、予想に反してなかなかそういったものは見当たらない。
 \
 \
 \

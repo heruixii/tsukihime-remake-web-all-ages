@@ -333,7 +333,7 @@ br
 `　她這是在哭嗎？
 \
 bg #ffffff,crossfade,400
-bg "event/ark_h03",crossfade,400
+bg "bg/bg_31b",crossfade,400
 `「唔…………！」@
 `　頭痛竄了上來。@
 `　本能叫喊著，催我繼續下去。@
@@ -341,14 +341,14 @@ bg "event/ark_h03",crossfade,400
 `　心臟狂躁地跳動著[line=3]像是在告訴我，如果不把這個女人按在地上，她遲早會趁我不備殺了我。
 \
 bg #ffffff,crossfade,400
-bg "event/ark_h03",crossfade,400
+bg "bg/bg_31b",crossfade,400
 `「[line=6]」@
 `　她在哭。@
 `　為什麼[line=3]會哭呢？@
 `　要是我的話，絕對，不會讓她哭的。
 \
 bg #9c0120,crossfade,400
-bg "event/ark_h03",crossfade,400
+bg "bg/bg_31b",crossfade,400
 `　頭痛竄了上來。@
 `　叫喊著要繼續下去。@
 `　[line=4]竟然還會猶豫，真是瘋了。@

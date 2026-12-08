@@ -7,7 +7,7 @@ bg "bg/bg_40c",notrans,0
 `　秋叶进到房间里来。@
 `　在她的背后，是琥珀的身影。
 \
-bg "event/aki_h13",crossfade,%smooth
+bg "bg/bg_45b",crossfade,%smooth
 wait 100
 bg "bg/bg_40c",crossfade,%smooth
 ld c,"tachi/aki_t15b",lshutter,400

@@ -22,7 +22,7 @@ br
 `　说什么美梦，那个啊。@
 bg #ffffff,crossfade,400
 monocro #ffff00
-bg "event/ark_h02",crossfade,400
+bg "bg/bg_29b",crossfade,400
 monocro off
 bg "bg/bg_29b",crossfade,400
 `　一回想起那个像现实一样真实的梦，脸唰地一下子红了。

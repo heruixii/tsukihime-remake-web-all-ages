@@ -809,7 +809,7 @@ ld r,"tachi/neko_t01a",crossfade,200
 `  I'll double and quadruple it.
 \
 bg #ffffff,crossfade,1500
-bg "bg/s17",crossfade,1000
+bg #000000,crossfade,1000
 ld l,"tachi/neko_t01a",crossfade,200
 `  How do you like it?@
 `  You're now lovey dovey with Shiki. Are you satisfied now?

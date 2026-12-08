@@ -321,7 +321,7 @@ ld c,"tachi/his_t01",crossfade,400
 \
 bg #000000,crossfade,400
 monocro #0000ff
-bg "event/his_h02",crossfade,400
+bg "bg/bg_40c",crossfade,400
 bg #000000,crossfade,400
 monocro off
 bg "bg/bg_40c",crossfade,400
@@ -330,7 +330,7 @@ bg "bg/bg_40c",crossfade,400
 br
 bg #000000,crossfade,400
 monocro #0000ff
-bg "event/his_h14",crossfade,400
+bg "bg/bg_40c",crossfade,400
 bg #000000,crossfade,400
 monocro off
 bg "bg/bg_40c",crossfade,400
@@ -780,9 +780,6 @@ bg #000000,crossfade,800
 `　翡翠的眼神如同受惊的兔子般惶惶不安。@
 `　……那副模样，教我心脏扑通一跳，仿佛烧起了火。
 \
-`「不[line=2]行。@不好好把衣服脱掉就没法做吧。@……嗯[line=2]，这到底该怎么脱呢」@
-`　我从身后抱着翡翠的身子，摸索着拉链之类的东西。@
-`　可出乎意料，好半天都没摸到那种东西。
 \
 \
 \

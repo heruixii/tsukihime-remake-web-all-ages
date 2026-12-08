@@ -4,7 +4,7 @@ bg "bg/bg_40c",notrans,0
 `「……為什麼、會把它鎖上呢……」@
 `　努力開動昏昏沉沉的腦子。@
 `　那、好像是因為[line=4]
-bg "event/aki_h13",notrans,0
+bg "bg/bg_45b",notrans,0
 !w300
 bg "bg/bg_40c",notrans,0
 `「[line=8]」@

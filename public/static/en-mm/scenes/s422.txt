@@ -53,95 +53,22 @@ br
 \
 bg #000000,bshutter,800
 bg "bg/bg_45b",crossfade,400
-` Opening the sliding door very slightly, I peer in from the porch.@
-` Inside, I see the figures of Akiha and Kohaku.@
-` They look a little strange.@
-` I hear the swishing of an obi being removed.@
-br
-` [line=5]What?@
-br
-` Without a word, Kohaku-san pulls down her kimono and bares her breasts.
 \
 wavestop
-bg "event/aki_h13",crossfade,800
 play "*9"
-` Kohaku stands there with a blushing face, but does not move.@
-` Akiha presses her lips against the bared white chest.@
-br
-` Tension.@
-br
-` Kohaku looks down at her bare chest, and Akiha crouches so that she is burying her face in Kohaku's breasts.@
-` A thin red drop makes a line down her breast.
 \
-` Akiha's throat starts to move, swallowing something.@
-` What[line=3]what is she drinking?@ There's no need to ask; I already understand.@
-br
-` Akiha, she's drinking, Kohaku's blood[line=4]
 \
-monocro #ff0000
-bg "event/aki_h13",crossfade,400
-wave se_01
-`"[line=7]"@
-` Time itself seems to freeze.@
-` My entire body pulses and I feel inside-out.@
-` My heart doesn't even beat.@
-` It ticks like it was a machine.@
-` My very cells have been transformed.
+\
+\
+\
+\
+\
+\
+\
+\
 \
 monocro off
-bg "event/aki_h13",crossfade,400
-` [line=3]My bodily functions have quieted like a still lake.@
-` All I can do is move my head and process what I see.@
-` Akiha.@
-` Bewilderment fills my world.@ Is Akiha a vampire, too?
-\
-`"…… Akiha, sama."@
-` Kohaku's lips tremble.@
-`"…… Please, stop.@ If you take any more, it will be bad for you.@ Just like overdosing on medicine, getting too used to blood would cause you[line=3]"@
-`"You want to say I will be like SHIKI?@ That is strange, Kohaku.@ You don't want that?"@
-` Her eyes are filled with enjoyment.@
-`"……………"@
-` Kohaku doesn't answer.
-\
-`"That is fine, I didn't like Father, either.@
-` He was pure evil.@ Just thinking he was my real father made even me want to kill him.@
-` Right?@ Succumbing to his blood and forcing his passions on you when you were still a child.@ Every, every day, he would do those disgraceful assaults without end.@
-` So, Kohaku.@ I already know that you have a grudge against me and SHIKI."
-\
-`"…… Why?@ You know all that and still drink my blood?"@
-`"Of course.@ I know it can't be helped that you have a grudge against me, but I still like you.@ So whatever you do, I will forgive you.@
-` …… Unless, you mess with what's most important to me, that is."@
-` With a smile, Akiha licks Kohaku's nipple.
-\
-` With a sudden jerk.@
-` Shaking her shoulders, Kohaku stifles a gasp.
-\
-`"…… No, stop, Akiha-sama…… If you drink more blood than usual, really[line=3]"@
-`"No need to worry.@ I won't become like Nii-san.@ To me, sucking blood is just for pleasure.@ It won't destroy me like it did SHIKI.@
-` But then[line=3]it would make you happy if it did."@
-`"………………"@
-` Kohaku doesn't answer.@
-` She only narrows her eyes, not affirming or denying it.
-\
-monocro #ff0000
-bg "event/aki_h13",crossfade,400
-wave se_01
-` Akiha's red tongue slides along Kohaku's white skin.@
-` Akiha clinches her nails against Kohaku's breast.@
-` Slice.@
-` They break the surface of the skin and ruby drops of blood appear.
-\
-` [line=11], [line=8].@
-br
-` Chikichiki.@ Chikichiki.@
-br
-` My heart rumbles.@
-` My will has gone to a far off place.@
-` Thump, Thump.@
-` Commanding me to kill.@ Kill.
-\
-monocro off
-bg "event/aki_h13",crossfade,400
+bg "bg/bg_45b",crossfade,400
 `"…… Akiha-sama.@ Why did SHIKI-sama want so much blood?@ My blood was enough for him to stay alive."@
 `"Yes, your blood was enough for him.@ As a Synchronizer, your blood is more efficient and tasty.@
 ` But, reproduction and sucking blood are different.@
@@ -152,7 +79,7 @@ bg "event/aki_h13",crossfade,400
 ` …… Really, SHIKI and I just need the blood of one person."
 \
 monocro #ff0000
-bg "event/aki_h13",crossfade,400
+bg "bg/bg_45b",crossfade,400
 wave se_01
 ` [line=4]Am I entranced?@
 br
@@ -165,7 +92,7 @@ br
 ` kill to be, free, of, this, pain.
 \
 monocro off
-bg "event/aki_h13",crossfade,400
+bg "bg/bg_45b",crossfade,400
 `"…… Just the blood of one person?"@
 `"Yes.@ For SHIKI, it may have been mine.@ That is why he never came here.@ …… If he did that, the fun game would have been over."
 \

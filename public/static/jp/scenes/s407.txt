@@ -7,7 +7,7 @@ bg "bg/bg_40c",notrans,0
 `　秋葉が部屋に入ってくる。@
 `　その背後には、琥珀さんの姿があった。
 \
-bg "event/aki_h13",notrans,0
+bg "bg/bg_45b",notrans,0
 bg "bg/bg_40c",notrans,0
 ld c,"tachi/aki_t15b",lshutter,400
 `「兄さん、なにをしていたんですか……！@　そんな青い顔をして、ちゃんとベッドに横になっていないと[line=3]！@」@

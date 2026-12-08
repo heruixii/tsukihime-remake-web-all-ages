@@ -175,42 +175,15 @@ bg "bg/bg_42a",crossfade,%smooth
 ` It seems I can't spend too long in the sun.
 \
 bg #000000,crossfade,%smooth
-wait 100
 bg "bg/bg_54a",crossfade,%smooth
-wait 100
 bg #000000,crossfade,%smooth
-wait 100
 bg "bg/bg_44a",crossfade,%smooth
 bg #ffffff,crossfade,400
-monocro off
-` …… The detached building seems to waver in the sun.@
-` My vision dims completely, like I'm in a hot desert.@ White.@
-br
-` …… There's a clatter.@
-` …… From the detached building.@
-` …… Someone.@
-` …… Is there someone in there?
 \
 bg #000000,tshutter,800
 bg "bg/bg_45b",bshutter,800
-` Opening the sliding door very slightly, I peer in from the porch.@
-` Inside, I see the figures of Akiha and Kohaku.@
-` They look a little strange.@
-` I hear the swishing of an obi being removed.@
-br
-` [line=5]What…?@
-br
-` Without a word, Kohaku pulls down her kimono and bares her breasts.
 \
 bg #ffffff,lshutter,800
-bg "event/aki_h13",lshutter,800
-` Kohaku stands there with a blushing face, but does not move.@
-` Akiha presses her lips against the bared white chest.@
-br
-` Tension.@
-br
-` Kohaku looks down at her bare chest, and Akiha crouches so that she is burying her face in Kohaku's breasts.@
-` A thin red drop makes a line down her breast.
 \
 ` Akiha's throat starts to move, swallowing something.@
 ` What[line=3]what is she drinking?@ There's no need to ask; I already understand.@

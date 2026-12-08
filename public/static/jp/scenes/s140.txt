@@ -22,7 +22,7 @@ br
 `　いい夢見れたでしょ、って、アレは。@
 bg #ffffff,crossfade,400
 monocro #ffff00
-bg "event/ark_h02",crossfade,400
+bg "bg/bg_29b",crossfade,400
 monocro off
 bg "bg/bg_29b",crossfade,400
 `　現実としか思えないぐらいリアルな夢を思い出して、カッと赤面するのがわかる。

@@ -117,29 +117,25 @@ br
 br
 ` A girl with long hair walks by.
 \
+`"Aki, ha!"@
+` Yeah, that is Akiha.@
+` Akiha.@ Akiha.@ My sister.@ My beautiful sister, only mine.@
+br
+textcolor #ff0000
+`       That is what I want.@
+textcolor #ffffff
+br
+` My sister, only mine.@
+` She is definitely mine, and mine only.
 \
 bg #000000,crossfade,%smooth
+wait 100
 bg "bg/bg_30b",crossfade,%smooth
+` I kill her from behind, taking care not to damage her body.@
+` Holding her long hair, I drag her body.
 \
 bg "bg/bg_31b",crossfade,400
-` Heavy breathing.@
-br
-` Biting into her neck, I suck her blood.@
-br
-` [line=5]My breath becomes wild.@
-br
-` This murder is different than the others.@
-` Akiha.@ Just thinking this is Akiha makes it feel so wonderful.@
-` My brain becomes numb.@
-` I get fully aroused.
 \
-br
-br
-br
-br
-br
-` As I suck her blood,
-` sucking every last drop of blood, I ejaculate over and over.
 \
 `"H[line=6]huh?"@
 ` When it's all over, I realize it.@

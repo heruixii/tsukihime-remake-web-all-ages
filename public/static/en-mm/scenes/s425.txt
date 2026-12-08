@@ -524,7 +524,7 @@ play "*8"
 br
 ` Slowly, Kohaku lifts herself up.
 \
-bg "event/koha_e07",crossfade,800
+bg "bg/bg_40c",crossfade,800
 `"But, that's it.@
 ` I don't understand this feeling right now.@
 ` I am very happy right now, but that just might be another charade, right?@
@@ -549,7 +549,7 @@ br
 ` [line=4]But.@
 `    That can never be true.
 \
-bg "event/koha_e07",crossfade,800
+bg "bg/bg_40c",crossfade,800
 `"…… That's not true.@ Acting, faking, that doesn't have anything to do with it.@ You are you.@
 ` …… A truly mean-hearted person can't pretend to be truly kind.@ No matter how you act, you are still the same inside, Kohaku-san."@
 br
@@ -573,7 +573,7 @@ br
 \
 `"H, hey[line=3]Kohaku-san, what did you make me swallow[line=5]?"@
 bg #ffffff,crossfade,400
-bg "event/koha_e07",crossfade,400
+bg "bg/bg_40c",crossfade,400
 ` ………… Huh?@
 ` Something, feels…… so good.@
 ` The ever-present pain in my body fades and drowsiness floods over me[line=3]

@@ -125,31 +125,8 @@ eroskip 9
 \
 \
 \
-textcolor #ff0000
-br
-br
-br
-br
-br
-br
-br
-`　　　把你殺了　“我”就到　表層來
 \
-textcolor #ffffff
-`「[line=3]那樣一來，你也就沒用了」@
-br
-`　哈哈，真是可笑。@
-br
-`「[line=3]哈啊[line=3]哈啊[line=3]哈啊[line=3]」@
-br
-`　呼吸變得紊亂。@
-br
-`「哈啊[line=3]哈哈、哈哈哈哈、哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈啊哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈啊哈哈哈哈哈哈哈哈哈哈哈哈啊哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈！」
 \
-`　在眩病之中，嗤笑聲在迴響著。@
-`　腦袋像換成了木偶的頭，咯咯地急促上下晃動。@
-`　笑著，笑著。@
-`　嗤笑著，只顧繼續侵犯那個分不清是翡翠還是琥珀的少女。
 \
 bg #000000,crossfade,800
 wavestop
@@ -164,7 +141,7 @@ bg "bg/bg_40a",crossfade,400
 wave se_01
 bg #9c0120,crossfade,%smooth
 wait 100
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40a",crossfade,%smooth
 `　難以忍受了，於是穿著睡衣出到走廊上。
@@ -2077,7 +2054,7 @@ ld c,"tachi/his_t01",crossfade,400
 `　想要的東西，當然有。@
 br
 `　那是
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40c",crossfade,%smooth
 `　在夢中見到的，翡翠的，身體。
@@ -2228,7 +2205,7 @@ ld c,"tachi/his_t23",crossfade,400
 `　和昨天相同。@
 `　身體完全不受我的控制，每當看到翡翠或琥珀的臉時[line=3]
 br
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40a",crossfade,%smooth
 `[line=3]我就變得幾乎要發瘋。
@@ -2427,7 +2404,7 @@ playstop
 `　即使向著翡翠發脾氣身體也不會好轉。@
 `　不，不僅如此，我[line=3]
 wave se_01
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40a",crossfade,%smooth
 `「[line=3]嗚」@
@@ -2574,7 +2551,7 @@ play "*1"
 `　到了深夜，我讓翡翠回到了自己的房間。@
 `　雖然方才的心情平靜了下來，但是不知什麼時候『頭痛』又會來到，讓我失去正常的意識。@
 wave se_01
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40d",crossfade,%smooth
 br
@@ -2609,7 +2586,7 @@ br
 `　也不是沒有想過，說不準什麼時候身體就會變成現在這個樣子。
 \
 wave se_01
-bg "event/his_h14",notrans,0
+bg "bg/bg_40c",notrans,0
 !w500
 bg "bg/bg_40d",notrans,0
 `「哈……哈哈、哈」@
@@ -2773,7 +2750,7 @@ playstop
 br
 `[line=3]那一、瞬間。@
 br
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40a",crossfade,%smooth
 `　那種感情，從那隻手接觸到的後背直到腦髓，以快得令人毛骨悚然的速度躥了上來。

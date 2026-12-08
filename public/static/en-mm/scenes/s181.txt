@@ -1,7 +1,7 @@
 monocro off
 playstop
 waveloop se_02
-bg "event/ark_h03",notrans,0
+bg "bg/bg_31b",notrans,0
 ` [line=4]I can't do it.@
 ` I can't do anything she doesn't want again.@
 ` Once, I gave in to this headache and I killed her.@

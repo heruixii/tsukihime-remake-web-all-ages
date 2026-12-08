@@ -124,31 +124,8 @@ eroskip 9
 \
 \
 \
-textcolor #ff0000
-br
-br
-br
-br
-br
-br
-br
-`   I'll kill you  and  I  will   take your place.
 \
-textcolor #ffffff
-`"[line=3]If that happens, you'll be useless."@
-br
-` Haha, that's funny.@
-br
-` [line=2]*pant*[line=2]*pant*[line=3]*pant*[line=2]
-br
-` My breathing gets wilder.@
-br
-`"Ha[line=9]haha, hahahaha, hahahahahahahahahahahahahahahahahahaahahahahahahahahahahahahahahahahahahahahahahahhahahahahahahahahahahahahahahahahahahahahahahahahaha!"
 \
-` My laughter echoes throughout the room.@
-` As if my head became like one of those wood puppets, it bobs up and down uncontrollably.@
-` I laugh, and laugh, and laugh.@
-` As I laugh, I continue to violate this young girl, that is either Hisui or Kohaku.
 \
 bg #000000,crossfade,800
 wavestop
@@ -163,7 +140,7 @@ bg "bg/bg_40a",crossfade,400
 wave se_01
 bg #9c0120,crossfade,%smooth
 wait 100
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40a",crossfade,%smooth
 ` Unable to contain it, I go into the hallway in my pajamas.
@@ -2082,7 +2059,7 @@ ld c,"tachi/his_t01",crossfade,400
 ` Of course there's something I want.@
 br
 ` That is…
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40c",crossfade,%smooth
 ` Hisui's body I saw in my dream.
@@ -2233,7 +2210,7 @@ ld c,"tachi/his_t23",crossfade,400
 ` It's just the same as yesterday.@
 ` Even though my body won't move, every time I see Hisui or Kohaku-san, I[line=4]
 br
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40a",crossfade,%smooth
 ` [line=3]I feel like going crazy.
@@ -2432,7 +2409,7 @@ playstop
 ` It's not like I'll get better if I take it out on Hisui.@
 ` No, not just that, but I[line=3]
 wave se_01
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40a",crossfade,%smooth
 `"[line=5]Gah."@
@@ -2579,7 +2556,7 @@ play "*1"
 ` It's midnight, and I made Hisui return to her room.@
 ` Even though I felt better earlier, I don't know when that headache will return and make me lose my sanity.@
 wave se_01
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40d",crossfade,%smooth
 br
@@ -2614,7 +2591,7 @@ br
 ` It's not that I never thought I would end up like this.
 \
 wave se_01
-bg "event/his_h14",notrans,0
+bg "bg/bg_40c",notrans,0
 !w500
 bg "bg/bg_40d",notrans,0
 `"Ha……… haha, ha."@
@@ -2778,7 +2755,7 @@ playstop
 br
 ` [line=3]In that instant.@
 br
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_40a",crossfade,%smooth
 ` As soon as I feel her hand on my back, it comes with disgusting speed.

@@ -24,7 +24,7 @@ export const ALL_AGES_SKIP_RANGES: Readonly<Record<string, readonly PageRange[]>
 	s122: [[0, 9999]],
 	s121: [[0, 63]],
 	s180: [[31, 56]],
-	s182: [[4, 25]],
+	s182: [[3, 25]],
 	s193: [[60, 186]],
 	s289: [[54, 57]],
 	s293: [[22, 24]],
@@ -32,25 +32,29 @@ export const ALL_AGES_SKIP_RANGES: Readonly<Record<string, readonly PageRange[]>
 	s302: [[117, 9999]],
 	s504: [[0, 179]],
 	s505: [[0, 179]],
+	s361: [[22, 24]],
 	s374: [[64, 159], [170, 212]],
 	s390: [[16, 18]],
-	s402: [[15, 25], [350, 392]],
+	s402: [[15, 29], [350, 392]],
 	s404: [[3, 36]],
-	s409: [[113, 242]],
+	s409: [[112, 242]],
+	s422: [[5, 17]],
 	s425: [[36, 174]],
 }
 
 /**
  * Exact 0-indexed page ranges [start, end) for JP scripts (which lack inline `eroskip` directives
- * and have +1/+2 page offsets on s193, s409, s425, s504, s505).
+ * and have +1/+2 page offsets on s193, s361, s409, s425, s504, s505).
  */
 const JP_SKIP_RANGES: Readonly<Record<string, readonly PageRange[]>> = {
 	...ALL_AGES_SKIP_RANGES,
 	s193: [[60, 187]],
 	s293: [[21, 24]],
 	s302: [[116, 9999]],
+	s361: [[22, 25]],
 	s390: [[16, 18]],
-	s409: [[113, 244]],
+	s409: [[112, 244]],
+	s422: [[5, 17]],
 	s425: [[36, 175]],
 	s504: [[0, 180]],
 	s505: [[0, 180]],
@@ -64,13 +68,13 @@ const JP_SKIP_RANGES: Readonly<Record<string, readonly PageRange[]>> = {
 const EROSKIP_PADDING: Readonly<Record<string, readonly [number, number, boolean, boolean]>> = {
 	s121: [0, 0, true, false],   // skip p0..eroskipEnd -> lands right on Day 6 phase transition & morning wake-up
 	s180: [1, 0, false, false],  // skip 1 page earlier (explicit lead-in)
-	s182: [0, 1, false, false],  // skip 1 page past end (naked aftermath line)
+	s182: [1, 1, false, false],  // skip 1 page earlier (skirt-tearing lead-in) & 1 page past end (naked aftermath)
 	s294: [1, 0, false, false],  // skip 1 page earlier
 	s302: [0, 0, false, true],   // skip from shower through end of post-shower R18 dialogue
 	s374: [0, 1, false, false],  // skip post-first-H explicit line (p158)
-	s402: [1, 1, false, false],  // skip 1-page-late lead-in & 1-page panting aftermath
+	s402: [1, 1, false, false],  // idx=0 extends +4 to Day 8 phase (p29); idx=1 skips 1-page lead-in & 1-page aftermath
 	s404: [3, 0, false, false],  // skip assault lead-in pages before eroskip
-	s409: [5, 0, false, false],  // skip undressing lead-in pages before eroskip
+	s409: [6, 0, false, false],  // skip undressing lead-in pages before eroskip
 	s425: [0, 1, false, false],  // skip off-by-1 final H-CG page (koha_h08)
 	s504: [0, 0, true, false],   // skip p0..eroskipEnd -> lands on morning-after monologue
 	s505: [0, 0, true, false],
@@ -112,14 +116,24 @@ function computeRangesForScene(label: string, pages: readonly (readonly string[]
 		const [leadIn, tailOut, forceZero, forceEnd] = EROSKIP_PADDING[norm] ?? [0, 0, false, false]
 		return inlineEros.map(([pi, n], idx) => {
 			const start = forceZero && idx === 0 ? 0 : Math.max(0, pi - leadIn)
-			// Only apply tailOut to the 1st eroskip on s374 (between H1 and promise); 2nd ends cleanly
-			const extraTail = norm === "s374" && idx > 0 ? 0 : tailOut
+			// s374: only apply tailOut to 1st eroskip; s402: extend 1st eroskip (+4) to Day 8 phase
+			const extraTail = norm === "s374" && idx > 0 ? 0 : (norm === "s402" && idx === 0 ? 4 : tailOut)
 			const end = forceEnd ? pages.length : Math.min(pages.length, pi + n + extraTail)
 			return [start, end] as const
 		})
 	}
 
-	// No inline eroskip (Japanese script, or scenes without eroskip such as s390) -> use verified ranges
+	// No inline eroskip (Japanese script, or scenes without eroskip such as s361, s390, s422)
+	// Handle en-mm page-count offsets cleanly without needing external language state
+	if (norm === "s390" && pages.length >= 23) {
+		return [[18, Math.min(20, pages.length)]]
+	}
+	if (norm === "s361") {
+		// zh-CN/zh-TW merge the swallowing line into p23 (p24 is "梦"), while jp/en-mm put it on p24 (p25 is "夢/Dream")
+		const p24Joined = (pages[24] ?? []).join("\n")
+		const endsAt24 = p24Joined.includes("梦") || p24Joined.includes("夢")
+		return [[22, Math.min(endsAt24 ? 24 : 25, pages.length)]]
+	}
 	const fallbackRanges = JP_SKIP_RANGES[norm]
 	if (!fallbackRanges) return []
 	return fallbackRanges.map(([a, b]) => [a, Math.min(b, pages.length)] as const)
@@ -231,10 +245,24 @@ export const BLOCKED_H_IMAGES: ReadonlySet<string> = new Set([
 	"half-moon/his02",
 ])
 
+export const SAFE_H_BG_FALLBACKS: Readonly<Record<string, string>> = {
+	"event/aki_h13": "bg/bg_45b",
+	"event/ark_h02": "bg/bg_29b",
+	"event/ark_h03": "bg/bg_31b",
+	"event/his_h02": "bg/bg_40c",
+	"event/his_h14": "bg/bg_40c",
+	"event/koha_e07": "bg/bg_40c",
+}
+
 export function isBlockedHImage(img: string): boolean {
 	if (!img) return false
 	const cleaned = img.replace(/^"+|"+$/g, "").trim()
 	return BLOCKED_H_IMAGES.has(cleaned)
+}
+
+export function resolveSafeBgFallback(img: string): string {
+	const cleaned = img.replace(/^"+|"+$/g, "").trim()
+	return SAFE_H_BG_FALLBACKS[cleaned] ?? "#000000"
 }
 
 export function isAllAgesBlockedVoicePage(label: string, pageIndex: number): boolean {

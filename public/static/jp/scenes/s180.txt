@@ -332,7 +332,7 @@ br
 `　泣いている、というコトなのだろうか。
 \
 bg #ffffff,crossfade,400
-bg "event/ark_h03",crossfade,400
+bg "bg/bg_31b",crossfade,400
 `「ぐっ…………！@」@
 `　頭痛が走る。@
 `　走り続けろ、と本能が叫んでいる。@
@@ -340,14 +340,14 @@ bg "event/ark_h03",crossfade,400
 `　ここでこの女を組み伏しておかなければ、後々になって必ず寝首をかかれるだろうと[line=3]心臓が猛っている。
 \
 bg #ffffff,crossfade,400
-bg "event/ark_h03",crossfade,400
+bg "bg/bg_31b",crossfade,400
 `「[line=6]」@
 `　泣いている。@
 `　なんで[line=3]泣いてるんだろう。@
 `　俺だったら、決して、泣かせたりしないのに。
 \
 bg #9c0120,crossfade,400
-bg "event/ark_h03",crossfade,400
+bg "bg/bg_31b",crossfade,400
 `　頭痛が走る。@
 `　走れと叫ぶ。@
 `　[line=4]迷うなんて、どうかしてる。@

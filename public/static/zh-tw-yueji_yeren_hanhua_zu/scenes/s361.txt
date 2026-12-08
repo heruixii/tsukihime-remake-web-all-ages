@@ -175,46 +175,15 @@ bg "bg/bg_42a",crossfade,%smooth
 `　似乎不宜在陽光下久留。
 \
 bg #000000,crossfade,%smooth
-wait 100
 bg "bg/bg_54a",crossfade,%smooth
-wait 100
 bg #000000,crossfade,%smooth
-wait 100
 bg "bg/bg_44a",crossfade,%smooth
 bg #ffffff,crossfade,400
-monocro off
-`　……別館在強光的照射之下顯得朦朧。@
-`　彷彿只有那裡化作了沙漠，又熱，又白，讓人目眩。@
-br
-`　……咚的一聲，傳來了聲響。@
-`　……是從別館裡面傳來的。@
-`　……有人。@
-`　……會在裡面嗎？
 \
 bg #000000,tshutter,800
 bg "bg/bg_45b",bshutter,800
-`　從走廊稍微拉開隔扇，往裡面偷看。@
-`　裡面有秋葉和琥珀的身影。@
-`　兩人的樣子有點奇怪。@
-`　窸窸窣窣地，房間內傳來腰帶解開的聲音。@
-br
-`[line=5]在做、什麼。@
-br
-`　琥珀無言地解開和服，將胸部袒露出來。
 \
 bg #ffffff,lshutter,800
-bg "event/aki_h13",lshutter,800
-`　裸露著上半身的琥珀，臉頰泛紅，一動不動。@
-`　秋葉將嘴唇，貼上了那白皙胸脯的隆起。@
-br
-`　一陣緊繃的寂靜。@
-br
-`　露出胸部低著頭的琥珀，與蜷伏般將臉埋在她胸前的秋葉。@
-`　琥珀的胸口，殷紅的液體正啪嗒、啪嗒地滴落著。@
-`　咕嘟，秋葉喉頭一動，嚥下了什麼。@
-`　到底[line=3]到底秋葉在喝什麼，不用說，甚至不用思考就能明白。@
-br
-`　秋葉，正在喝琥珀的血[line=4]
 \
 bg #ffffff,crossfade,400
 br

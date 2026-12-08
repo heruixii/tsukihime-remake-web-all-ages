@@ -899,7 +899,7 @@ br
 `　刚刚那是什么我并不清楚，但是[line=3]
 \
 monocro #ff0000
-bg "event/his_h14",crossfade,%smooth
+bg "bg/bg_40c",crossfade,%smooth
 wait 100
 bg "bg/bg_01c",crossfade,%smooth
 br

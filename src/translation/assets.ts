@@ -10,7 +10,7 @@ import { APP_VERSION } from "../app/utils/constants"
 import { getMediaBase, mediaUrl } from "../remake/mediaBase"
 import { resolveRemakeTrackSlug } from "../remake/remakeBgm"
 import { resolveRemakeImageUrl } from "../remake/remakeStore"
-import { isBlockedHImage } from "../engine/allAges"
+import { isBlockedHImage, resolveSafeBgFallback } from "../engine/allAges"
 
 //##############################################################################
 //#                                  PRIVATE                                   #
@@ -118,8 +118,12 @@ export function imageSrc(img: string, res: ResolutionId = "src") {
   if (img.startsWith('"') && img.endsWith('"'))
     img = img.substring(1, img.length-1)
 
-  if (isBlockedHImage(img))
-    return "#000000"
+  if (isBlockedHImage(img)) {
+    const safeBg = resolveSafeBgFallback(img)
+    if (safeBg.startsWith("#"))
+      return safeBg
+    img = safeBg
+  }
 
   const [dir, name] = splitFirst(img, '/')
   const root = strings.images[res]

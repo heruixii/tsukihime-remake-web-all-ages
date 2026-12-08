@@ -188,7 +188,7 @@ br
 `　無言のまま、琥珀は着物をはだけさせて、その胸をさらけだした。
 \
 monocro off
-bg "event/aki_h13",lshutter,800
+bg "bg/bg_45b",lshutter,800
 `　裸体をさらけだした琥珀は、頬を赤くして、ぴくりとも動かない。@
 `　その、白い胸のふくらみに、秋葉は唇を押し当てる。@
 br
@@ -203,7 +203,7 @@ br
 `　秋葉は、琥珀の血を、飲んでいる[line=4]
 \
 bg #ffffff,crossfade,800
-bg "event/aki_h13",notrans,0
+bg "bg/bg_45b",notrans,0
 `　……眩暈がする。@
 `　何も考えられない。@
 `　ただ白昼夢のような気持ちで、二人の妖しさを覗く。@
@@ -338,7 +338,7 @@ br
 `　俺を動けるようにしてくれるものがあるとしたら、それは[line=4]
 \
 wave se_01
-bg "event/his_h14",notrans,0
+bg "bg/bg_40c",notrans,0
 !w1500
 bg #000000,notrans,0
 !w1000

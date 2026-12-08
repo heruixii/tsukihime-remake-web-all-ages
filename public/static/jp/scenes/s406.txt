@@ -4,7 +4,7 @@ bg "bg/bg_40c",notrans,0
 `「……なんで鍵なんか、かけたんだっけ……」@」@
 `　朦朧とする頭を動かす。@
 `　それは、確か[line=4]
-bg "event/aki_h13",notrans,0
+bg "bg/bg_45b",notrans,0
 !w300
 bg "bg/bg_40c",notrans,0
 `「[line=8]」@

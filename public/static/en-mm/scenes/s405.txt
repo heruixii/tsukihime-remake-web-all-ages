@@ -189,7 +189,7 @@ br
 ` Without a word, Kohaku pulls down her kimono and bares her breasts.
 \
 monocro off
-bg "event/aki_h13",lshutter,800
+bg "bg/bg_45b",lshutter,800
 ` Kohaku stands there with a blushing face, but does not move.@
 ` Akiha presses her lips against the bared white chest.@
 br
@@ -204,7 +204,7 @@ br
 ` Akiha, she's drinking, Kohaku's blood[line=4]
 \
 bg #ffffff,crossfade,800
-bg "event/aki_h13",notrans,0
+bg "bg/bg_45b",notrans,0
 ` …… I feel dizzy.@
 ` My mind goes blank.@
 ` All I can do is stare at the strange event happening before my eyes, like in a daydream.@
@@ -339,7 +339,7 @@ br
 ` If there's something that will help me move, it's[line=4]
 \
 wave se_01
-bg "event/his_h14",notrans,0
+bg "bg/bg_40c",notrans,0
 !w1500
 bg #000000,notrans,0
 !w1000

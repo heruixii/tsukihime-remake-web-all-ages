@@ -189,7 +189,7 @@ br
 `　琥珀无言地解开和服，将胸部袒露出来。
 \
 monocro off
-bg "event/aki_h13",lshutter,800
+bg "bg/bg_45b",lshutter,800
 `　裸露着上半身的琥珀，脸颊泛红，一动不动。@
 `　秋叶将嘴唇，贴上了那白皙胸脯的隆起。@
 br
@@ -204,7 +204,7 @@ br
 `　秋叶，正在喝琥珀的血[line=4]
 \
 bg #ffffff,crossfade,800
-bg "event/aki_h13",notrans,0
+bg "bg/bg_45b",notrans,0
 `　……一阵眩晕袭来。@
 `　什么也没法想。@
 `　只是带着做白日梦一般的感觉，窥视着这种诡异的情景。@
@@ -339,7 +339,7 @@ br
 `　要是有着能够让我行动起来的东西的话，那就是[line=4]
 \
 wave se_01
-bg "event/his_h14",notrans,0
+bg "bg/bg_40c",notrans,0
 !w1500
 bg #000000,notrans,0
 !w1000

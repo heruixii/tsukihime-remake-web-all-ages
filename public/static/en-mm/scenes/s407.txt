@@ -7,7 +7,7 @@ bg "bg/bg_40c",notrans,0
 ` Akiha rushes into the room.@
 ` Kohaku-san follows behind her.
 \
-bg "event/aki_h13",crossfade,%smooth
+bg "bg/bg_45b",crossfade,%smooth
 wait 100
 bg "bg/bg_40c",crossfade,%smooth
 ld c,"tachi/aki_t15b",lshutter,400

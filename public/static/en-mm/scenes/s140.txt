@@ -22,7 +22,7 @@ br
 \
 bg #ffffff,crossfade,400
 monocro #ffff00
-bg "event/ark_h02",crossfade,400
+bg "bg/bg_29b",crossfade,400
 monocro off
 bg "bg/bg_29b",crossfade,400
 ` I remember the realistic dream I had and my face turns red.@

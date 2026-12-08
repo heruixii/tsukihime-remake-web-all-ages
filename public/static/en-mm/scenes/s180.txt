@@ -332,7 +332,7 @@ br
 ` she's crying?
 \
 bg #ffffff,crossfade,400
-bg "event/ark_h03",crossfade,400
+bg "bg/bg_31b",crossfade,400
 `"Ghaa…………!"@
 ` My head is splitting with pain.@
 ` My instincts tell me to go on.@
@@ -340,14 +340,14 @@ bg "event/ark_h03",crossfade,400
 ` My heart beats wildly[line=4]Telling me that if I don't do it now, she'll kill me later.
 \
 bg #ffffff,crossfade,400
-bg "event/ark_h03",crossfade,400
+bg "bg/bg_31b",crossfade,400
 `"[line=6]"@
 ` She's crying.@
 ` Why[line=4]is she crying?@
 ` If it was me, I would never let her cry.
 \
 bg #9c0120,crossfade,400
-bg "event/ark_h03",crossfade,400
+bg "bg/bg_31b",crossfade,400
 ` My headache continues.@
 ` Screaming at me to go on.@
 ` [line=4]It's strange to be distracted.@
