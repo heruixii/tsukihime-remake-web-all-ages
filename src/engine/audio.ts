@@ -1,5 +1,5 @@
 import { assets, audioRemakeSlugPath, audioSePath, audioTrackPath } from "../translation/assets"
-import { getMediaBase } from "../remake/mediaBase"
+import { getMediaBase, isLocalMediaBase } from "../remake/mediaBase"
 import { fetchResponseWithTimeout, reportMediaCdnFailure, reportMediaCdnSuccess } from "../remake/mediaHealth"
 import { resolveRemakeTrackSlug } from "../remake/remakeBgm"
 import { settings } from "./settings"
@@ -132,7 +132,7 @@ async function fetchArrayBufferWithRetry(url: string, retries = 2): Promise<Arra
 
 async function decodeUrlToBuffer(url: string, retries = 2): Promise<AudioBuffer> {
   const data = await fetchArrayBufferWithRetry(url, retries)
-  return await audio.context.decodeAudioData(data.slice(0))
+  return await audio.context.decodeAudioData(data)
 }
 
 async function createAudioBuffer(url: string): Promise<AudioBuffer> {
@@ -153,9 +153,9 @@ const isMobileAudioDevice = typeof navigator !== 'undefined' && (
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 )
 // Two-tier bounded LRU cache for BGM:
-// 1. Compressed bytes (~2-3.4MB/track, max 6 tracks ≈ 17MB): zero network re-downloads on track revisit.
+// 1. Compressed bytes (~2-3.4MB/track, max 2 mobile / 6 desktop): zero network re-downloads on track revisit.
 // 2. Decoded PCM AudioBuffers (~60MB/track, max 1 mobile / 2 desktop): smooth gapless playback without OOM.
-const BGM_BYTES_LRU_MAX = 6
+const BGM_BYTES_LRU_MAX = isMobileAudioDevice ? 2 : 6
 const BGM_DECODED_LRU_MAX = isMobileAudioDevice ? 1 : 2
 const bgmBytesCache = new Map<string, Promise<ArrayBuffer>>()
 const bgmDecodedCache = new Map<string, Promise<AudioBuffer>>()
@@ -189,16 +189,26 @@ function loadCachedBgmBuffer(url: string): Promise<AudioBuffer> {
     bgmDecodedCache.set(url, hit)
     return hit
   }
+  // On mobile running against our immutable local HTTP server, skip JS-heap compressed byte
+  // caching & ArrayBuffer.slice(0) duplication: browser disk cache serves bytes in ~1ms, saving
+  // up to ~20MB of transient RAM right before decodeAudioData allocates PCM (~60-150MB).
+  const skipBytesCacheOnMobileLocal = isMobileAudioDevice && isLocalMediaBase()
+  const fetchAndDecode = async (targetUrl: string, retries: number): Promise<AudioBuffer> => {
+    if (skipBytesCacheOnMobileLocal) {
+      const raw = await fetchArrayBufferWithRetry(targetUrl, retries)
+      return await audio.context.decodeAudioData(raw)
+    }
+    const raw = await fetchCachedBgmBytes(targetUrl, retries)
+    return await audio.context.decodeAudioData(raw.slice(0))
+  }
   const p = (async () => {
     try {
-      const raw = await fetchCachedBgmBytes(url, 2)
-      return await audio.context.decodeAudioData(raw.slice(0))
+      return await fetchAndDecode(url, 2)
     } catch (err) {
       if (/\.webm(\?|$)/i.test(url)) {
         bgmBytesCache.delete(url)
         const m4aUrl = url.replace(/\.webm(\?|$)/i, ".m4a$1")
-        const rawM4a = await fetchCachedBgmBytes(m4aUrl, 1)
-        return await audio.context.decodeAudioData(rawM4a.slice(0))
+        return await fetchAndDecode(m4aUrl, 1)
       }
       throw err
     }
@@ -231,7 +241,8 @@ const SHORT_PREWARM_SES = [
   'se_09', 'se_09_2', 'se_10', 'se_12', 'se_13', 'se_14', 'se_15',
 ]
 const AMBIENT_PREWARM_SES = ['se_02', 'se_03', 'se_11']
-let sePrewarmStarted = false
+let sePrewarmCompleted = false
+let sePrewarmRunning = false
 
 function loadStrongSeBuffer(url: string): Promise<AudioBuffer> {
   const cached = strongSeBufferCache.get(url)
@@ -247,14 +258,37 @@ function loadStrongSeBuffer(url: string): Promise<AudioBuffer> {
 }
 
 export function prewarmSoundEffects(): void {
-  if (sePrewarmStarted || typeof window === 'undefined') return
+  if (sePrewarmCompleted || sePrewarmRunning || typeof window === 'undefined') return
   if (audio.waveVolume <= 0 || audio.masterVolume <= 0) return
-  sePrewarmStarted = true
+  sePrewarmRunning = true
+  if (isMobileAudioDevice) {
+    // On iOS/Android, defer SE prewarming until opening BGM, voice & CG finish decoding,
+    // then trickle only short one-shot SEs 1-by-1 so CPU/RAM never spikes on scene entry.
+    const runMobile = async () => {
+      try {
+        for (const id of SHORT_PREWARM_SES) {
+          if (!audio.inGame) return
+          await loadStrongSeBuffer(audioSePath(id)).catch(() => {})
+          await asyncDelay(220)
+        }
+        sePrewarmCompleted = true
+      } finally {
+        sePrewarmRunning = false
+      }
+    }
+    setTimeout(() => { void runMobile() }, 2500)
+    return
+  }
   const run = async () => {
-    const all = [...SHORT_PREWARM_SES, ...AMBIENT_PREWARM_SES]
-    for (let i = 0; i < all.length; i += 3) {
-      const batch = all.slice(i, i + 3)
-      await Promise.allSettled(batch.map((id) => loadStrongSeBuffer(audioSePath(id))))
+    try {
+      const all = [...SHORT_PREWARM_SES, ...AMBIENT_PREWARM_SES]
+      for (let i = 0; i < all.length; i += 3) {
+        const batch = all.slice(i, i + 3)
+        await Promise.allSettled(batch.map((id) => loadStrongSeBuffer(audioSePath(id))))
+      }
+      sePrewarmCompleted = true
+    } finally {
+      sePrewarmRunning = false
     }
   }
   setTimeout(() => { void run() }, 300)

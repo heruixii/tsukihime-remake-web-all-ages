@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
-"""Zero-dependency Python 3 local HTTP server for Tsukihime Remaster All-Ages Offline Edition.
+"""Zero-dependency high-performance Python 3 local HTTP/1.1 server for Tsukihime Remaster All-Ages Offline Edition.
 
-Binds fixed port 127.0.0.1:18888 so browser localStorage saves persist across restarts,
-supports HTTP Range requests (206 Partial Content) for smooth audio seeking, and provides
-SPA history fallback for client routes.
+Optimized for iOS (a-Shell), Android (Termux), macOS, Linux, and Windows:
+- Persistent HTTP/1.1 Keep-Alive + TCP_NODELAY (eliminates per-file TCP/thread storms on mobile)
+- On-the-fly Gzip compression with bounded RAM LRU cache for JS/CSS/JSON/TXT (65-80% smaller payloads)
+- Immutable browser caching + ETag / 304 Not Modified on media/WASM/JS assets (zero re-fetch)
+- 256 KB buffered streaming + HTTP 206 Range requests for smooth seeking
+- Fixed port 18888 so browser localStorage saves persist across restarts
+- Optional --lan mode (0.0.0.0:18888) for smooth Wi-Fi streaming from PC/Mac to iPhone/iPad/Android
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import mimetypes
-import os
 import re
 import socket
 import sys
+import threading
 import urllib.parse
 import webbrowser
+from collections import OrderedDict
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -28,6 +34,9 @@ EXTRA_MIMES = {
     ".json": "application/json; charset=utf-8",
     ".txt": "text/plain; charset=utf-8",
     ".webp": "image/webp",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
     ".svg": "image/svg+xml",
     ".woff2": "font/woff2",
     ".ogg": "audio/ogg",
@@ -36,18 +45,88 @@ EXTRA_MIMES = {
     ".wasm": "application/wasm",
 }
 
+IMMUTABLE_EXTS = frozenset({
+    ".ogg", ".m4a", ".webm", ".webp", ".png", ".jpg", ".jpeg", ".svg", ".woff2", ".wasm",
+})
+COMPRESSIBLE_EXTS = frozenset({
+    ".html", ".js", ".mjs", ".css", ".json", ".txt", ".svg",
+})
+IMMUTABLE_PREFIXES = ("assets/", "remake-assets/", "remake-voice/", "static/", "bilingual/", "icons/", "res/")
+CHUNK_SIZE = 262144  # 256 KB: serves typical .ogg/.webp in a single read/write syscall
+GZIP_MIN_BYTES = 1024
+GZIP_CACHE_MAX_ENTRIES = 64
+
 
 def port_in_use(host: str, port: int) -> bool:
+    check_host = "127.0.0.1" if host in ("0.0.0.0", "") else host
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.settimeout(0.25)
-        return s.connect_ex((host, port)) == 0
+        return s.connect_ex((check_host, port)) == 0
+
+
+def detect_lan_ip() -> str | None:
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.settimeout(0.2)
+            s.connect(("192.0.2.1", 80))
+            ip = s.getsockname()[0]
+            if ip and not ip.startswith("127.") and not ip.startswith("169.254."):
+                return ip
+    except OSError:
+        pass
+    try:
+        for ip in socket.gethostbyname_ex(socket.gethostname())[2]:
+            if ip and not ip.startswith("127.") and not ip.startswith("169.254."):
+                return ip
+    except OSError:
+        pass
+    return None
+
+
+class FastThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+    request_queue_size = 64
 
 
 def make_handler(app_root: Path):
     root_resolved = app_root.resolve()
+    gzip_cache: OrderedDict[tuple[str, int, int], bytes] = OrderedDict()
+    gzip_lock = threading.Lock()
+
+    def get_gzipped(file_path: Path, rel_posix: str, file_size: int, mtime_ns: int) -> bytes:
+        key = (rel_posix, file_size, mtime_ns)
+        with gzip_lock:
+            cached = gzip_cache.get(key)
+            if cached is not None:
+                gzip_cache.move_to_end(key)
+                return cached
+        raw = file_path.read_bytes()
+        compressed = gzip.compress(raw, compresslevel=5)
+        with gzip_lock:
+            gzip_cache[key] = compressed
+            gzip_cache.move_to_end(key)
+            while len(gzip_cache) > GZIP_CACHE_MAX_ENTRIES:
+                gzip_cache.popitem(last=False)
+        return compressed
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        timeout = 20.0
+
+        def setup(self) -> None:
+            super().setup()
+            try:
+                self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                self.connection.settimeout(self.timeout)
+            except OSError:
+                pass
+
+        def handle(self) -> None:
+            try:
+                super().handle()
+            except (socket.timeout, TimeoutError, BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                pass
 
         def log_message(self, format: str, *args) -> None:
             return
@@ -58,6 +137,21 @@ def make_handler(app_root: Path):
         def do_GET(self) -> None:
             self._serve(head_only=False)
 
+        def _send_simple(self, status: HTTPStatus, msg: str) -> None:
+            body = msg.encode("utf-8")
+            req_conn = (self.headers.get("Connection") or "").lower()
+            want_close = bool(self.close_connection) or ("close" in req_conn)
+            self.send_response(status)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Connection", "close" if want_close else "keep-alive")
+            self.end_headers()
+            if self.command != "HEAD":
+                try:
+                    self.wfile.write(body)
+                except OSError:
+                    self.close_connection = True
+
         def _serve(self, head_only: bool) -> None:
             parsed = urllib.parse.urlsplit(self.path)
             raw_path = urllib.parse.unquote(parsed.path)
@@ -66,31 +160,96 @@ def make_handler(app_root: Path):
                 rel = "index.html"
             candidate = (root_resolved / rel).resolve()
             try:
-                candidate.relative_to(root_resolved)
+                rel_posix = candidate.relative_to(root_resolved).as_posix()
             except ValueError:
-                self.send_error(HTTPStatus.FORBIDDEN, "Forbidden")
+                self._send_simple(HTTPStatus.FORBIDDEN, "Forbidden")
                 return
 
             if candidate.is_dir():
                 candidate = candidate / "index.html"
+                rel_posix = candidate.relative_to(root_resolved).as_posix()
 
             if not candidate.is_file():
                 # SPA fallback only for extension-less client routes
                 if "." not in Path(raw_path).name:
                     candidate = root_resolved / "index.html"
+                    rel_posix = "index.html"
                 else:
-                    self.send_error(HTTPStatus.NOT_FOUND, "Not Found")
+                    self._send_simple(HTTPStatus.NOT_FOUND, "Not Found")
                     return
+
+            try:
+                st = candidate.stat()
+            except OSError:
+                self._send_simple(HTTPStatus.NOT_FOUND, "Not Found")
+                return
 
             ext = candidate.suffix.lower()
             ctype = EXTRA_MIMES.get(ext) or mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
-            file_size = candidate.stat().st_size
+            file_size = st.st_size
+            range_hdr = self.headers.get("Range")
+            accept_enc = (self.headers.get("Accept-Encoding") or "").lower()
+            use_gzip = (
+                ext in COMPRESSIBLE_EXTS
+                and file_size >= GZIP_MIN_BYTES
+                and not range_hdr
+                and "gzip" in accept_enc
+            )
+            etag = f'W/"{file_size:x}-{st.st_mtime_ns:x}{"-gz" if use_gzip else ""}"'
+
+            is_immutable = (
+                rel_posix != "index.html"
+                and rel_posix != "manifest.json"
+                and not rel_posix.startswith("remake-config/")
+                and (ext in IMMUTABLE_EXTS or rel_posix.startswith(IMMUTABLE_PREFIXES))
+            )
+            cache_ctrl = "public, max-age=31536000, immutable" if is_immutable else "no-cache"
+
+            req_conn = (self.headers.get("Connection") or "").lower()
+            want_close = bool(self.close_connection) or ("close" in req_conn)
+            conn_hdr = "close" if want_close else "keep-alive"
+            if want_close:
+                self.close_connection = True
+
+            # Fast 304 Not Modified on ETag hit (zero disk read!)
+            inm = self.headers.get("If-None-Match")
+            if inm and not range_hdr and etag in inm:
+                self.send_response(HTTPStatus.NOT_MODIFIED)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", cache_ctrl)
+                if ext in COMPRESSIBLE_EXTS:
+                    self.send_header("Vary", "Accept-Encoding")
+                self.send_header("Content-Length", "0")
+                self.send_header("Connection", conn_hdr)
+                if not want_close:
+                    self.send_header("Keep-Alive", "timeout=20, max=200")
+                self.end_headers()
+                return
+
+            if use_gzip:
+                gz_body = get_gzipped(candidate, rel_posix, file_size, st.st_mtime_ns)
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Vary", "Accept-Encoding")
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", cache_ctrl)
+                self.send_header("Content-Length", str(len(gz_body)))
+                self.send_header("Connection", conn_hdr)
+                if not want_close:
+                    self.send_header("Keep-Alive", "timeout=20, max=200")
+                self.end_headers()
+                if not head_only:
+                    try:
+                        self.wfile.write(gz_body)
+                    except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                        self.close_connection = True
+                return
 
             start = 0
             end = file_size - 1 if file_size > 0 else 0
             status = HTTPStatus.OK
 
-            range_hdr = self.headers.get("Range")
             if range_hdr and file_size > 0:
                 m = re.match(r"^bytes=(\d*)-(\d*)$", range_hdr.strip())
                 if m:
@@ -108,7 +267,8 @@ def make_handler(app_root: Path):
                         else:
                             self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
                             self.send_header("Content-Range", f"bytes */{file_size}")
-                            self.send_header("Connection", "close")
+                            self.send_header("Content-Length", "0")
+                            self.send_header("Connection", conn_hdr)
                             self.end_headers()
                             return
 
@@ -116,11 +276,16 @@ def make_handler(app_root: Path):
             self.send_response(status)
             self.send_header("Content-Type", ctype)
             self.send_header("Accept-Ranges", "bytes")
-            self.send_header("Cache-Control", "no-cache")
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", cache_ctrl)
+            if ext in COMPRESSIBLE_EXTS:
+                self.send_header("Vary", "Accept-Encoding")
             self.send_header("Content-Length", str(send_len))
             if status == HTTPStatus.PARTIAL_CONTENT:
                 self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
-            self.send_header("Connection", "close")
+            self.send_header("Connection", conn_hdr)
+            if not want_close:
+                self.send_header("Keep-Alive", "timeout=20, max=200")
             self.end_headers()
 
             if head_only or send_len == 0:
@@ -131,12 +296,13 @@ def make_handler(app_root: Path):
                     f.seek(start)
                 remaining = send_len
                 while remaining > 0:
-                    chunk = f.read(min(65536, remaining))
+                    chunk = f.read(min(CHUNK_SIZE, remaining))
                     if not chunk:
                         break
                     try:
                         self.wfile.write(chunk)
-                    except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                    except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                        self.close_connection = True
                         break
                     remaining -= len(chunk)
 
@@ -146,7 +312,9 @@ def make_handler(app_root: Path):
 def main() -> None:
     parser = argparse.ArgumentParser(description="Tsukihime Remaster All-Ages Local Server")
     parser.add_argument("--app-dir", default=str(Path(__file__).resolve().parent.parent / "app"))
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=18888)
+    parser.add_argument("--lan", action="store_true", help="Listen on 0.0.0.0 for LAN Wi-Fi phone/tablet play")
     parser.add_argument("--no-open", action="store_true")
     args = parser.parse_args()
 
@@ -155,21 +323,32 @@ def main() -> None:
         print(f"[ERROR] Missing index.html in {app_dir}", file=sys.stderr)
         sys.exit(1)
 
+    bind_host = "0.0.0.0" if args.lan else args.host
     url = f"http://127.0.0.1:{args.port}/"
-    if port_in_use("127.0.0.1", args.port):
+    if port_in_use(bind_host, args.port):
+        if args.lan:
+            print(f"[月姬 · 重制版] 检测到端口 {args.port} 已被本机服务占用。请先关闭已运行的普通单机终端后再开启 --lan 局域网模式。")
+            return
         print(f"[月姬 · 重制版] 检测到本地服务已在 {url} 运行，直接打开页面...")
         if not args.no_open:
             webbrowser.open(url)
         return
 
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(app_dir))
+    server = FastThreadingHTTPServer((bind_host, args.port), make_handler(app_dir))
     print("==========================================================")
-    print("  月姬 · 重制版 (全年龄本地离线版) 已启动")
-    print(f"  本地访问地址: {url}")
+    print("  月姬 · 重制版 (全年龄本地离线版 · HTTP/1.1 Keep-Alive + Gzip) 已启动")
+    print(f"  本机访问地址: {url}")
+    if bind_host == "0.0.0.0":
+        lan_ip = detect_lan_ip()
+        if lan_ip:
+            print(f"  手机/平板局域网地址: http://{lan_ip}:{args.port}/")
+        else:
+            print(f"  局域网模式已开启: 请用本机局域网 IP + :{args.port}/ 访问")
     print("  固定端口说明: 请始终通过本脚本启动，以保留浏览器本地存档")
+    print("  移动端提示: iOS 请使用 a-Shell (避免 iSH 模拟器)；首次加载后资源自动本地缓存")
     print("  游玩期间请保持此终端开启，按 Ctrl+C 停止本地服务。")
     print("==========================================================")
-    if not args.no_open:
+    if not args.no_open and not args.lan:
         webbrowser.open(url)
     try:
         server.serve_forever()

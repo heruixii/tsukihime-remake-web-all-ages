@@ -46,13 +46,20 @@ function extractImage(image: string) {
 	return text ? `${image}$${text}` : image
 }
 
+const isMobileGraphicsDevice =
+	typeof navigator !== "undefined" &&
+	(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+		(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))
+
 // Keep decoded HTMLImageElements pinned in a bounded RAM LRU so fast-clicking across BGs/sprites
-// never re-downloads or re-decodes WebPs (replacing broken fetch() which discarded response bodies).
-const DECODED_IMG_LRU_LIMIT = 120
+// never re-downloads or re-decodes WebPs. Use tighter caps on iOS/Android to stay well below
+// mobile browser Jetsam memory ceilings (~150MB vs ~850MB desktop) and prevent decode thrashing.
+const DECODED_IMG_LRU_LIMIT = isMobileGraphicsDevice ? 22 : 120
 const decodedImgLru = new Map<string, HTMLImageElement>()
+const activeImgLoads = new Map<string, Promise<string>>()
 const pendingImgLoads = new Map<string, Promise<string>>()
 const recentGraphicIds: string[] = []
-const MAX_CONCURRENT_BG_PRELOAD = 5
+const MAX_CONCURRENT_BG_PRELOAD = isMobileGraphicsDevice ? 2 : 5
 let activeBgPreloads = 0
 const bgPreloadQueue: Array<() => void> = []
 
@@ -71,8 +78,11 @@ function loadAndDecodeImage(url: string, highPriority = false): Promise<string> 
 		touchDecodedImg(url, cached)
 		return Promise.resolve(url)
 	}
-	const inflight = pendingImgLoads.get(url)
-	if (inflight && !highPriority) return inflight
+	// If this URL is ALREADY actively downloading/decoding, reuse it even for highPriority!
+	const active = activeImgLoads.get(url)
+	if (active) return active
+	const queued = pendingImgLoads.get(url)
+	if (queued && !highPriority) return queued
 
 	const attemptLoad = (srcUrl: string, timeoutMs: number) =>
 		new Promise<HTMLImageElement>((resolve, reject) => {
@@ -138,6 +148,9 @@ function loadAndDecodeImage(url: string, highPriority = false): Promise<string> 
 	if (highPriority || activeBgPreloads < MAX_CONCURRENT_BG_PRELOAD) {
 		if (!highPriority) activeBgPreloads++
 		promise = startLoad().finally(() => {
+			if (activeImgLoads.get(url) === promise) {
+				activeImgLoads.delete(url)
+			}
 			if (pendingImgLoads.get(url) === promise) {
 				pendingImgLoads.delete(url)
 			}
@@ -147,20 +160,40 @@ function loadAndDecodeImage(url: string, highPriority = false): Promise<string> 
 				if (next) next()
 			}
 		})
+		activeImgLoads.set(url, promise)
 	} else {
 		promise = new Promise<string>((resolve, reject) => {
 			bgPreloadQueue.push(() => {
+				// If already promoted by highPriority or decoded while waiting in queue, skip duplicate fetch!
+				const alreadyCached = decodedImgLru.get(url)
+				if (alreadyCached && alreadyCached.complete && alreadyCached.naturalWidth > 0) {
+					if (pendingImgLoads.get(url) === promise) pendingImgLoads.delete(url)
+					resolve(url)
+					const next = bgPreloadQueue.shift()
+					if (next) next()
+					return
+				}
+				const alreadyActive = activeImgLoads.get(url)
+				if (alreadyActive) {
+					alreadyActive.then(resolve, reject)
+					const next = bgPreloadQueue.shift()
+					if (next) next()
+					return
+				}
 				activeBgPreloads++
-				startLoad()
-					.finally(() => {
-						if (pendingImgLoads.get(url) === promise) {
-							pendingImgLoads.delete(url)
-						}
-						activeBgPreloads = Math.max(0, activeBgPreloads - 1)
-						const next = bgPreloadQueue.shift()
-						if (next) next()
-					})
-					.then(resolve, reject)
+				const runP = startLoad().finally(() => {
+					if (activeImgLoads.get(url) === runP) {
+						activeImgLoads.delete(url)
+					}
+					if (pendingImgLoads.get(url) === promise) {
+						pendingImgLoads.delete(url)
+					}
+					activeBgPreloads = Math.max(0, activeBgPreloads - 1)
+					const next = bgPreloadQueue.shift()
+					if (next) next()
+				})
+				activeImgLoads.set(url, runP)
+				runP.then(resolve, reject)
 			})
 		})
 	}
@@ -213,8 +246,12 @@ assets.setProvider('graph', (id: string)=> {
 
 subscribeRemake(() => {
 	assets.clear()
+	if (isMobileGraphicsDevice) {
+		// Release old-mode decoded bitmaps immediately on visual mode switch to prevent mobile RAM spikes
+		decodedImgLru.clear()
+	}
 	// Re-warm active scene remake assets immediately after manifest loads or visual mode toggles
-	for (const id of recentGraphicIds.slice(-24)) {
+	for (const id of recentGraphicIds.slice(isMobileGraphicsDevice ? -8 : -24)) {
 		try {
 			assets.load("graph", id)
 		} catch {

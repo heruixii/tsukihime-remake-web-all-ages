@@ -62,7 +62,7 @@ const CDN_AUDIO_EXT = isAppleWebKit() ? 'm4a' : 'webm'
 
 function audioPath(formats: string|string[], trackName: string) {
   const format = typeof formats == 'string' ? formats : formats[0]
-  return assetPath(`${format.replace('%', trackName)}.webm`)
+  return assetPath(`${format.replace('%', trackName)}.${CDN_AUDIO_EXT}`)
 }
 
 export function audioRemakeSlugPath(slug: string) {

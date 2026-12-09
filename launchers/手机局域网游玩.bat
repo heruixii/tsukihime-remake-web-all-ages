@@ -1,0 +1,42 @@
+@echo off
+setlocal
+title Tsukihime Remaster (LAN Wi-Fi Phone/Tablet Mode)
+set "BASE=%~dp0"
+if "%BASE:~-1%"=="\" set "BASE=%BASE:~0,-1%"
+
+echo [Tsukihime Remaster] Starting LAN Wi-Fi server on port 18888 (for iPhone/iPad/Android)...
+echo.
+
+if not exist "%BASE%\app\index.html" (
+  echo [ERROR] Cannot find "%BASE%\app\index.html".
+  echo Please extract the ENTIRE ZIP archive into a folder first ^(do NOT run inside WinRAR/7-Zip^).
+  echo.
+  pause
+  exit /b 1
+)
+
+set "PS_EXE=powershell"
+if exist "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" (
+  set "PS_EXE=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+)
+
+"%PS_EXE%" -NoProfile -ExecutionPolicy Bypass -File "%BASE%\server\local_server.ps1" -AppDir "%BASE%\app" -Port 18888 -Lan
+if not errorlevel 1 exit /b 0
+
+echo.
+echo [WARN] PowerShell launcher exited with error %errorlevel%. Trying Python 3 fallback...
+where python >nul 2>&1
+if not errorlevel 1 (
+  python "%BASE%\server\local_server.py" --app-dir "%BASE%\app" --port 18888 --lan --no-open
+  if not errorlevel 1 exit /b 0
+)
+where py >nul 2>&1
+if not errorlevel 1 (
+  py -3 "%BASE%\server\local_server.py" --app-dir "%BASE%\app" --port 18888 --lan --no-open
+  if not errorlevel 1 exit /b 0
+)
+
+echo.
+echo [ERROR] Failed to start LAN server.
+pause
+exit /b 1

@@ -33,8 +33,8 @@
 	box-shadow:
 		0 10px 28px rgba(0, 4, 18, 0.62),
 		inset 0 1px 0 rgba(226, 238, 255, 0.2);
-	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
 	animation: remake-toast-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 
 	&__dot {
@@ -90,8 +90,8 @@ body.remake-mode {
 				rgba(2, 7, 20, 0.58) 84%,
 				rgba(2, 6, 18, 0.42) 100%
 			);
-			backdrop-filter: none;
 			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
 
 			.text-container {
 				font-family: var(--remake-cjk-font);
@@ -111,8 +111,8 @@ body.remake-mode {
 					rgba(3, 10, 32, 0.78) 0%,
 					rgba(4, 15, 44, 0.88) 100%
 				);
-				backdrop-filter: blur(6px);
 				-webkit-backdrop-filter: blur(6px);
+				backdrop-filter: blur(6px);
 				border-top: 1px solid rgba(224, 238, 255, 0.58);
 				border-bottom: 1px solid rgba(224, 238, 255, 0.24);
 				border-inline: 0;
@@ -137,8 +137,8 @@ body.remake-mode {
 				rgba(2, 8, 26, 0.44),
 				rgba(1, 5, 16, 0.78)
 			);
-			backdrop-filter: blur(3px);
 			-webkit-backdrop-filter: blur(3px);
+			backdrop-filter: blur(3px);
 			font-family: var(--remake-cjk-font);
 
 			ul li button {
@@ -181,6 +181,57 @@ body.remake-mode {
 			.text-container {
 				font-family: var(--remake-cjk-font);
 			}
+		}
+	}
+}
+
+// Mobile & tablet GPU optimization (iOS Safari / iPadOS / Android):
+// Disable expensive full-screen backdrop-filter Gaussian blur readbacks during text reveals
+// and sprite transitions, replacing with richer translucent gradients for silky 60fps.
+@media (pointer: coarse), (hover: none) {
+	body .remake-toast {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background: linear-gradient(135deg, rgba(4, 15, 48, 0.96), rgba(10, 32, 86, 0.94));
+	}
+
+	body .window #layer-text .voice-replay-btn {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background: rgba(6, 20, 56, 0.84);
+	}
+
+	body #flowchart .flowchart-mode-bar {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background: rgba(6, 16, 44, 0.94);
+	}
+
+	body .save-container .info {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background: linear-gradient(180deg, rgba(4, 15, 48, 0.9), rgba(4, 14, 44, 0.78));
+	}
+
+	body.remake-mode .window {
+		#layer-text.adv {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+			background: linear-gradient(
+				180deg,
+				rgba(3, 10, 32, 0.88) 0%,
+				rgba(4, 15, 44, 0.94) 100%
+			);
+		}
+
+		#layer-choices {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+			background: radial-gradient(
+				ellipse 78% 68% at 50% 50%,
+				rgba(2, 8, 26, 0.62),
+				rgba(1, 5, 16, 0.86)
+			);
 		}
 	}
 }

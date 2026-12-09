@@ -3,6 +3,7 @@ import { displayMode, SCREEN } from "app/utils/display"
 import { mediaUrl } from "../remake/mediaBase"
 import { fetchResponseWithTimeout, reportMediaCdnFailure, reportMediaCdnSuccess } from "../remake/mediaHealth"
 import { audio } from "./audio"
+import { oggOpusWorker } from "./oggOpusWorkerClient"
 import { settings } from "./settings"
 import { tradToSimp } from "./zhTradToSimp"
 import { OSIETE_SCENE_IDS, VOICED_SCENE_IDS } from "./voicedScenes"
@@ -41,11 +42,16 @@ export type VoiceStateSnapshot = {
   shikiVoiceMode: ShikiVoiceMode
 }
 
+const isMobileVoiceDevice =
+  typeof navigator !== "undefined" &&
+  (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))
+
 const STORAGE_AUTO_WAIT = "tsuki_voice_auto_wait"
 const STORAGE_CONTINUOUS_VOICED = "tsuki_voice_continuous_quote"
 const STORAGE_SHIKI_MODE = "tsuki_voice_shiki_mode"
-const PREFETCH_BUFFER_LIMIT = 36
-const DECODED_BUFFER_LIMIT = 24
+const PREFETCH_BUFFER_LIMIT = isMobileVoiceDevice ? 16 : 36
+const DECODED_BUFFER_LIMIT = isMobileVoiceDevice ? 10 : 24
 const VOICE_WAIT_SAFETY_MS = 18000
 
 function readStoredBool(key: string, fallback: boolean): boolean {
@@ -398,6 +404,7 @@ class VoiceManager {
   private _playToken = 0
   private _waitToken = 0
   private _hiddenMuted = false
+  private _postDecodePrefetch: { token: number; run: () => void } | null = null
 
   private _playbackDone: Promise<void> | null = null
   private _playbackDoneToken = -1
@@ -753,18 +760,86 @@ class VoiceManager {
     }
   }
 
-  private _predecodeUrl(url: string): Promise<AudioBuffer | null> {
+  private async _decodeWasmBytes(
+    rawBuf: ArrayBuffer,
+    urgent: boolean,
+    checkToken?: number,
+  ): Promise<{ channelData: Float32Array[]; samplesDecoded: number; sampleRate: number } | null> {
+    if (oggOpusWorker.isAvailable) {
+      try {
+        const res = await oggOpusWorker.decode(rawBuf, urgent, 48000, checkToken ?? this._playToken)
+        if (checkToken !== undefined && checkToken !== this._playToken) return null
+        if (res && res.samplesDecoded > 0 && res.channelData.length > 0) {
+          return res
+        }
+      } catch (err) {
+        console.warn("[VoiceManager] Worker WASM decode fallback to main thread:", err)
+      }
+    }
+
+    // Main-thread fallback (only if Web Workers are disabled/unsupported)
+    return (await (this._decodeChain = this._decodeChain
+      .catch(() => {})
+      .then(async () => {
+        if (checkToken !== undefined && checkToken !== this._playToken) return null
+        const dec = await this._getDecoder()
+        if (checkToken !== undefined && checkToken !== this._playToken) return null
+        try {
+          return await dec.decodeFile(new Uint8Array(rawBuf.slice(0)))
+        } catch (err) {
+          this._decoderPromise = null
+          try { dec.free?.() } catch { /* ignore */ }
+          throw err
+        }
+      }))) as { channelData: Float32Array[]; samplesDecoded: number; sampleRate: number } | null
+  }
+
+  private _predecodeUrl(url: string, gen = this._playToken): Promise<AudioBuffer | null> {
     const cached = this._decodedCache.get(url)
     if (cached) return Promise.resolve(cached)
     const inflight = this._decodingInflight.get(url)
     if (inflight) return inflight
-    if (this._forceWasm || this._nativeWebAudioFailed) return Promise.resolve(null)
+
     const ctx = audio.context
+    if (this._forceWasm) {
+      // On iOS / iPadOS / macOS Safari, eagerly pre-decode upcoming lines off the main thread
+      // inside our persistent Opus Web Worker while the user reads the current line!
+      if (!oggOpusWorker.isAvailable) return Promise.resolve(null)
+      const p = this._prefetchBytes(url)
+        .then(async (rawBuf) => {
+          if (!rawBuf || gen < this._playToken) return null
+          try {
+            const decoded = await oggOpusWorker.decode(rawBuf, false, 48000, gen)
+            if (!decoded || decoded.samplesDecoded <= 0 || decoded.channelData.length === 0) {
+              return null
+            }
+            const sr = decoded.sampleRate || 48000
+            const numCh = decoded.channelData.length
+            const audioBuf = ctx.createBuffer(numCh, decoded.samplesDecoded, sr)
+            for (let ch = 0; ch < numCh; ch++) {
+              audioBuf.getChannelData(ch).set(decoded.channelData[ch])
+            }
+            this._putDecodedBuffer(url, audioBuf)
+            return audioBuf
+          } catch {
+            return null
+          }
+        })
+        .finally(() => {
+          if (this._decodingInflight.get(url) === p) {
+            this._decodingInflight.delete(url)
+          }
+        })
+      this._decodingInflight.set(url, p)
+      return p
+    }
+
+    if (this._nativeWebAudioFailed) return Promise.resolve(null)
     if ((ctx.state as string) !== "running") return Promise.resolve(null)
 
     const p = this._prefetchBytes(url)
       .then(async (rawBuf) => {
-        if (!rawBuf) return null
+        if (!rawBuf || gen < this._playToken) return null
         try {
           const decoded = await ctx.decodeAudioData(rawBuf.slice(0))
           this._putDecodedBuffer(url, decoded)
@@ -774,19 +849,20 @@ class VoiceManager {
         }
       })
       .finally(() => {
-        this._decodingInflight.delete(url)
+        if (this._decodingInflight.get(url) === p) {
+          this._decodingInflight.delete(url)
+        }
       })
     this._decodingInflight.set(url, p)
     return p
   }
 
-  private _prefetchUpcoming(index: SceneVoiceIndex, pageIndex: number, nextItemIdx: number) {
-    if (this.effectiveVolume <= 0) return
+  private _collectUpcomingUrls(index: SceneVoiceIndex, pageIndex: number, nextItemIdx: number): string[] {
     const mode = getVoiceLangMode()
     const urls: string[] = []
     const seen = new Set<string>()
-    const MAX_PREFETCH = 6
-    const MAX_PAGE_LOOKAHEAD = 8
+    const MAX_PREFETCH = isMobileVoiceDevice ? 3 : 6
+    const MAX_PAGE_LOOKAHEAD = isMobileVoiceDevice ? 5 : 8
 
     for (let p = pageIndex; p <= pageIndex + MAX_PAGE_LOOKAHEAD && urls.length < MAX_PREFETCH; p++) {
       const list = getEntriesForPage(index, p, mode)
@@ -801,14 +877,37 @@ class VoiceManager {
         }
       }
     }
+    return urls
+  }
 
+  private _prefetchUpcoming(
+    index: SceneVoiceIndex,
+    pageIndex: number,
+    nextItemIdx: number,
+    gen = this._playToken,
+    predecodeNow = true,
+  ) {
+    if (this.effectiveVolume <= 0) return
+    if (this._forceWasm) {
+      oggOpusWorker.warmup(48000)
+    }
+    const urls = this._collectUpcomingUrls(index, pageIndex, nextItemIdx)
     for (let i = 0; i < urls.length; i++) {
       const u = urls[i]
       void this._prefetchBytes(u)
       // Eagerly pre-decode the next 2 clips into AudioBuffer for instant (<2ms) playback on click
-      if (i < 2) {
-        void this._predecodeUrl(u)
+      if (predecodeNow && i < 2) {
+        void this._predecodeUrl(u, gen)
       }
+    }
+  }
+
+  private _flushPostDecodePrefetch(token: number) {
+    const pending = this._postDecodePrefetch
+    if (!pending || pending.token !== token) return
+    this._postDecodePrefetch = null
+    if (token === this._playToken) {
+      pending.run()
     }
   }
 
@@ -925,8 +1024,14 @@ class VoiceManager {
   prefetchSceneOpening(label: string | null | undefined): void {
     const sceneId = normalizeSceneId(label)
     if (!sceneId || !VOICED_SCENE_IDS.has(sceneId)) return
+    if (this._forceWasm && this.effectiveVolume > 0) {
+      oggOpusWorker.warmup(48000)
+    }
+    const startToken = this._playToken
     void this.preloadScene(sceneId).then((idx) => {
-      if (idx) this._prefetchUpcoming(idx, 0, 0)
+      if (idx && this._playToken === startToken) {
+        this._prefetchUpcoming(idx, 0, 0, startToken)
+      }
     })
   }
 
@@ -938,8 +1043,11 @@ class VoiceManager {
       this._pageCursor.set(key, 0)
       this._pageQuoteCount.set(key, 0)
       this._playedIndices.set(key, new Set())
+      const startToken = this._playToken
       void this.preloadScene(sceneId).then((idx) => {
-        if (idx) this._prefetchUpcoming(idx, pageIndex, 0)
+        if (idx && this._playToken === startToken) {
+          this._prefetchUpcoming(idx, pageIndex, 0, startToken)
+        }
       })
     }
   }
@@ -1064,9 +1172,26 @@ class VoiceManager {
     const url = mediaUrl(`/remake-voice/${matched.f}`)
     this._lastUrl = url
     this._lastSpeaker = matched.sp
-    this._prefetchUpcoming(index, pageIndex, matchedIdx + 1)
     const playToken = ++this._playToken
+    this._postDecodePrefetch = null
+    // Cancel ONLY obsolete background lookahead from prior clicks so the current line gets
+    // immediate Worker priority and its own lookahead is never wiped out.
+    oggOpusWorker.cancelStaleBackgroundTasks(playToken)
+    const needsUrgentWasmDecode = this._forceWasm && !this._decodedCache.has(url)
+    if (needsUrgentWasmDecode) {
+      // Warm compressed HTTP bytes in parallel now, but hold Worker pre-decode until the
+      // urgent current line finishes decoding so nextLine1 never races ahead of currentLine!
+      this._postDecodePrefetch = {
+        token: playToken,
+        run: () => this._prefetchUpcoming(index, pageIndex, matchedIdx + 1, playToken, true),
+      }
+    }
     this._playUrl(url, playToken)
+    if (needsUrgentWasmDecode) {
+      this._prefetchUpcoming(index, pageIndex, matchedIdx + 1, playToken, false)
+    } else {
+      this._prefetchUpcoming(index, pageIndex, matchedIdx + 1, playToken, true)
+    }
     this._emit()
     return this.effectiveVolume > 0
   }
@@ -1313,6 +1438,23 @@ class VoiceManager {
       let decodedChannels: Float32Array[] | null = null
       let decodedSampleRate = 48000
 
+      if (audioBuf) {
+        this._decodedCache.delete(url)
+        this._decodedCache.set(url, audioBuf)
+      } else {
+        const predecoding = this._decodingInflight.get(url)
+        if (predecoding) {
+          const pre = await predecoding
+          if (token !== this._playToken) {
+            this._finishPlaybackWait(waitToken)
+            return
+          }
+          if (pre) {
+            audioBuf = pre
+          }
+        }
+      }
+
       if (!audioBuf) {
         const rawBuf = await this._prefetchBytes(url)
         if (!rawBuf || token !== this._playToken) {
@@ -1320,23 +1462,9 @@ class VoiceManager {
           return
         }
 
-        // Serialize decodeFile calls because a single WASM decoder instance resets per file
-        const decoded = await (this._decodeChain = this._decodeChain
-          .catch(() => {})
-          .then(async () => {
-            if (token !== this._playToken) return null
-            const dec = await this._getDecoder()
-            if (token !== this._playToken) return null
-            try {
-              // Pass a fresh Uint8Array view of a slice so cached ArrayBuffer stays reusable for replay()
-              return await dec.decodeFile(new Uint8Array(rawBuf.slice(0)))
-            } catch (err) {
-              // Reset corrupted/errored WASM decoder instance so subsequent voice lines recover cleanly
-              this._decoderPromise = null
-              try { dec.free?.() } catch { /* ignore */ }
-              throw err
-            }
-          })) as { channelData: Float32Array[]; samplesDecoded: number; sampleRate: number } | null
+        // Cancel only stale background tasks older than this click's token
+        oggOpusWorker.cancelStaleBackgroundTasks(token)
+        const decoded = await this._decodeWasmBytes(rawBuf, true, token)
 
         if (token !== this._playToken || !decoded || decoded.samplesDecoded <= 0 || decoded.channelData.length === 0) {
           this._finishPlaybackWait(waitToken)
@@ -1352,6 +1480,9 @@ class VoiceManager {
         }
         this._putDecodedBuffer(url, audioBuf)
       }
+
+      // Now that the urgent line is decoded, release its deferred background lookahead pre-decode
+      this._flushPostDecodePrefetch(token)
 
       if (token !== this._playToken) {
         this._finishPlaybackWait(waitToken)
@@ -1414,7 +1545,6 @@ class VoiceManager {
       }
 
       const gain = this._ensureWebGain()
-      gain.gain.value = this.effectiveVolume
 
       const src = ctx.createBufferSource()
       src.buffer = audioBuf
@@ -1482,8 +1612,10 @@ class VoiceManager {
   stop() {
     const prevToken = this._playbackDoneToken
     this._pendingAutoplay = null
+    this._postDecodePrefetch = null
     this._resolveToken++
     this._playToken++
+    oggOpusWorker.cancelAllBackgroundTasks()
     this.stopAudioOnly()
     this._finishPlaybackWait(prevToken)
     if (this._isPlaying) {

@@ -1,5 +1,5 @@
 import { toast } from "react-toastify"
-import { getMediaBase } from "./mediaBase"
+import { getMediaBase, isLocalMediaBase } from "./mediaBase"
 import { settings } from "../engine/settings"
 
 let consecutiveCdnFailures = 0
@@ -8,6 +8,18 @@ const lastWarnAt = new Map<string, number>()
 
 function getCdnBlockedMessage(): string {
 	const lang = settings.language || ""
+	if (isLocalMediaBase()) {
+		if (lang === "zh-tw-yueji_yeren_hanhua_zu") {
+			return "本地離線服務連線中斷。請確認啟動器視窗（或終端機 / 區網主機）仍在執行，然後重新整理頁面。"
+		}
+		if (lang === "jp") {
+			return "ローカルサーバーへの接続が切断されました。起動ウィンドウ（またはターミナル）が実行中であることを確認し、ページを再読み込みしてください。"
+		}
+		if (lang === "en-mm") {
+			return "Local offline server connection lost. Make sure the launcher window (or terminal / LAN host) is still running and reload the page."
+		}
+		return "本地离线服务连接中断。请确认启动器窗口（或终端 / 局域网主机）仍在运行，然后刷新页面。"
+	}
 	if (lang === "zh-tw-yueji_yeren_hanhua_zu") {
 		return "媒體資源伺服器 (tsukihime-remake-media.pages.dev) 連線受阻。若無 BGM 或語音，請檢查網路、暫停攔截擴充功能，或將該網域加入代理規則後重整。"
 	}

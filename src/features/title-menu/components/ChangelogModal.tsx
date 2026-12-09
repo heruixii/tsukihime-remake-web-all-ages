@@ -6,7 +6,7 @@ import { settings } from "engine/settings"
 import { useStrings } from "translation/lang"
 import { APP_INFO } from "app/utils/constants"
 
-const SEEN_KEY = "tsuki_changelog_seen_v193"
+const SEEN_KEY = "tsuki_changelog_seen_v195"
 
 function readSeen(): boolean {
 	try {
@@ -46,12 +46,12 @@ const ChangelogButton = (props?: Props) => {
 			<button
 				{...props}
 				type="button"
-				aria-label={isZh ? "查看更新公告 v1.9.3" : "View Changelog v1.9.3"}
-				title={isZh ? "更新公告 v1.9.3" : "Changelog v1.9.3"}
+				aria-label={isZh ? "查看更新公告 v1.9.5" : "View Changelog v1.9.5"}
+				title={isZh ? "更新公告 v1.9.5" : "Changelog v1.9.5"}
 				onClick={open}
 			>
 				<MdNewReleases aria-hidden />
-				<span className="changelog-label">v1.9.3</span>
+				<span className="changelog-label">v1.9.5</span>
 				{!seen && <span className="unread-dot" aria-hidden />}
 			</button>
 			<ChangelogModal show={show} setShow={setShow} />
@@ -86,7 +86,53 @@ const ChangelogModal = ({ show, setShow }: ModalProps) => {
 
 				<section className="release-block current">
 					<div className="release-heading">
-						<span className="release-badge">v1.9.3</span>
+						<span className="release-badge">v1.9.5</span>
+						<span className="release-sub">
+							{isZh ? "手机端（iOS + Android）解码提速与流畅度专项优化" : "Mobile (iOS & Android) Decoding & Performance Upgrade"}
+						</span>
+					</div>
+					<ul>
+						{isZh ? (
+							<>
+								<li><strong>iOS 语音常驻后台 Web Worker 离屏解码：</strong>将苹果 Safari / iPadOS 的 Ogg Opus 解码彻底移出 UI 主线程，WASM 仅编译一次并带周期性零泄漏重置，配合代际优先级队列提前预解码下两句，推进台词预热命中直接 <strong>0 ms</strong> 瞬播，彻底告别主线程卡顿。</li>
+								<li><strong>手机端内存、GPU 与音频深度减负：</strong>针对 iOS / Android 收紧图片与音频缓存上限、离线模式零拷贝解码 BGM、错峰预热音效、关闭触屏全屏高斯模糊回读，并修复 iOS 切后台返屏后偶发静音的问题，长玩不闪退。</li>
+								<li><strong>本地服务器全面提速 + Wi-Fi 局域网直连：</strong>本地 Python / Windows 启动器均升级为 HTTP/1.1 长连接（Keep-Alive）+ TCP_NODELAY + ETag/304 + 永久不可变缓存 + 文本 Gzip 压缩，并新增 <code>手机局域网游玩.bat</code> / <code>--lan</code> 一键局域网串流，手机无需解压 1.3 GB 也能流畅游玩。</li>
+							</>
+						) : (
+							<>
+								<li><strong>Off-Main-Thread Opus Web Worker for iOS/Safari:</strong> Moved all Ogg-Opus WASM decoding off the UI thread into a persistent classic Worker with periodic leak-free resets and generation-scoped priority pre-decoding for instant (&lt;1 ms) steady-state dialogue playback.</li>
+								<li><strong>Mobile Memory, GPU &amp; Audio Hardening:</strong> Tightened mobile bitmap/BGM caches, enabled zero-copy local BGM decoding, staggered SE prewarming, disabled heavy coarse-pointer backdrop blurs, and fixed iOS foreground-return audio resume edge cases.</li>
+								<li><strong>HTTP/1.1 Keep-Alive, Gzip &amp; LAN Wi-Fi Mode:</strong> Upgraded both Python and Win7–11 PowerShell local servers with persistent connections, ETag/304, immutable caching, Gzip compression, and one-click LAN streaming for phones &amp; tablets.</li>
+							</>
+						)}
+					</ul>
+				</section>
+
+				<section className="release-block">
+					<div className="release-heading">
+						<span className="release-badge past">v1.9.4</span>
+						<span className="release-sub">
+							{isZh ? "全作 AI 语音定向精洗 · 情绪恢复 · Win7 启动器兼容" : "AI Voice Precision Cleanup, Expressive Restoration & Win7 Fix"}
+						</span>
+					</div>
+					<ul>
+						{isZh ? (
+							<>
+								<li><strong>1,418 条 AI 语音定向精洗升级：</strong>使用全 10 角色微调 GPT-SoVITS v2ProPlus (FP32) 定向重录全作高齿音/底噪台词，高频金属电音直降 55.8%、静音底噪再降 13.5 dB，并对 88 条重点情绪名场面二次精修还原，官方 2,825 条 Switch 原配零改动。</li>
+								<li><strong>修复 Windows 7 启动黑窗闪退：</strong>重写 Windows 本地服务器为纯 .NET 2.0 / C# 2.0 兼容实现，彻底修复 Win7 双击启动器无文字闪退问题。</li>
+							</>
+						) : (
+							<>
+								<li><strong>1,418 AI Voice Lines Upgraded:</strong> Cleaned noisy/sibilant AI clips with fine-tuned 10-character GPT-SoVITS v2ProPlus (FP32) models (-55.8% metallic artifacts, -13.5 dB noise floor) plus an 88-line high-emotion restoration pass, keeping all 2,825 official clips untouched.</li>
+								<li><strong>Windows 7 Launcher Fix:</strong> Rewrote the Windows local server in pure C# 2.0 / .NET 2.0 to eliminate blank-window crashes on Windows 7 PowerShell 2.0.</li>
+							</>
+						)}
+					</ul>
+				</section>
+
+				<section className="release-block">
+					<div className="release-heading">
+						<span className="release-badge past">v1.9.3</span>
 						<span className="release-sub">
 							{isZh ? "全年龄版合规调整与底本署名更新" : "All-Ages Edition Update & Credits Revision"}
 						</span>

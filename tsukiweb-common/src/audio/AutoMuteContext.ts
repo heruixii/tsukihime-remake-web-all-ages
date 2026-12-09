@@ -94,7 +94,10 @@ export class AutoMuteAudioContext extends AudioContext {
                 }
             } else {
                 setPlaybackAudioSession(true)
-                if ((this.state as string) !== "running" && this.state !== "closed" && !this._autoMuted) {
+                if ((this.state as string) !== "running" && this.state !== "closed") {
+                    // Always re-arm gesture unlock when returning to foreground on iOS:
+                    // _iosVisListener fires before _update() clears _autoMuted, and iOS
+                    // Safari frequently ignores non-gesture resume() calls after app switch.
                     this._attachUnlock()
                 } else if (this._silentAudioEl && this._silentAudioEl.paused) {
                     this._iosAudioSessionWoken = false
@@ -253,7 +256,13 @@ export class AutoMuteAudioContext extends AudioContext {
             }
         } else if (this._autoMuted) {
             this._autoMuted = false
-            this.resume()
+            void this.resume()
+                .catch(() => {})
+                .finally(() => {
+                    if ((this.state as string) !== "running" && this.state !== "closed" && !this._autoMuted) {
+                        this._attachUnlock()
+                    }
+                })
         }
     }
 }
