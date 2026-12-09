@@ -172,7 +172,11 @@ export const exportGameData = () => {
 				day = date.getDate(), hour = date.getHours(), min = date.getMinutes()
 	const dateString = [year, month, day].map(twoDigits).join('-')
 	const timeString = [hour, min].map(twoDigits).join('-')
-	textFileUserDownload(JSON.stringify(content), `${dateString}_${timeString}.${FULLSAVE_EXT}`, `application/${FULLSAVE_EXT}+json`)
+	const filename = `${dateString}_${timeString}.${FULLSAVE_EXT}`
+	const text = JSON.stringify(content)
+	const android = (window as Window & { TsukiAndroid?: { exportSave(name: string, text: string): void } }).TsukiAndroid
+	if (android) android.exportSave(filename, text)
+	else textFileUserDownload(text, filename, `application/${FULLSAVE_EXT}+json`)
   const timeStamp = date.getTime()
   settings.lastFullExport.date = timeStamp
   computeSaveHash().then(hash=> {

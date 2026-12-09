@@ -8,6 +8,9 @@ import { getPageAtLine } from "@tsukiweb/common/script/utils";
 import { fetchBlockLines } from "./script-loader";
 
 export async function updateSave(ss: SaveState): Promise<SaveState> {
+  if (!ss.version) {
+    ss = {...ss, version: Object.hasOwn(ss, "pages") ? APP_VERSION : "0.3.6"}
+  }
   if (versionsCompare(ss.version, "0.4.0") < 0) {
     ss = await v0_4_0_updateSave(ss)
   }

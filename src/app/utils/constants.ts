@@ -2,8 +2,9 @@ import sceneAttrs from '@assets/game/scene_attrs.json'
 import { PartialRecord } from '@tsukiweb/common/types'
 import { ThumbnailsGraphics } from '@tsukiweb/common/graphics'
 import { CharId, SceneName } from './types';
+import { version } from '../../../package.json'
 
-export const APP_VERSION = import.meta.env.VITE_PACKAGE_VERSION
+export const APP_VERSION = import.meta.env.VITE_PACKAGE_VERSION || version
 
 export const SAVE_EXT = "thweb"
 export const FULLSAVE_EXT = "thfull"

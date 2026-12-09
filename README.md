@@ -87,6 +87,14 @@ npm run build
 
 构建产物位于 `dist/`，将 Releases 中的离线媒体目录（`remake-assets/`、`remake-config/`、`remake-voice/`、`bilingual/`、`static/jp/`）合并至 `dist/` 后，使用 `launchers/` 中的脚本指向该目录即可本地运行。
 
+### Android APK
+
+在 Windows 安装 Android SDK Platform 36、Build Tools 36.1.0、JDK 17 或更新版本，并在仓库根目录运行 `npm ci` 和 `./android/build-apk.ps1`。脚本默认查找 Android Studio 自带的 JDK 和默认位置的 SDK，也可用 `-JavaHome` 和 `-AndroidSdk` 指定路径。生成的调试签名 APK 位于 `android/build/tsukiweb-all-ages.apk`，可安装到 Android 7.0 或更新的设备。
+
+点 App 图标后会直接用内置 WebView 打开游戏。首次启动时可选择 Releases 的离线整合包 ZIP 导入影音，也可用系统返回键回到 App 菜单后补导。导入会将资源解压到 App 内部存储，请预留解压所需空间。旧浏览器存档可先导出 `.thfull`，再在 App 的「环境设置 → 进阶设置 → 导入数据」中导入。
+
+若要生成安装后即可播放影音的 APK，运行 `./android/build-apk.ps1 -PortableZip "离线整合包-Portable.zip"`。生成文件为 `android/build/tsukiweb-all-ages-offline.apk`。
+
 ---
 
 ## 致谢与版权声明
