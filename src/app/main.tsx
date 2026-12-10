@@ -8,6 +8,7 @@ import { mountDialogManager } from '@tsukiweb/common/ui-core/components/ModalPro
 import { initFileHandling, registerFileHandler } from '@tsukiweb/common/utils/pwa-file-handlers'
 import { disableContextMenu } from '@tsukiweb/common/utils/context-menu'
 import { importGameDataFromFile } from 'engine/pwa-file-handler';
+import { initLocalSaveSync } from 'engine/localSaveSync';
 import { FULLSAVE_EXT } from './utils/constants';
 import { StringsProvider } from 'translation/lang'
 import { ErrorBoundary } from 'react-error-boundary';
@@ -15,6 +16,7 @@ import PageCrash from './screens/CrashScreen';
 
 mountDialogManager()
 disableContextMenu()
+void initLocalSaveSync()
 
 //PWA File Handling
 registerFileHandler(FULLSAVE_EXT, importGameDataFromFile)

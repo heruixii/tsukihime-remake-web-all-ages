@@ -4,7 +4,7 @@ import { computeFlowchartInitialContext } from "features/flowchart/utils/flowcha
 import { SceneName } from 'app/utils/types'
 import { playScene } from 'engine/savestates'
 import { prefetchSceneEntry } from 'engine/scenePrefetch'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { SCREEN } from 'app/utils/display';
 import { useScreenAutoNavigate } from 'app/hooks';
 import { useConfig } from '@tsukiweb/common/hooks/useConfig';
@@ -36,9 +36,16 @@ const FlowchartScreen = () => {
 			if (typeof localStorage !== 'undefined') {
 				localStorage.setItem(STORAGE_FC_CONTINUOUS, next ? '1' : '0')
 			}
+			window.dispatchEvent(new CustomEvent('tsuki:remaster-pref-changed'))
 		} catch {
 			// ignore storage errors
 		}
+	}, [])
+
+	useEffect(() => {
+		const onRestored = () => setContinuous(readContinuousPref())
+		window.addEventListener('tsuki:remaster-prefs-restored', onRestored)
+		return () => window.removeEventListener('tsuki:remaster-prefs-restored', onRestored)
 	}, [])
 
 	const onScenePreload = useCallback((id: SceneName) => {

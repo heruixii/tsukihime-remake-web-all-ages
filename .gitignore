@@ -1,5 +1,6 @@
 node_modules/
 dist/
+saves/
 .env
 .env.*
 *.keys

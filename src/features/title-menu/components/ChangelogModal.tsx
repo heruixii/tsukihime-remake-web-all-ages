@@ -6,7 +6,7 @@ import { settings } from "engine/settings"
 import { useStrings } from "translation/lang"
 import { APP_INFO } from "app/utils/constants"
 
-const SEEN_KEY = "tsuki_changelog_seen_v195"
+const SEEN_KEY = "tsuki_changelog_seen_v196"
 
 function readSeen(): boolean {
 	try {
@@ -46,12 +46,12 @@ const ChangelogButton = (props?: Props) => {
 			<button
 				{...props}
 				type="button"
-				aria-label={isZh ? "查看更新公告 v1.9.5" : "View Changelog v1.9.5"}
-				title={isZh ? "更新公告 v1.9.5" : "Changelog v1.9.5"}
+				aria-label={isZh ? "查看更新公告 v1.9.6" : "View Changelog v1.9.6"}
+				title={isZh ? "更新公告 v1.9.6" : "Changelog v1.9.6"}
 				onClick={open}
 			>
 				<MdNewReleases aria-hidden />
-				<span className="changelog-label">v1.9.5</span>
+				<span className="changelog-label">v1.9.6</span>
 				{!seen && <span className="unread-dot" aria-hidden />}
 			</button>
 			<ChangelogModal show={show} setShow={setShow} />
@@ -86,7 +86,31 @@ const ChangelogModal = ({ show, setShow }: ModalProps) => {
 
 				<section className="release-block current">
 					<div className="release-heading">
-						<span className="release-badge">v1.9.5</span>
+						<span className="release-badge">v1.9.6</span>
+						<span className="release-sub">
+							{isZh ? "本地磁盘永久自动存档 · 彻底根治手机端每次重开丢档" : "Automatic Local Disk Saves · Zero Save Loss on Mobile & Desktop"}
+						</span>
+					</div>
+					<ul>
+						{isZh ? (
+							<>
+								<li><strong>新增本地磁盘永久自动存档（三层防丢架构）：</strong>本地服务器新增 <code>/api/local-save</code>，所有手动/快速存档、已读剧情、CG 收集、偏好设置与当前阅读进度自动原子写入游戏目录 <code>saves/tsukihime_autosave.thfull</code>（含 <code>.bak</code> 损坏自愈备份与 IndexedDB 镜像）。手机端即使被系统杀后台、清理缓存、更换局域网 IP/端口、无痕模式或切换 Safari/桌面图标，下次打开也会<strong>自动无感恢复全部存档</strong>，不再需要每次手动导出导入！</li>
+								<li><strong>电脑 ↔ 手机局域网进度自动互通：</strong>使用 <code>手机局域网游玩.bat</code> 或 <code>--lan</code> 模式时，电脑与手机共用同一份 <code>saves/tsukihime_autosave.thfull</code>，换设备打开直接接着玩；拷贝整个游戏目录到新电脑存档也自动跟着走。</li>
+								<li><strong>修复存档读取与导出细节问题：</strong>修复标题页「继续阅读」按钮偶发异步竞态不显示、修复空存档列表调用异常、修复 iOS Safari 手动导出 <code>.thfull</code> 因过早释放 Blob URL 导致下载失败的问题，并在「环境设置 → 进阶设置」新增本地落盘状态提示与一键同步按钮。</li>
+							</>
+						) : (
+							<>
+								<li><strong>Automatic On-Disk Saves (Triple-Layer Persistence):</strong> Added atomic <code>/api/local-save</code> persistence to both Python and Win7–11 PowerShell servers, writing all saves, progress, CGs, preferences, and auto-resume position directly to <code>saves/tsukihime_autosave.thfull</code> (with <code>.bak</code> self-healing + IndexedDB mirror). Mobile browsers clearing <code>localStorage</code>, changing LAN IPs/ports, or killing background tabs now auto-restore seamlessly on launch!</li>
+								<li><strong>Seamless PC ↔ Phone LAN Save Continuity:</strong> Playing over LAN Wi-Fi shares the same disk save file automatically across devices.</li>
+								<li><strong>Save UX &amp; iOS Export Fixes:</strong> Fixed Title screen Resume button async race, empty-save reduce guard, iOS Safari premature Blob URL revocation on <code>.thfull</code> export, and added live disk-sync status in Advanced Settings.</li>
+							</>
+						)}
+					</ul>
+				</section>
+
+				<section className="release-block">
+					<div className="release-heading">
+						<span className="release-badge past">v1.9.5</span>
 						<span className="release-sub">
 							{isZh ? "手机端（iOS + Android）解码提速与流畅度专项优化" : "Mobile (iOS & Android) Decoding & Performance Upgrade"}
 						</span>

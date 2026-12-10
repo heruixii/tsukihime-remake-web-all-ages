@@ -86,6 +86,13 @@ export class Settings extends StoredJSON {
       clearTimeout(this.#saveTimeout)
       this.#saveTimeout = 0
     }
+    if (typeof window !== "undefined") {
+      try {
+        window.dispatchEvent(new CustomEvent("tsuki:settings-saved"))
+      } catch {
+        // ignore
+      }
+    }
   }
 
   private postPoneSave() {

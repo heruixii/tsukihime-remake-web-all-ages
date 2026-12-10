@@ -11,7 +11,7 @@ export const HISTORY_MAX_PAGES = 20
 export const APP_INFO = {
   TITLE_ZH: "月姬 · 重制版",
   TITLE_EN: "Tsukihime Remaster",
-  REMASTER_VERSION: "Remaster v1.9.5",
+  REMASTER_VERSION: "Remaster v1.9.6",
   AUTHOR: "ALTIRKIE",
   REMAKE_URL: "http://typemoon.com/products/tsukihime/",
   PLUS_DISC_VNDB: "https://vndb.org/v49"

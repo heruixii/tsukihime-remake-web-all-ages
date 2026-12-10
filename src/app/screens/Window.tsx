@@ -5,6 +5,7 @@ import { HiMenu } from 'react-icons/hi';
 import { useDefaultNavBack, useResettable } from '@tsukiweb/common/hooks';
 import { ScriptPlayer } from 'engine/ScriptPlayer';
 import { history } from 'engine/history';
+import { clearAutoResumeSession } from 'engine/localSaveSync';
 import { isPDScene } from 'engine/utils';
 import actions, { ShowLayers } from 'features/game/utils/window-actions';
 import { settings } from 'engine/settings';
@@ -35,7 +36,10 @@ const Window = () => {
 	const [script, remountScript] = useResettable(()=> {
 		const s = new ScriptPlayer(history)
 		s.addEventListener('finish', (complete) => {
-			if (complete) displayMode.screen = SCREEN.TITLE
+			if (complete) {
+				clearAutoResumeSession()
+				displayMode.screen = SCREEN.TITLE
+			}
 		})
 		if (s.graphics.bgAlign)
 			displayMode.bgAlignment = s.graphics.bgAlign

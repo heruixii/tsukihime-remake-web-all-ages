@@ -18,16 +18,16 @@
 
 ## 一键下载与游玩（推荐普通玩家）
 
-1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.5-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
-   - 若你已下载过 `v1.9.4` 整合包，无需重下 1.3 GB：直接下载同页面仅 **~1.4 MB** 的 **`Tsukihime-Remaster-AllAges-v1.9.5-MobilePerf-Patch.zip`** 覆盖解压到原游戏目录即可秒升！
+1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.6-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
+   - 若你已下载过 `v1.9.5` / `v1.9.4` 整合包，无需重下 1.3 GB：直接下载同页面仅 **~1.4 MB** 的 **`Tsukihime-Remaster-AllAges-v1.9.6-SaveSync-Patch.zip`** 覆盖解压到原游戏目录即可秒升！
 2. 将压缩包**完整解压**到任意本地文件夹（不要在压缩软件内直接运行）。
 3. 启动本地服务：
    - **Windows**：直接双击 **`双击启动游戏.bat`**（纯系统内置 PowerShell 实现，已兼容 **Windows 7 / 8 / 10 / 11**，无需安装 Python 或 Node.js；Win7 用户请用 Chrome 109 / Edge 109 / Firefox 115 ESR / Supermium 打开）
    - **macOS / Linux**：运行 **`./start_mac_linux.command`**（需要系统自带 `python3`）
 4. 浏览器将自动打开 **`http://127.0.0.1:18888/`**，即可全屏离线游玩。
 
-> **为什么固定使用 `18888` 端口？**  
-> 浏览器将 `localStorage` 本地存档绑定在域名与端口下。固定绑定 `127.0.0.1:18888` 可确保你每次重启电脑后再打开游戏，本地存档都不会丢失。
+> **v1.9.6 本地磁盘永久自动存档（彻底告别手机端重开丢档！）**  
+> 本启动器内置 `/api/local-save` 本地磁盘同步，所有存档、已读进度、画廊与偏好会自动原子写入游戏目录下的 **`saves/tsukihime_autosave.thfull`**（含 `.bak` 损坏自愈备份）。手机端即使被杀后台、清缓存、无痕模式、更换局域网 IP/端口或切换 Safari/桌面图标，下次打开都会自动恢复全部存档！
 
 ### 支持平台与手机端流畅游玩指南（v1.9.5 专项优化）
 
@@ -61,8 +61,11 @@
 
 ---
 
-## 主要特性（Remaster v1.9.5 All-Ages）
+## 主要特性（Remaster v1.9.6 All-Ages）
 
+- **v1.9.6 本地磁盘永久自动存档（彻底根治手机端丢档）**：
+  - **三层防丢持久化架构**：Python 与 Win7–11 PowerShell 服务端均新增原子 `/api/local-save` 接口，将全部存档位、已读剧情、CG、偏好设置与当前阅读页实时落盘至 `saves/tsukihime_autosave.thfull`（含 `.bak` 损坏自愈备份 + IndexedDB 镜像 + `localStorage`）。手机重开、清缓存、换浏览器、换局域网 IP/端口或无痕模式均自动无感恢复，电脑 ↔ 手机局域网游玩进度天然互通。
+  - **存档细节与 iOS 导出修复**：修复标题页「继续阅读」按钮偶发异步竞态、修复空存档列表异常、修复 iOS Safari 手动导出 `.thfull` 过早释放 Blob URL 的问题，并在进阶设置中显示实时落盘同步状态。
 - **v1.9.5 手机端（iOS + Android）丝滑性能专项优化**：
   - **常驻后台 Web Worker 离屏 Opus 解码**：iOS / iPadOS / macOS Safari 语音解码从主线程彻底迁至常驻经典 IIFE Web Worker（WASM 仅初始化一次 + 零泄漏 C 级重置 + 代际优先级队列），点击推进零卡顿，预解码命中直接 **0 ms** 瞬播。
   - **移动端内存与 GPU 深度减负**：图片 LRU / 并发预载 / BGM 零拷贝解码 / 音效延迟错峰预热 + 触摸设备禁用全屏 `backdrop-filter` 高斯模糊回读，彻底消除 iOS Safari 内存闪退（Jetsam）与切屏后音频无声问题。

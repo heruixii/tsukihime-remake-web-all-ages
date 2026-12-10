@@ -74,8 +74,43 @@ export class History extends HistoryBase<ScriptPlayer, PageType,
 
   override onPageStart(context: PageContext): void {
     const {label} = context
-    if (isScene(label) || (label.startsWith('skip') && context.page == 0))
+    if (isScene(label) || (label.startsWith('skip') && context.page == 0)) {
       super.onPageStart(context)
+      if (typeof window !== "undefined" && !this.lastScene?.singleScene && !this.lastScene?.extra) {
+        try {
+          window.dispatchEvent(new CustomEvent("tsuki:history-updated"))
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }
+
+  exportSessionSnapshot(): { pages: PageEntry[]; scenes: SceneEntry[]; updatedAt: number } | null {
+    if (this.empty || this.pagesLength === 0) return null
+    const last = this.lastScene as (SceneEntry & { singleScene?: boolean; extra?: boolean }) | undefined
+    if (last?.singleScene || last?.extra) return null
+    return {
+      pages: this.pages.slice() as PageEntry[],
+      scenes: this.scenes.slice() as SceneEntry[],
+      updatedAt: Date.now(),
+    }
+  }
+
+  restoreSessionSnapshot(snap: { pages?: unknown; scenes?: unknown } | null | undefined): boolean {
+    if (!snap || !Array.isArray(snap.pages) || !Array.isArray(snap.scenes)) return false
+    if (snap.pages.length === 0 || snap.scenes.length === 0) return false
+    if (!this.empty && this.pagesLength > 0) return false
+    try {
+      this.clear()
+      for (const p of snap.pages) this.pages.push(p as PageEntry)
+      for (const s of snap.scenes) this.scenes.push(s as SceneEntry)
+      this.saveToStorage()
+      return true
+    } catch {
+      this.clear()
+      return false
+    }
   }
 
 //_________________________________save & load__________________________________

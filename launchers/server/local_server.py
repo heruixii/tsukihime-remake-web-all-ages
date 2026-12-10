@@ -14,8 +14,11 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import json
 import mimetypes
+import os
 import re
+import shutil
 import socket
 import sys
 import threading
@@ -89,10 +92,33 @@ class FastThreadingHTTPServer(ThreadingHTTPServer):
     request_queue_size = 64
 
 
-def make_handler(app_root: Path):
+def make_handler(app_root: Path, saves_dir: Path):
     root_resolved = app_root.resolve()
+    saves_resolved = saves_dir.resolve()
+    primary_save = saves_resolved / "tsukihime_autosave.thfull"
+    backup_save = saves_resolved / "tsukihime_autosave.thfull.bak"
+    tmp_save = saves_resolved / "tsukihime_autosave.thfull.tmp"
+    bak_tmp_save = saves_resolved / "tsukihime_autosave.thfull.bak.tmp"
+    erased_save = saves_resolved / "tsukihime_autosave.thfull.erased.bak"
+    save_lock = threading.Lock()
+    max_save_bytes = 16 * 1024 * 1024
+
     gzip_cache: OrderedDict[tuple[str, int, int], bytes] = OrderedDict()
     gzip_lock = threading.Lock()
+
+    def try_read_valid_save(path: Path) -> bytes | None:
+        try:
+            if not path.is_file():
+                return None
+            raw = path.read_bytes()
+            if len(raw) < 12:
+                return None
+            obj = json.loads(raw.decode("utf-8"))
+            if isinstance(obj, dict) and "settings" in obj:
+                return raw
+        except Exception:
+            return None
+        return None
 
     def get_gzipped(file_path: Path, rel_posix: str, file_size: int, mtime_ns: int) -> bytes:
         key = (rel_posix, file_size, mtime_ns)
@@ -131,11 +157,156 @@ def make_handler(app_root: Path):
         def log_message(self, format: str, *args) -> None:
             return
 
+        def _want_close(self) -> bool:
+            req_conn = (self.headers.get("Connection") or "").lower()
+            return bool(self.close_connection) or ("close" in req_conn)
+
+        def _send_json_raw(self, status: HTTPStatus, body_bytes: bytes, head_only: bool = False, force_close: bool = False) -> None:
+            want_close = force_close or self._want_close()
+            if want_close:
+                self.close_connection = True
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+            self.send_header("X-Tsuki-Local-Save", "1")
+            self.send_header("Content-Length", str(len(body_bytes)))
+            self.send_header("Connection", "close" if want_close else "keep-alive")
+            if not want_close:
+                self.send_header("Keep-Alive", "timeout=20, max=200")
+            self.end_headers()
+            if not head_only and body_bytes:
+                try:
+                    self.wfile.write(body_bytes)
+                except OSError:
+                    self.close_connection = True
+
+        def _is_save_api_path(self) -> bool:
+            return urllib.parse.urlsplit(self.path).path.lower() == "/api/local-save"
+
+        def do_OPTIONS(self) -> None:
+            if not self._is_save_api_path():
+                self._send_simple(HTTPStatus.METHOD_NOT_ALLOWED, "Method Not Allowed")
+                return
+            want_close = self._want_close()
+            if want_close:
+                self.close_connection = True
+            self.send_response(HTTPStatus.NO_CONTENT)
+            self.send_header("Allow", "GET, HEAD, POST, DELETE, OPTIONS")
+            self.send_header("X-Tsuki-Local-Save", "1")
+            self.send_header("Content-Length", "0")
+            self.send_header("Connection", "close" if want_close else "keep-alive")
+            self.end_headers()
+
+        def do_POST(self) -> None:
+            if not self._is_save_api_path():
+                self._send_simple(HTTPStatus.METHOD_NOT_ALLOWED, "Method Not Allowed")
+                return
+            cl_hdr = self.headers.get("Content-Length")
+            try:
+                content_len = int(cl_hdr) if cl_hdr is not None else -1
+            except ValueError:
+                content_len = -1
+            if content_len <= 0:
+                self._send_json_raw(HTTPStatus.BAD_REQUEST, b'{"tsukiLocalSave":1,"ok":false,"error":"missing_body"}', force_close=True)
+                return
+            if content_len > max_save_bytes:
+                self._send_json_raw(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, b'{"tsukiLocalSave":1,"ok":false,"error":"too_large"}', force_close=True)
+                return
+
+            buf = bytearray()
+            try:
+                while len(buf) < content_len:
+                    chunk = self.rfile.read(content_len - len(buf))
+                    if not chunk:
+                        break
+                    buf.extend(chunk)
+            except OSError:
+                self.close_connection = True
+                return
+            if len(buf) != content_len:
+                self._send_json_raw(HTTPStatus.BAD_REQUEST, b'{"tsukiLocalSave":1,"ok":false,"error":"truncated_body"}', force_close=True)
+                return
+
+            raw = bytes(buf)
+            try:
+                obj = json.loads(raw.decode("utf-8"))
+                if not isinstance(obj, dict) or "settings" not in obj:
+                    raise ValueError("Missing settings object")
+            except Exception:
+                self._send_json_raw(HTTPStatus.BAD_REQUEST, b'{"tsukiLocalSave":1,"ok":false,"error":"invalid_json"}')
+                return
+
+            try:
+                with save_lock:
+                    saves_resolved.mkdir(parents=True, exist_ok=True)
+                    with tmp_save.open("wb") as f:
+                        f.write(raw)
+                        f.flush()
+                        try:
+                            os.fsync(f.fileno())
+                        except OSError:
+                            pass
+                    if primary_save.is_file() and primary_save.stat().st_size > 0:
+                        try:
+                            shutil.copy2(primary_save, bak_tmp_save)
+                            os.replace(bak_tmp_save, backup_save)
+                        except OSError:
+                            pass
+                    os.replace(tmp_save, primary_save)
+            except OSError:
+                self._send_json_raw(HTTPStatus.INTERNAL_SERVER_ERROR, b'{"tsukiLocalSave":1,"ok":false,"error":"io_error"}')
+                return
+
+            resp = f'{{"tsukiLocalSave":1,"ok":true,"bytes":{len(raw)}}}'.encode("utf-8")
+            self._send_json_raw(HTTPStatus.OK, resp)
+
+        def do_DELETE(self) -> None:
+            if not self._is_save_api_path():
+                self._send_simple(HTTPStatus.METHOD_NOT_ALLOWED, "Method Not Allowed")
+                return
+            try:
+                with save_lock:
+                    if primary_save.is_file():
+                        try:
+                            shutil.copy2(primary_save, erased_save)
+                        except OSError:
+                            pass
+                        primary_save.unlink()
+                    if backup_save.is_file():
+                        backup_save.unlink()
+            except OSError:
+                self._send_json_raw(HTTPStatus.INTERNAL_SERVER_ERROR, b'{"tsukiLocalSave":1,"ok":false,"error":"io_error"}')
+                return
+            self._send_json_raw(HTTPStatus.OK, b'{"tsukiLocalSave":1,"ok":true,"cleared":true}')
+
         def do_HEAD(self) -> None:
+            if self._is_save_api_path():
+                self._serve_local_save(head_only=True)
+                return
             self._serve(head_only=True)
 
         def do_GET(self) -> None:
+            if self._is_save_api_path():
+                self._serve_local_save(head_only=False)
+                return
             self._serve(head_only=False)
+
+        def _serve_local_save(self, head_only: bool) -> None:
+            with save_lock:
+                raw = try_read_valid_save(primary_save)
+                source = "primary"
+                if raw is None:
+                    raw = try_read_valid_save(backup_save)
+                    source = "backup"
+            if raw is not None:
+                payload = (
+                    f'{{"tsukiLocalSave":1,"exists":true,"source":"{source}","data":'.encode("utf-8")
+                    + raw
+                    + b"}"
+                )
+            else:
+                payload = b'{"tsukiLocalSave":1,"exists":false}'
+            self._send_json_raw(HTTPStatus.OK, payload, head_only=head_only)
 
         def _send_simple(self, status: HTTPStatus, msg: str) -> None:
             body = msg.encode("utf-8")
@@ -312,6 +483,7 @@ def make_handler(app_root: Path):
 def main() -> None:
     parser = argparse.ArgumentParser(description="Tsukihime Remaster All-Ages Local Server")
     parser.add_argument("--app-dir", default=str(Path(__file__).resolve().parent.parent / "app"))
+    parser.add_argument("--saves-dir", default="", help="Directory for automatic on-disk saves (default: <game-root>/saves)")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=18888)
     parser.add_argument("--lan", action="store_true", help="Listen on 0.0.0.0 for LAN Wi-Fi phone/tablet play")
@@ -323,6 +495,7 @@ def main() -> None:
         print(f"[ERROR] Missing index.html in {app_dir}", file=sys.stderr)
         sys.exit(1)
 
+    saves_dir = Path(args.saves_dir).resolve() if args.saves_dir else (app_dir.parent / "saves").resolve()
     bind_host = "0.0.0.0" if args.lan else args.host
     url = f"http://127.0.0.1:{args.port}/"
     if port_in_use(bind_host, args.port):
@@ -334,9 +507,9 @@ def main() -> None:
             webbrowser.open(url)
         return
 
-    server = FastThreadingHTTPServer((bind_host, args.port), make_handler(app_dir))
+    server = FastThreadingHTTPServer((bind_host, args.port), make_handler(app_dir, saves_dir))
     print("==========================================================")
-    print("  月姬 · 重制版 (全年龄本地离线版 · HTTP/1.1 Keep-Alive + Gzip) 已启动")
+    print("  月姬 · 重制版 (全年龄本地离线版 · 自动落盘存档 + Keep-Alive + Gzip) 已启动")
     print(f"  本机访问地址: {url}")
     if bind_host == "0.0.0.0":
         lan_ip = detect_lan_ip()
@@ -344,7 +517,7 @@ def main() -> None:
             print(f"  手机/平板局域网地址: http://{lan_ip}:{args.port}/")
         else:
             print(f"  局域网模式已开启: 请用本机局域网 IP + :{args.port}/ 访问")
-    print("  固定端口说明: 请始终通过本脚本启动，以保留浏览器本地存档")
+    print(f"  本地自动存档: {saves_dir / 'tsukihime_autosave.thfull'} (跨浏览器/换IP/手机重开自动恢复)")
     print("  移动端提示: iOS 请使用 a-Shell (避免 iSH 模拟器)；首次加载后资源自动本地缓存")
     print("  游玩期间请保持此终端开启，按 Ctrl+C 停止本地服务。")
     print("==========================================================")

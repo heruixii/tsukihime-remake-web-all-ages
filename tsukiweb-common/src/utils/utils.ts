@@ -313,12 +313,15 @@ export function textFileUserDownload(text: string, fileName: string, contentType
 	const a = document.createElement('a')
 	a.style.display = 'none'
 	document.body.appendChild(a)
-	const blob = new Blob([text], {type: 'octet/stream'})
+	const blob = new Blob([text], {type: contentType || 'application/octet-stream'})
 	const url = window.URL.createObjectURL(blob)
 	a.href = url
 	a.download = fileName
 	a.click()
-	window.URL.revokeObjectURL(url)
+	// Defer revokeObjectURL so iOS Safari / Mobile Firefox finish initiating the async download
+	setTimeout(() => {
+		try { window.URL.revokeObjectURL(url) } catch { /* ignore */ }
+	}, 10000)
 	a.remove()
 }
 
@@ -425,8 +428,11 @@ export function insertDirectory<T extends JSONParent>(object: T, dir: string): T
 }
 
 export function versionsCompare(v1: string, v2: string) {
-	const v1Split = v1.split('.')
-	const v2Split = v2.split('.')
+	if (!v1 && !v2) return 0
+	if (!v1) return -1
+	if (!v2) return 1
+	const v1Split = String(v1).split('.')
+	const v2Split = String(v2).split('.')
 	const len = Math.min(v1Split.length, v2Split.length)
 	for (let i=0; i < len; i++) {
 		if (v1Split[i] != v2Split[i]) {

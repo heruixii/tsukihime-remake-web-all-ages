@@ -8,9 +8,10 @@ import { TitleMenuButton } from '@tsukiweb/common/ui-core'
 import { dialog } from '@tsukiweb/common/ui-core/components/ModalPrompt'
 import classNames from "classnames"
 import { audio } from "engine/audio"
-import { useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { useEclipseUnlocked } from "features/endings/hooks/useEclipseUnlocked"
 import { continueGame, newGame, playScene, savesManager } from "engine/savestates"
+import { subscribeLocalSaveSync } from "engine/localSaveSync"
 import { prefetchSceneEntry } from "engine/scenePrefetch"
 import { preloadRoute } from "app/utils/routePreload"
 import { exportGameData, importGameData, settings } from "engine/settings"
@@ -127,7 +128,20 @@ type TitleMenuProps = {
 const TitleMenu = ({ isEclipseTitle, eclipseUnlocked }: TitleMenuProps) => {
 	const strings = useStrings()
 	const [, navigate] = useLocation()
-	const canResume = useRef(savesManager.savesCount > 0 || history.pagesLength > 0)
+	const [canResume, setCanResume] = useState(() => savesManager.savesCount > 0 || history.pagesLength > 0)
+
+	useEffect(() => {
+		const refreshResume = () => {
+			setCanResume(savesManager.savesCount > 0 || history.pagesLength > 0)
+		}
+		refreshResume()
+		savesManager.addListener(refreshResume)
+		const unsubSync = subscribeLocalSaveSync(refreshResume)
+		return () => {
+			savesManager.removeListener(refreshResume)
+			unsubSync()
+		}
+	}, [])
 
 	const openLoad = async () => {
 		if (savesManager.savesCount === 0) {
@@ -174,7 +188,7 @@ const TitleMenu = ({ isEclipseTitle, eclipseUnlocked }: TitleMenuProps) => {
 					</TitleMenuButton>
 				)}
 
-				{canResume.current && (
+				{canResume && (
 					<TitleMenuButton
 						audio={audio}
 						onPointerDown={() => {
