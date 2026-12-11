@@ -6,7 +6,7 @@ import { settings } from "engine/settings"
 import { useStrings } from "translation/lang"
 import { APP_INFO } from "app/utils/constants"
 
-const SEEN_KEY = "tsuki_changelog_seen_v196"
+const SEEN_KEY = "tsuki_changelog_seen_v197"
 
 function readSeen(): boolean {
 	try {
@@ -46,12 +46,12 @@ const ChangelogButton = (props?: Props) => {
 			<button
 				{...props}
 				type="button"
-				aria-label={isZh ? "查看更新公告 v1.9.6" : "View Changelog v1.9.6"}
-				title={isZh ? "更新公告 v1.9.6" : "Changelog v1.9.6"}
+				aria-label={isZh ? "查看更新公告 v1.9.7" : "View Changelog v1.9.7"}
+				title={isZh ? "更新公告 v1.9.7" : "Changelog v1.9.7"}
 				onClick={open}
 			>
 				<MdNewReleases aria-hidden />
-				<span className="changelog-label">v1.9.6</span>
+				<span className="changelog-label">v1.9.7</span>
 				{!seen && <span className="unread-dot" aria-hidden />}
 			</button>
 			<ChangelogModal show={show} setShow={setShow} />
@@ -86,7 +86,33 @@ const ChangelogModal = ({ show, setShow }: ModalProps) => {
 
 				<section className="release-block current">
 					<div className="release-heading">
-						<span className="release-badge">v1.9.6</span>
+						<span className="release-badge">v1.9.7</span>
+						<span className="release-sub">
+							{isZh ? "安卓平板 / 荣耀·华为·小米防卡死与离线加载稳定性深度修复" : "Android Tablet & Local Server Anti-Stall Stability Fix"}
+						</span>
+					</div>
+					<ul>
+						{isZh ? (
+							<>
+								<li><strong>根治图片预载僵尸连接死锁与 CG 无法加载：</strong>修复 <code>graphics.ts</code> 图片预载超时后未清空 <code>img.src</code> 导致占满浏览器 6 条 HTTP/1.1 并发连接、引发最长 5 分钟加载卡死的底层 Bug；可见 CG/背景新增 8 秒停滞看门狗与切回前台自动重载机制，序章及后续 CG 不再永久白屏/黑屏。</li>
+								<li><strong>根治文本切换卡死（含序章后段转场）与启动慢：</strong>为场景剧本 <code>.txt</code>、分支逻辑 <code>logic.txt</code> 与启动语言包全面加入超时中止 + 4 次自动退避重试 + <code>logic.txt</code> 提前预热；新增「剧情加载中断」优雅恢复浮层，哪怕安卓平板切后台冻结 Termux 也能在唤醒后自动续载、永不卡死或丢进度。</li>
+								<li><strong>修复安卓/荣耀浏览器语音中途失声：</strong>为 <code>AudioContext.resume()</code> 与 <code>decodeAudioData()</code> 加入防死锁超时保护，并在释放 <code>&lt;audio&gt;</code> 时主动 <code>removeAttribute("src") + load()</code> 及时回收安卓 MediaCodec 硬解通道，彻底解决只播前半段语音的问题。</li>
+								<li><strong>本地服务器双端深度强化：</strong>Python 服务端新增安卓 Termux 自动 <code>termux-wake-lock</code> 防冻结、24 MB 热点小文件内存 LRU 缓存（避开 <code>/sdcard</code> FUSE 慢速盘）、<code>/api/ping</code> 探活、一键 <code>android_termux_start.sh</code>；Win7–11 PowerShell 服务端新增纯 .NET 2.0 Gzip 压缩提速平板局域网加载；双端同步修复 RFC 9110 <code>304</code> 响应头兼容问题。</li>
+							</>
+						) : (
+							<>
+								<li><strong>Fixed 5-Minute Zombie Socket Deadlock &amp; Missing CGs:</strong> Cleared <code>img.src</code> on preload timeouts so timed-out requests never exhaust Chrome/Android's 6 HTTP/1.1 sockets; added an 8s live-image stall watchdog and foreground auto-recovery for all CGs/BGs.</li>
+								<li><strong>Fixed Scene Transition Freezes &amp; Slow Startup:</strong> Added timeouts, 4× retries, and early <code>logic.txt</code> preloading across scene scripts and language JSONs, plus a non-destructive scene-recovery overlay that auto-resumes when returning from Termux/a-Shell.</li>
+								<li><strong>Fixed Android Mid-Scene Voice Dropouts:</strong> Guarded <code>AudioContext.resume()</code> and <code>decodeAudioData()</code> with timeouts and properly released Android MediaCodec slots on <code>&lt;audio&gt;</code> stop.</li>
+								<li><strong>Server Upgrades:</strong> Added Termux auto <code>termux-wake-lock</code>, 24 MB small-file RAM LRU cache (bypassing slow Android <code>/sdcard</code> FUSE), <code>/api/ping</code>, <code>android_termux_start.sh</code>, Win7–11 Gzip compression for LAN play, and RFC 9110 <code>304</code> header compliance.</li>
+							</>
+						)}
+					</ul>
+				</section>
+
+				<section className="release-block">
+					<div className="release-heading">
+						<span className="release-badge past">v1.9.6</span>
 						<span className="release-sub">
 							{isZh ? "本地磁盘永久自动存档 · 彻底根治手机端每次重开丢档" : "Automatic Local Disk Saves · Zero Save Loss on Mobile & Desktop"}
 						</span>

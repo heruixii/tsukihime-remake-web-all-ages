@@ -60,6 +60,7 @@ try {
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -67,11 +68,17 @@ using System.Threading;
 
 public sealed class TsukiLocalHttpServer {
     private const int MAX_SAVE_BYTES = 16777216;
+    private const int GZIP_MIN_BYTES = 1024;
+    private const int GZIP_MAX_BYTES = 2097152;
+    private const int GZIP_CACHE_MAX = 48;
     private readonly string _root;
     private readonly string _savesDir;
     private readonly int _port;
     private readonly TcpListener _listener;
     private readonly object _saveLock = new object();
+    private readonly object _gzipLock = new object();
+    private readonly Dictionary<string, byte[]> _gzipCache = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+    private readonly LinkedList<string> _gzipOrder = new LinkedList<string>();
     private volatile bool _running;
 
     private static readonly Dictionary<string, string> MimeTypes;
@@ -169,6 +176,7 @@ public sealed class TsukiLocalHttpServer {
                     string ifNoneMatch = null;
                     string connHeader = null;
                     string expectHeader = null;
+                    string acceptEncoding = null;
                     long contentLength = -1;
                     for (int i = 1; i < lines.Length; i++) {
                         int idx = lines[i].IndexOf(':');
@@ -186,6 +194,8 @@ public sealed class TsukiLocalHttpServer {
                                 if (long.TryParse(v, out parsedLen) && parsedLen >= 0) contentLength = parsedLen;
                             } else if (k.Equals("Expect", StringComparison.OrdinalIgnoreCase)) {
                                 expectHeader = v;
+                            } else if (k.Equals("Accept-Encoding", StringComparison.OrdinalIgnoreCase)) {
+                                acceptEncoding = v;
                             }
                         }
                     }
@@ -197,6 +207,18 @@ public sealed class TsukiLocalHttpServer {
 
                     int qIdx = rawTarget.IndexOf('?');
                     string pathPart = qIdx >= 0 ? rawTarget.Substring(0, qIdx) : rawTarget;
+
+                    if (pathPart.Equals("/api/ping", StringComparison.OrdinalIgnoreCase)) {
+                        if (method == "GET" || method == "HEAD") {
+                            byte[] pingResp = Encoding.UTF8.GetBytes("{\"ok\":1,\"tsukiLocalServer\":1}");
+                            WriteJsonHeader(stream, 200, "OK", pingResp.Length, keepAlive);
+                            if (method != "HEAD") stream.Write(pingResp, 0, pingResp.Length);
+                            if (!keepAlive) break;
+                            continue;
+                        }
+                        WriteSimple(stream, 405, "Method Not Allowed", "Method Not Allowed", false, false);
+                        break;
+                    }
 
                     if (pathPart.Equals("/api/local-save", StringComparison.OrdinalIgnoreCase)) {
                         if (!HandleLocalSaveApi(stream, method, contentLength, expectHeader, rxBuf, ref rxPos, ref rxLen, keepAlive)) {
@@ -246,7 +268,7 @@ public sealed class TsukiLocalHttpServer {
                         }
                     }
 
-                    if (!ServeFile(stream, candidate, method == "HEAD", rangeHeader, ifNoneMatch, keepAlive)) {
+                    if (!ServeFile(stream, candidate, method == "HEAD", rangeHeader, ifNoneMatch, acceptEncoding, keepAlive)) {
                         break;
                     }
                     if (!keepAlive) break;
@@ -489,7 +511,42 @@ public sealed class TsukiLocalHttpServer {
         }
     }
 
-    private static bool ServeFile(NetworkStream stream, string filePath, bool headOnly, string rangeHeader, string ifNoneMatch, bool keepAlive) {
+    private static bool IsCompressibleExt(string extLow) {
+        return extLow == ".html" || extLow == ".js" || extLow == ".mjs" ||
+               extLow == ".css" || extLow == ".json" || extLow == ".txt" || extLow == ".svg";
+    }
+
+    private byte[] GetGzippedBytes(string filePath, long totalLen, long ticks) {
+        string key = filePath + "|" + totalLen.ToString() + "|" + ticks.ToString();
+        lock (_gzipLock) {
+            byte[] cached;
+            if (_gzipCache.TryGetValue(key, out cached)) {
+                return cached;
+            }
+        }
+        byte[] raw = File.ReadAllBytes(filePath);
+        byte[] compressed;
+        using (MemoryStream ms = new MemoryStream()) {
+            using (GZipStream gz = new GZipStream(ms, CompressionMode.Compress, true)) {
+                gz.Write(raw, 0, raw.Length);
+            }
+            compressed = ms.ToArray();
+        }
+        lock (_gzipLock) {
+            if (!_gzipCache.ContainsKey(key)) {
+                _gzipCache.Add(key, compressed);
+                _gzipOrder.AddLast(key);
+                while (_gzipOrder.Count > GZIP_CACHE_MAX) {
+                    string oldest = _gzipOrder.First.Value;
+                    _gzipOrder.RemoveFirst();
+                    _gzipCache.Remove(oldest);
+                }
+            }
+        }
+        return compressed;
+    }
+
+    private bool ServeFile(NetworkStream stream, string filePath, bool headOnly, string rangeHeader, string ifNoneMatch, string acceptEncoding, bool keepAlive) {
         FileInfo fi = new FileInfo(filePath);
         long totalLen = fi.Length;
         string ext = fi.Extension;
@@ -505,19 +562,45 @@ public sealed class TsukiLocalHttpServer {
              extLow == ".png" || extLow == ".jpg" || extLow == ".jpeg" || extLow == ".svg" ||
              extLow == ".woff2" || extLow == ".wasm" || extLow == ".js" || extLow == ".css");
         string cacheCtrl = isImmutable ? "public, max-age=31536000, immutable" : "no-cache";
-        string etag = "W/\"" + totalLen.ToString("x") + "-" + fi.LastWriteTimeUtc.Ticks.ToString("x") + "\"";
+        bool compressible = IsCompressibleExt(extLow);
+        bool useGzip = compressible && totalLen >= GZIP_MIN_BYTES && totalLen <= GZIP_MAX_BYTES &&
+            string.IsNullOrEmpty(rangeHeader) && acceptEncoding != null &&
+            acceptEncoding.IndexOf("gzip", StringComparison.OrdinalIgnoreCase) >= 0;
+        long ticks = fi.LastWriteTimeUtc.Ticks;
+        string etag = "W/\"" + totalLen.ToString("x") + "-" + ticks.ToString("x") + (useGzip ? "-gz" : "") + "\"";
 
         if (!string.IsNullOrEmpty(ifNoneMatch) && string.IsNullOrEmpty(rangeHeader) && ifNoneMatch.IndexOf(etag, StringComparison.Ordinal) >= 0) {
             StringBuilder sb304 = new StringBuilder();
             sb304.Append("HTTP/1.1 304 Not Modified\r\n");
             sb304.Append("ETag: ").Append(etag).Append("\r\n");
             sb304.Append("Cache-Control: ").Append(cacheCtrl).Append("\r\n");
-            sb304.Append("Content-Length: 0\r\n");
+            if (compressible) sb304.Append("Vary: Accept-Encoding\r\n");
             sb304.Append("Connection: ").Append(keepAlive ? "keep-alive" : "close").Append("\r\n");
             if (keepAlive) sb304.Append("Keep-Alive: timeout=15, max=120\r\n");
             sb304.Append("\r\n");
             byte[] b304 = Encoding.ASCII.GetBytes(sb304.ToString());
             stream.Write(b304, 0, b304.Length);
+            return true;
+        }
+
+        if (useGzip) {
+            byte[] gzBytes = GetGzippedBytes(filePath, totalLen, ticks);
+            StringBuilder sbGz = new StringBuilder();
+            sbGz.Append("HTTP/1.1 200 OK\r\n");
+            sbGz.Append("Content-Type: ").Append(mime).Append("\r\n");
+            sbGz.Append("Content-Encoding: gzip\r\n");
+            sbGz.Append("Vary: Accept-Encoding\r\n");
+            sbGz.Append("ETag: ").Append(etag).Append("\r\n");
+            sbGz.Append("Cache-Control: ").Append(cacheCtrl).Append("\r\n");
+            sbGz.Append("Content-Length: ").Append(gzBytes.Length).Append("\r\n");
+            sbGz.Append("Connection: ").Append(keepAlive ? "keep-alive" : "close").Append("\r\n");
+            if (keepAlive) sbGz.Append("Keep-Alive: timeout=15, max=120\r\n");
+            sbGz.Append("\r\n");
+            byte[] gzHdr = Encoding.ASCII.GetBytes(sbGz.ToString());
+            stream.Write(gzHdr, 0, gzHdr.Length);
+            if (!headOnly && gzBytes.Length > 0) {
+                stream.Write(gzBytes, 0, gzBytes.Length);
+            }
             return true;
         }
 
@@ -570,6 +653,7 @@ public sealed class TsukiLocalHttpServer {
         sb.Append("Accept-Ranges: bytes\r\n");
         sb.Append("ETag: ").Append(etag).Append("\r\n");
         sb.Append("Cache-Control: ").Append(cacheCtrl).Append("\r\n");
+        if (compressible) sb.Append("Vary: Accept-Encoding\r\n");
         sb.Append("Content-Length: ").Append(sendLen).Append("\r\n");
         if (isPartial) {
             sb.Append("Content-Range: bytes ").Append(start).Append("-").Append(end).Append("/").Append(totalLen).Append("\r\n");

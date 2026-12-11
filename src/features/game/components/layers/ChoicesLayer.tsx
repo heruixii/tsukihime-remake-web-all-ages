@@ -41,9 +41,10 @@ function processSelect(setPrompt: (prompt: ChoicePromptState)=>void,
 		const disable = disableCondition ?
 			!checkIfCondition(disableCondition, script)
 			: false
+		const choiceTexts = strings.choices?.[currentLabel]
 		return {
 			index,
-			str: strings.choices[currentLabel]![index],
+			str: choiceTexts?.[index] ?? `${index + 1}. ${label.replace(/^\*/, '')}`,
 			label,
 			disable
 		}

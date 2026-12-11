@@ -1,5 +1,5 @@
 ﻿============================================================
-  月姬 · 重制版（全年龄本地离线版 v1.9.6）游玩说明与存档迁移
+  月姬 · 重制版（全年龄本地离线版 v1.9.7）游玩说明与存档迁移
 ============================================================
 
 【一、电脑端启动游戏（100% 离线，无需联网）】
@@ -29,10 +29,13 @@
       * 正确做法：用原生 ARM64 的 **a-Shell** 进入解压目录，执行：
           python3 server/local_server.py --no-open
         再用 Safari 打开 `http://127.0.0.1:18888/` 即可丝滑游玩（存档自动写入手机本地 `saves/tsukihime_autosave.thfull`，重开不再丢档）。
-    - Android（推荐使用 **Termux**）：
-      * 执行 `pkg install python` 后进入解压目录运行：
-          python server/local_server.py --no-open
-        用 Chrome / Edge 打开 `http://127.0.0.1:18888/` 即可原生硬件级加速畅玩。
+    - Android 手机 / 平板（推荐使用 **Termux**，荣耀/华为/小米平板防卡死必看！）：
+      * 执行 `pkg install python` 后，**强烈建议把游戏目录复制到 Termux 内部存储**（如 `~/tsukihime`，比 `/sdcard/Download` 共享存储快 20 倍！）。
+      * 直接运行一键脚本：
+          bash android_termux_start.sh
+        （会自动开启 `termux-wake-lock` 唤醒锁；也可用 `python server/local_server.py --no-open`）
+      * ⚠️ **荣耀 MagicOS / 华为 / 小米 / OPPO 平板防切后台冻结**：务必在系统「设置 → 电池/应用启动管理」将 **Termux** 设为 **「手动管理：允许后台活动 + 允许自启动」**，或在下拉通知栏点击 **Acquire wakelock**（也可以直接用平板**分屏/小窗**把 Termux 缩在角落），否则切到浏览器 1 分钟后系统冻结 Termux 会导致加载变慢、CG 或后续剧情卡住！
+      * 用 Chrome / Edge / 系统浏览器打开 `http://127.0.0.1:18888/` 即可流畅游玩。
     * 小贴士：在 Safari / Chrome 点击「分享 → 添加到主屏幕」，还能获得全屏无地址栏沉浸体验！
 
 【四、原在线站老玩家存档无损导入（100% 互通）】

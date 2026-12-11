@@ -19,6 +19,8 @@ type ScriptPlayerCallbacks<LN extends string> = {
     afterBlock: (label: LN) => Promise<void>|void,
     blockStart: (label: LN, initPage: number, pages: string[][]) => Promise<void>|void,
     blockEnd: (label: LN) => Promise<void>|void,
+    blockLoadError: (label: LN, retry: VoidFunction, error: unknown) => void,
+    blockLoadRecovered: (label: LN) => void,
     pageStart: PageCallback<LN>
     pageEnd: PageCallback<LN>
     finish: (complete: boolean) => void

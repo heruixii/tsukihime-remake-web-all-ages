@@ -18,8 +18,8 @@
 
 ## 一键下载与游玩（推荐普通玩家）
 
-1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.6-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
-   - 若你已下载过 `v1.9.5` / `v1.9.4` 整合包，无需重下 1.3 GB：直接下载同页面仅 **~1.4 MB** 的 **`Tsukihime-Remaster-AllAges-v1.9.6-SaveSync-Patch.zip`** 覆盖解压到原游戏目录即可秒升！
+1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.7-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
+   - 若你已下载过 `v1.9.4` / `v1.9.5` / `v1.9.6` 整合包，无需重下 1.3 GB：直接下载同页面仅 **~1.5 MB** 的 **`Tsukihime-Remaster-AllAges-v1.9.7-AndroidStability-Patch.zip`** 覆盖解压到原游戏目录即可秒升！
 2. 将压缩包**完整解压**到任意本地文件夹（不要在压缩软件内直接运行）。
 3. 启动本地服务：
    - **Windows**：直接双击 **`双击启动游戏.bat`**（纯系统内置 PowerShell 实现，已兼容 **Windows 7 / 8 / 10 / 11**，无需安装 Python 或 Node.js；Win7 用户请用 Chrome 109 / Edge 109 / Firefox 115 ESR / Supermium 打开）
@@ -36,7 +36,7 @@
   - **方式 A（推荐 · 局域网零占用直连）**：Windows 电脑双击 **`手机局域网游玩.bat`**（或 macOS/Linux 运行 `python3 server/local_server.py --lan --no-open`），手机连同一 Wi-Fi 用 Safari / Chrome 访问终端显示的 `http://192.168.x.x:18888/` 即可零存储占用丝滑游玩！
   - **方式 B（纯手机离线）**：
     - **iOS / iPadOS**：务必使用 App Store 免费的原生 ARM64 终端 **[a-Shell](https://apps.apple.com/app/a-shell/id1473805438)**（⚠️ **请勿使用 iSH**，iSH 为 32 位 x86 软模拟环境，磁盘/网络慢 20~50 倍！），在解压目录执行 `python3 server/local_server.py --no-open`，再用 Safari 打开 `http://127.0.0.1:18888/`。
-    - **Android**：在 **Termux** 中安装 `python` 后解压整合包，执行 `python server/local_server.py --no-open`，再用 Chrome / Edge 访问 `http://127.0.0.1:18888/`。
+    - **Android 手机 / 平板**：在 **Termux** 中执行 `pkg install python`，**强烈建议将解压目录放到 Termux 内部目录 `~/tsukihime`**（避开慢 20 倍的 `/sdcard` FUSE 共享存储），运行 **`bash android_termux_start.sh`**（自动开启 `termux-wake-lock`）。⚠️ **荣耀 MagicOS / 华为 / 小米 / OPPO 平板**请务必在系统「电池 / 应用启动管理」允许 Termux 后台运行（或在通知栏点 `Acquire wakelock` / 平板分屏挂住 Termux），避免切去浏览器后系统冻结服务！再用 Chrome / Edge / 自带浏览器访问 `http://127.0.0.1:18888/`。
   - 提示：在手机浏览器中点击「添加到主屏幕」，可全屏沉浸游玩！
 
 ---
@@ -61,8 +61,13 @@
 
 ---
 
-## 主要特性（Remaster v1.9.6 All-Ages）
+## 主要特性（Remaster v1.9.7 All-Ages）
 
+- **v1.9.7 安卓平板 / 荣耀·华为·小米防卡死与离线加载稳定性深度修复**：
+  - **根治 5 分钟僵尸连接死锁与序章/后续 CG 无法加载**：修复图片预载超时未清空 `img.src` 导致占满浏览器 6 条 HTTP/1.1 连接引发长达 5 分钟加载卡死的底层缺陷；为可见 CG/背景新增 8 秒停滞看门狗 + 4 次自动重试 + 切回前台自动重载机制。
+  - **根治剧情文本转场卡死与启动缓慢**：为场景剧本 `.txt`、分支逻辑 `logic.txt`（含序章后段转场）及启动语言包全面加入超时中止 + 4 次退避重试 + `logic.txt` 提前预热；新增「后续剧情加载中断」优雅恢复浮层，唤醒 Termux / a-Shell 后自动无损续载。
+  - **修复安卓/荣耀浏览器语音只播前半段**：为 `AudioContext.resume()` 与 `decodeAudioData()` 加入超时防死锁保护，停止 `<audio>` 时主动 `removeAttribute("src") + load()` 及时释放安卓 MediaCodec 硬解槽位。
+  - **双端本地服务器深度强化**：`local_server.py` 新增 Android Termux 自动 `termux-wake-lock`、24 MB 热点小文件内存 LRU 缓存（规避 `/sdcard` FUSE 慢盘）、`/api/ping` 探活与一键 `android_termux_start.sh`；Win7–11 `local_server.ps1` 新增纯 .NET 2.0 Gzip 压缩提速平板局域网直连；双端同步修复 RFC 9110 `304` 响应头兼容问题。
 - **v1.9.6 本地磁盘永久自动存档（彻底根治手机端丢档）**：
   - **三层防丢持久化架构**：Python 与 Win7–11 PowerShell 服务端均新增原子 `/api/local-save` 接口，将全部存档位、已读剧情、CG、偏好设置与当前阅读页实时落盘至 `saves/tsukihime_autosave.thfull`（含 `.bak` 损坏自愈备份 + IndexedDB 镜像 + `localStorage`）。手机重开、清缓存、换浏览器、换局域网 IP/端口或无痕模式均自动无感恢复，电脑 ↔ 手机局域网游玩进度天然互通。
   - **存档细节与 iOS 导出修复**：修复标题页「继续阅读」按钮偶发异步竞态、修复空存档列表异常、修复 iOS Safari 手动导出 `.thfull` 过早释放 Blob URL 的问题，并在进阶设置中显示实时落盘同步状态。
