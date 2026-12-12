@@ -36,6 +36,29 @@ import {
 import { voiceManager } from "./voice"
 
 const API_PATH = "/api/local-save"
+// Native shells keep the snapshot outside the HTTP document root.
+type SaveRequest = { method: string; payload: string }
+const host = globalThis as typeof globalThis & {
+	TsukiAndroid?: { diskSave(method: string, payload: string): string | null }
+	webkit?: { messageHandlers?: { tsukiSave?: { postMessage(request: SaveRequest): Promise<string> } } }
+}
+const iosSave = host.webkit?.messageHandlers?.tsukiSave
+const nativeSave = Boolean(host.TsukiAndroid?.diskSave || iosSave)
+
+async function requestSave(options: RequestInit): Promise<Response> {
+	if (!nativeSave) return fetch(API_PATH, options)
+	const method = options.method ?? "GET"
+	const payload = typeof options.body === "string" ? options.body : ""
+	const result = iosSave
+		? await iosSave.postMessage({ method, payload })
+		: host.TsukiAndroid?.diskSave(method, payload)
+	if (result == null) throw new Error("Native save failed")
+	if (method !== "GET") return new Response(null, { status: 204 })
+	const [source, snapshot] = result ? [result[0] === "B" ? "backup" : "primary", result.slice(1)] : ["", ""]
+	return new Response(JSON.stringify({ tsukiLocalSave: 1, exists: !!snapshot, source, data: snapshot ? JSON.parse(snapshot) : null }),
+		{ headers: { "Content-Type": "application/json" } })
+}
+
 const SYNC_TS_KEY = "tsuki_local_sync_ts"
 const IDB_NAME = "tsukihime_remaster_backup"
 const IDB_STORE = "autosave"
@@ -373,7 +396,7 @@ async function fetchDiskSave(): Promise<{ supported: boolean; exists: boolean; s
 	const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null
 	const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null
 	try {
-		const res = await fetch(API_PATH, {
+		const res = await requestSave({
 			method: "GET",
 			cache: "no-store",
 			headers: { Accept: "application/json" },
@@ -430,7 +453,7 @@ async function pushSnapshotNow(useBeacon = false): Promise<boolean> {
 
 	const payload = JSON.stringify(snap)
 
-	if (useBeacon && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function" && payload.length < 60000) {
+	if (!nativeSave && useBeacon && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function" && payload.length < 60000) {
 		try {
 			const blob = new Blob([payload], { type: "application/json" })
 			if (navigator.sendBeacon(API_PATH, blob)) {
@@ -443,7 +466,7 @@ async function pushSnapshotNow(useBeacon = false): Promise<boolean> {
 	}
 
 	try {
-		const res = await fetch(API_PATH, {
+		const res = await requestSave({
 			method: "POST",
 			cache: "no-store",
 			keepalive: payload.length < 60000,
@@ -528,7 +551,7 @@ export async function clearLocalDiskSave(): Promise<void> {
 	}
 	if (diskApiSupported && typeof fetch !== "undefined") {
 		try {
-			await fetch(API_PATH, { method: "DELETE", cache: "no-store" })
+			await requestSave({ method: "DELETE", cache: "no-store" })
 		} catch {
 			// ignore
 		}

@@ -198,6 +198,60 @@ public final class MainActivity extends Activity {
     }
 
     public final class SaveBridge {
+        private final android.util.AtomicFile primary = file("autosave.thfull");
+        private final android.util.AtomicFile backup = file("autosave.previous.thfull");
+
+        private android.util.AtomicFile file(String name) {
+            return new android.util.AtomicFile(new File(getFilesDir(), name));
+        }
+
+        private byte[] read(android.util.AtomicFile file) throws IOException {
+            try {
+                byte[] data = file.readFully();
+                new org.json.JSONObject(new String(data, StandardCharsets.UTF_8));
+                return data;
+            } catch (FileNotFoundException | org.json.JSONException invalid) {
+                return null;
+            }
+        }
+
+        private void write(android.util.AtomicFile file, byte[] data) throws IOException {
+            FileOutputStream stream = file.startWrite();
+            try {
+                stream.write(data);
+                stream.getFD().sync();
+                file.finishWrite(stream);
+            } catch (IOException error) {
+                file.failWrite(stream);
+                throw error;
+            }
+        }
+
+        @JavascriptInterface public synchronized String diskSave(String method, String payload) {
+            try {
+                if ("DELETE".equals(method)) {
+                    backup.delete();
+                    primary.delete();
+                    return "";
+                }
+                byte[] current = read(primary);
+                if ("GET".equals(method)) {
+                    if (current != null) return "P" + new String(current, StandardCharsets.UTF_8);
+                    byte[] previous = read(backup);
+                    return previous == null ? "" : "B" + new String(previous, StandardCharsets.UTF_8);
+                }
+                if ("POST".equals(method)) {
+                    new org.json.JSONObject(payload);
+                    if (current != null) write(backup, current);
+                    write(primary, payload.getBytes(StandardCharsets.UTF_8));
+                    return "";
+                }
+            } catch (IOException | org.json.JSONException error) {
+                android.util.Log.e("Tsuki", "Disk save failed", error);
+            }
+            return null;
+        }
+
         @JavascriptInterface public void exportSave(String name, String text) {
             if (!name.matches("[0-9_-]+\\.thfull")) return;
             runOnUiThread(() -> {
