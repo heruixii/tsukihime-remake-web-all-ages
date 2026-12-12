@@ -1,6 +1,7 @@
 node_modules/
 dist/
 /android/build/
+saves/
 .env
 .env.*
 *.keys

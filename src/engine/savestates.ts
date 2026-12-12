@@ -1,6 +1,7 @@
 import { history, PageEntry, SceneEntry } from './history';
 import { ScriptPlayer } from "engine/ScriptPlayer";
 import { JSONDiff, PartialJSON } from "@tsukiweb/common/types";
+import { versionsCompare } from "@tsukiweb/common/utils/utils";
 import { phaseTexts } from "translation/assets";
 import { noBb } from "@tsukiweb/common/utils/Bbcode";
 import { SavesManager as SavesManagerBase, SaveState as SSBase } from "@tsukiweb/common/script/saves"
@@ -48,8 +49,18 @@ class SavesManager extends SavesManagerBase<SaveState> {
           (id != save.date) ? {id, ...save} : save)
       }
     }
-    //if (versionsCompare(json.version, "1.0.0") < 0) // uncomment if necessary to convert savestates
     saves.version = APP_VERSION
+    const list = saves.saveStates ?? []
+    // Fast synchronous restore for modern saves (>= 0.8.0) so TitleMenu immediately sees
+    // all saves on the very first React render with zero async microtask race!
+    const allModern = list.every(
+      (s) => s && typeof s === 'object' && !Array.isArray(s)
+        && typeof s.version === 'string' && versionsCompare(s.version, '0.8.0') >= 0
+        && Object.hasOwn(s, 'pages')
+    )
+    if (allModern) {
+      return super.add(...list)
+    }
     return super.import(saves)
   }
 
@@ -76,6 +87,9 @@ class SavesManager extends SavesManagerBase<SaveState> {
 }
 
 export const savesManager = new SavesManager("savestates")
+if (typeof window !== "undefined") {
+  window.savesManager = savesManager
+}
 
 //#endregion ###################################################################
 //#region                          SAVE & LOAD

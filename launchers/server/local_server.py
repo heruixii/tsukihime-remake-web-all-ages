@@ -14,9 +14,14 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import json
 import mimetypes
+import os
+import posixpath
 import re
+import shutil
 import socket
+import subprocess
 import sys
 import threading
 import urllib.parse
@@ -55,6 +60,45 @@ IMMUTABLE_PREFIXES = ("assets/", "remake-assets/", "remake-voice/", "static/", "
 CHUNK_SIZE = 262144  # 256 KB: serves typical .ogg/.webp in a single read/write syscall
 GZIP_MIN_BYTES = 1024
 GZIP_CACHE_MAX_ENTRIES = 64
+RAW_CACHE_MAX_FILE_BYTES = 512 * 1024  # Cache hot JS/CSS/JSON/TXT/CG/sprite files <= 512 KB in RAM
+RAW_CACHE_MAX_TOTAL_BYTES = 24 * 1024 * 1024  # Bounded 24 MB RAM cache (bypasses slow Android /sdcard FUSE!)
+PATH_CACHE_MAX_ENTRIES = 4096
+
+
+def is_termux_env() -> bool:
+    return bool(
+        os.environ.get("TERMUX_VERSION")
+        or "/com.termux/" in sys.prefix
+        or "/com.termux/" in os.environ.get("PREFIX", "")
+    )
+
+
+def is_android_slow_fuse(path: Path) -> bool:
+    p = str(path).replace("\\", "/").lower()
+    return p.startswith("/sdcard/") or p.startswith("/storage/emulated/") or "/storage/shared/" in p
+
+
+def acquire_termux_wakelock() -> bool:
+    if not is_termux_env():
+        return False
+    wl = shutil.which("termux-wake-lock")
+    if not wl:
+        return False
+    try:
+        subprocess.run([wl], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3, check=False)
+        return True
+    except Exception:
+        return False
+
+
+def release_termux_wakelock() -> None:
+    wl = shutil.which("termux-wake-unlock")
+    if not wl:
+        return
+    try:
+        subprocess.run([wl], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2, check=False)
+    except Exception:
+        pass
 
 
 def port_in_use(host: str, port: int) -> bool:
@@ -89,10 +133,100 @@ class FastThreadingHTTPServer(ThreadingHTTPServer):
     request_queue_size = 64
 
 
-def make_handler(app_root: Path):
+def make_handler(app_root: Path, saves_dir: Path):
     root_resolved = app_root.resolve()
+    saves_resolved = saves_dir.resolve()
+    primary_save = saves_resolved / "tsukihime_autosave.thfull"
+    backup_save = saves_resolved / "tsukihime_autosave.thfull.bak"
+    tmp_save = saves_resolved / "tsukihime_autosave.thfull.tmp"
+    bak_tmp_save = saves_resolved / "tsukihime_autosave.thfull.bak.tmp"
+    erased_save = saves_resolved / "tsukihime_autosave.thfull.erased.bak"
+    save_lock = threading.Lock()
+    max_save_bytes = 16 * 1024 * 1024
+
     gzip_cache: OrderedDict[tuple[str, int, int], bytes] = OrderedDict()
     gzip_lock = threading.Lock()
+    raw_cache: OrderedDict[tuple[str, int, int], bytes] = OrderedDict()
+    raw_cache_bytes = 0
+    raw_lock = threading.Lock()
+    path_cache: OrderedDict[str, tuple[Path, str] | None] = OrderedDict()
+    path_lock = threading.Lock()
+
+    def resolve_safe_file(raw_path: str) -> tuple[Path, str] | None:
+        if "\x00" in raw_path or "\\" in raw_path:
+            return None
+        with path_lock:
+            if raw_path in path_cache:
+                val = path_cache[raw_path]
+                path_cache.move_to_end(raw_path)
+                return val
+
+        norm = posixpath.normpath("/" + raw_path).lstrip("/")
+        if not norm or norm == ".":
+            norm = "index.html"
+        if norm.startswith(".."):
+            return None
+
+        candidate = (root_resolved / norm).resolve()
+        try:
+            rel_posix = candidate.relative_to(root_resolved).as_posix()
+        except ValueError:
+            return None
+
+        if candidate.is_dir():
+            candidate = candidate / "index.html"
+            rel_posix = candidate.relative_to(root_resolved).as_posix()
+
+        result: tuple[Path, str] | None
+        if candidate.is_file():
+            result = (candidate, rel_posix)
+        elif "." not in Path(raw_path).name:
+            idx_cand = root_resolved / "index.html"
+            result = (idx_cand, "index.html") if idx_cand.is_file() else None
+        else:
+            result = None
+
+        if result is not None:
+            with path_lock:
+                path_cache[raw_path] = result
+                path_cache.move_to_end(raw_path)
+                while len(path_cache) > PATH_CACHE_MAX_ENTRIES:
+                    path_cache.popitem(last=False)
+        return result
+
+    def get_small_raw(file_path: Path, rel_posix: str, file_size: int, mtime_ns: int) -> bytes:
+        nonlocal raw_cache_bytes
+        key = (rel_posix, file_size, mtime_ns)
+        with raw_lock:
+            cached = raw_cache.get(key)
+            if cached is not None:
+                raw_cache.move_to_end(key)
+                return cached
+        raw = file_path.read_bytes()
+        if len(raw) <= RAW_CACHE_MAX_FILE_BYTES:
+            with raw_lock:
+                if key not in raw_cache:
+                    raw_cache[key] = raw
+                    raw_cache_bytes += len(raw)
+                raw_cache.move_to_end(key)
+                while raw_cache_bytes > RAW_CACHE_MAX_TOTAL_BYTES and raw_cache:
+                    _, evicted = raw_cache.popitem(last=False)
+                    raw_cache_bytes -= len(evicted)
+        return raw
+
+    def try_read_valid_save(path: Path) -> bytes | None:
+        try:
+            if not path.is_file():
+                return None
+            raw = path.read_bytes()
+            if len(raw) < 12:
+                return None
+            obj = json.loads(raw.decode("utf-8"))
+            if isinstance(obj, dict) and "settings" in obj:
+                return raw
+        except Exception:
+            return None
+        return None
 
     def get_gzipped(file_path: Path, rel_posix: str, file_size: int, mtime_ns: int) -> bytes:
         key = (rel_posix, file_size, mtime_ns)
@@ -101,7 +235,7 @@ def make_handler(app_root: Path):
             if cached is not None:
                 gzip_cache.move_to_end(key)
                 return cached
-        raw = file_path.read_bytes()
+        raw = get_small_raw(file_path, rel_posix, file_size, mtime_ns) if file_size <= RAW_CACHE_MAX_FILE_BYTES else file_path.read_bytes()
         compressed = gzip.compress(raw, compresslevel=5)
         with gzip_lock:
             gzip_cache[key] = compressed
@@ -112,12 +246,13 @@ def make_handler(app_root: Path):
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
-        timeout = 20.0
+        timeout = 12.0
 
         def setup(self) -> None:
             super().setup()
             try:
                 self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
                 self.connection.settimeout(self.timeout)
             except OSError:
                 pass
@@ -131,20 +266,178 @@ def make_handler(app_root: Path):
         def log_message(self, format: str, *args) -> None:
             return
 
+        def _want_close(self) -> bool:
+            req_conn = (self.headers.get("Connection") or "").lower()
+            return bool(self.close_connection) or ("close" in req_conn)
+
+        def _send_json_raw(self, status: HTTPStatus, body_bytes: bytes, head_only: bool = False, force_close: bool = False) -> None:
+            want_close = force_close or self._want_close()
+            if want_close:
+                self.close_connection = True
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+            self.send_header("X-Tsuki-Local-Save", "1")
+            self.send_header("Content-Length", str(len(body_bytes)))
+            self.send_header("Connection", "close" if want_close else "keep-alive")
+            if not want_close:
+                self.send_header("Keep-Alive", "timeout=12, max=120")
+            self.end_headers()
+            if not head_only and body_bytes:
+                try:
+                    self.wfile.write(body_bytes)
+                except OSError:
+                    self.close_connection = True
+
+        def _is_ping_api_path(self) -> bool:
+            return urllib.parse.urlsplit(self.path).path.lower() == "/api/ping"
+
+        def _is_save_api_path(self) -> bool:
+            return urllib.parse.urlsplit(self.path).path.lower() == "/api/local-save"
+
+        def do_OPTIONS(self) -> None:
+            if not self._is_save_api_path():
+                self._send_simple(HTTPStatus.METHOD_NOT_ALLOWED, "Method Not Allowed")
+                return
+            want_close = self._want_close()
+            if want_close:
+                self.close_connection = True
+            self.send_response(HTTPStatus.NO_CONTENT)
+            self.send_header("Allow", "GET, HEAD, POST, DELETE, OPTIONS")
+            self.send_header("X-Tsuki-Local-Save", "1")
+            self.send_header("Content-Length", "0")
+            self.send_header("Connection", "close" if want_close else "keep-alive")
+            self.end_headers()
+
+        def do_POST(self) -> None:
+            if not self._is_save_api_path():
+                self._send_simple(HTTPStatus.METHOD_NOT_ALLOWED, "Method Not Allowed")
+                return
+            cl_hdr = self.headers.get("Content-Length")
+            try:
+                content_len = int(cl_hdr) if cl_hdr is not None else -1
+            except ValueError:
+                content_len = -1
+            if content_len <= 0:
+                self._send_json_raw(HTTPStatus.BAD_REQUEST, b'{"tsukiLocalSave":1,"ok":false,"error":"missing_body"}', force_close=True)
+                return
+            if content_len > max_save_bytes:
+                self._send_json_raw(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, b'{"tsukiLocalSave":1,"ok":false,"error":"too_large"}', force_close=True)
+                return
+
+            buf = bytearray()
+            try:
+                while len(buf) < content_len:
+                    chunk = self.rfile.read(content_len - len(buf))
+                    if not chunk:
+                        break
+                    buf.extend(chunk)
+            except OSError:
+                self.close_connection = True
+                return
+            if len(buf) != content_len:
+                self._send_json_raw(HTTPStatus.BAD_REQUEST, b'{"tsukiLocalSave":1,"ok":false,"error":"truncated_body"}', force_close=True)
+                return
+
+            raw = bytes(buf)
+            try:
+                obj = json.loads(raw.decode("utf-8"))
+                if not isinstance(obj, dict) or "settings" not in obj:
+                    raise ValueError("Missing settings object")
+            except Exception:
+                self._send_json_raw(HTTPStatus.BAD_REQUEST, b'{"tsukiLocalSave":1,"ok":false,"error":"invalid_json"}')
+                return
+
+            try:
+                with save_lock:
+                    saves_resolved.mkdir(parents=True, exist_ok=True)
+                    with tmp_save.open("wb") as f:
+                        f.write(raw)
+                        f.flush()
+                        try:
+                            os.fsync(f.fileno())
+                        except OSError:
+                            pass
+                    if primary_save.is_file() and primary_save.stat().st_size > 0:
+                        try:
+                            shutil.copy2(primary_save, bak_tmp_save)
+                            os.replace(bak_tmp_save, backup_save)
+                        except OSError:
+                            pass
+                    os.replace(tmp_save, primary_save)
+            except OSError:
+                self._send_json_raw(HTTPStatus.INTERNAL_SERVER_ERROR, b'{"tsukiLocalSave":1,"ok":false,"error":"io_error"}')
+                return
+
+            resp = f'{{"tsukiLocalSave":1,"ok":true,"bytes":{len(raw)}}}'.encode("utf-8")
+            self._send_json_raw(HTTPStatus.OK, resp)
+
+        def do_DELETE(self) -> None:
+            if not self._is_save_api_path():
+                self._send_simple(HTTPStatus.METHOD_NOT_ALLOWED, "Method Not Allowed")
+                return
+            try:
+                with save_lock:
+                    if primary_save.is_file():
+                        try:
+                            shutil.copy2(primary_save, erased_save)
+                        except OSError:
+                            pass
+                        primary_save.unlink()
+                    if backup_save.is_file():
+                        backup_save.unlink()
+            except OSError:
+                self._send_json_raw(HTTPStatus.INTERNAL_SERVER_ERROR, b'{"tsukiLocalSave":1,"ok":false,"error":"io_error"}')
+                return
+            self._send_json_raw(HTTPStatus.OK, b'{"tsukiLocalSave":1,"ok":true,"cleared":true}')
+
         def do_HEAD(self) -> None:
+            if self._is_ping_api_path():
+                self._send_json_raw(HTTPStatus.OK, b'{"ok":1,"tsukiLocalServer":1}', head_only=True)
+                return
+            if self._is_save_api_path():
+                self._serve_local_save(head_only=True)
+                return
             self._serve(head_only=True)
 
         def do_GET(self) -> None:
+            if self._is_ping_api_path():
+                self._send_json_raw(HTTPStatus.OK, b'{"ok":1,"tsukiLocalServer":1}', head_only=False)
+                return
+            if self._is_save_api_path():
+                self._serve_local_save(head_only=False)
+                return
             self._serve(head_only=False)
+
+        def _serve_local_save(self, head_only: bool) -> None:
+            with save_lock:
+                raw = try_read_valid_save(primary_save)
+                source = "primary"
+                if raw is None:
+                    raw = try_read_valid_save(backup_save)
+                    source = "backup"
+            if raw is not None:
+                payload = (
+                    f'{{"tsukiLocalSave":1,"exists":true,"source":"{source}","data":'.encode("utf-8")
+                    + raw
+                    + b"}"
+                )
+            else:
+                payload = b'{"tsukiLocalSave":1,"exists":false}'
+            self._send_json_raw(HTTPStatus.OK, payload, head_only=head_only)
 
         def _send_simple(self, status: HTTPStatus, msg: str) -> None:
             body = msg.encode("utf-8")
             req_conn = (self.headers.get("Connection") or "").lower()
             want_close = bool(self.close_connection) or ("close" in req_conn)
+            if want_close:
+                self.close_connection = True
             self.send_response(status)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Connection", "close" if want_close else "keep-alive")
+            if not want_close:
+                self.send_header("Keep-Alive", "timeout=12, max=120")
             self.end_headers()
             if self.command != "HEAD":
                 try:
@@ -155,32 +448,20 @@ def make_handler(app_root: Path):
         def _serve(self, head_only: bool) -> None:
             parsed = urllib.parse.urlsplit(self.path)
             raw_path = urllib.parse.unquote(parsed.path)
-            rel = raw_path.lstrip("/")
-            if not rel:
-                rel = "index.html"
-            candidate = (root_resolved / rel).resolve()
-            try:
-                rel_posix = candidate.relative_to(root_resolved).as_posix()
-            except ValueError:
-                self._send_simple(HTTPStatus.FORBIDDEN, "Forbidden")
-                return
-
-            if candidate.is_dir():
-                candidate = candidate / "index.html"
-                rel_posix = candidate.relative_to(root_resolved).as_posix()
-
-            if not candidate.is_file():
-                # SPA fallback only for extension-less client routes
-                if "." not in Path(raw_path).name:
-                    candidate = root_resolved / "index.html"
-                    rel_posix = "index.html"
+            resolved = resolve_safe_file(raw_path)
+            if resolved is None:
+                if ".." in raw_path or "\x00" in raw_path:
+                    self._send_simple(HTTPStatus.FORBIDDEN, "Forbidden")
                 else:
                     self._send_simple(HTTPStatus.NOT_FOUND, "Not Found")
-                    return
+                return
+            candidate, rel_posix = resolved
 
             try:
                 st = candidate.stat()
             except OSError:
+                with path_lock:
+                    path_cache.pop(raw_path, None)
                 self._send_simple(HTTPStatus.NOT_FOUND, "Not Found")
                 return
 
@@ -211,7 +492,7 @@ def make_handler(app_root: Path):
             if want_close:
                 self.close_connection = True
 
-            # Fast 304 Not Modified on ETag hit (zero disk read!)
+            # Fast 304 Not Modified on ETag hit (zero disk read; RFC 9110: omit Content-Length on 304)
             inm = self.headers.get("If-None-Match")
             if inm and not range_hdr and etag in inm:
                 self.send_response(HTTPStatus.NOT_MODIFIED)
@@ -219,10 +500,9 @@ def make_handler(app_root: Path):
                 self.send_header("Cache-Control", cache_ctrl)
                 if ext in COMPRESSIBLE_EXTS:
                     self.send_header("Vary", "Accept-Encoding")
-                self.send_header("Content-Length", "0")
                 self.send_header("Connection", conn_hdr)
                 if not want_close:
-                    self.send_header("Keep-Alive", "timeout=20, max=200")
+                    self.send_header("Keep-Alive", "timeout=12, max=120")
                 self.end_headers()
                 return
 
@@ -237,7 +517,7 @@ def make_handler(app_root: Path):
                 self.send_header("Content-Length", str(len(gz_body)))
                 self.send_header("Connection", conn_hdr)
                 if not want_close:
-                    self.send_header("Keep-Alive", "timeout=20, max=200")
+                    self.send_header("Keep-Alive", "timeout=12, max=120")
                 self.end_headers()
                 if not head_only:
                     try:
@@ -285,10 +565,18 @@ def make_handler(app_root: Path):
                 self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
             self.send_header("Connection", conn_hdr)
             if not want_close:
-                self.send_header("Keep-Alive", "timeout=20, max=200")
+                self.send_header("Keep-Alive", "timeout=12, max=120")
             self.end_headers()
 
             if head_only or send_len == 0:
+                return
+
+            if not range_hdr and file_size <= RAW_CACHE_MAX_FILE_BYTES:
+                raw_body = get_small_raw(candidate, rel_posix, file_size, st.st_mtime_ns)
+                try:
+                    self.wfile.write(raw_body)
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                    self.close_connection = True
                 return
 
             with candidate.open("rb") as f:
@@ -298,6 +586,7 @@ def make_handler(app_root: Path):
                 while remaining > 0:
                     chunk = f.read(min(CHUNK_SIZE, remaining))
                     if not chunk:
+                        self.close_connection = True
                         break
                     try:
                         self.wfile.write(chunk)
@@ -312,6 +601,7 @@ def make_handler(app_root: Path):
 def main() -> None:
     parser = argparse.ArgumentParser(description="Tsukihime Remaster All-Ages Local Server")
     parser.add_argument("--app-dir", default=str(Path(__file__).resolve().parent.parent / "app"))
+    parser.add_argument("--saves-dir", default="", help="Directory for automatic on-disk saves (default: <game-root>/saves)")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=18888)
     parser.add_argument("--lan", action="store_true", help="Listen on 0.0.0.0 for LAN Wi-Fi phone/tablet play")
@@ -323,6 +613,7 @@ def main() -> None:
         print(f"[ERROR] Missing index.html in {app_dir}", file=sys.stderr)
         sys.exit(1)
 
+    saves_dir = Path(args.saves_dir).resolve() if args.saves_dir else (app_dir.parent / "saves").resolve()
     bind_host = "0.0.0.0" if args.lan else args.host
     url = f"http://127.0.0.1:{args.port}/"
     if port_in_use(bind_host, args.port):
@@ -334,9 +625,10 @@ def main() -> None:
             webbrowser.open(url)
         return
 
-    server = FastThreadingHTTPServer((bind_host, args.port), make_handler(app_dir))
+    wakelock_acquired = acquire_termux_wakelock()
+    server = FastThreadingHTTPServer((bind_host, args.port), make_handler(app_dir, saves_dir))
     print("==========================================================")
-    print("  月姬 · 重制版 (全年龄本地离线版 · HTTP/1.1 Keep-Alive + Gzip) 已启动")
+    print("  月姬 · 重制版 (全年龄离线版 v1.9.7 · 自动存档 + 内存热缓存 + Gzip) 已启动")
     print(f"  本机访问地址: {url}")
     if bind_host == "0.0.0.0":
         lan_ip = detect_lan_ip()
@@ -344,8 +636,18 @@ def main() -> None:
             print(f"  手机/平板局域网地址: http://{lan_ip}:{args.port}/")
         else:
             print(f"  局域网模式已开启: 请用本机局域网 IP + :{args.port}/ 访问")
-    print("  固定端口说明: 请始终通过本脚本启动，以保留浏览器本地存档")
-    print("  移动端提示: iOS 请使用 a-Shell (避免 iSH 模拟器)；首次加载后资源自动本地缓存")
+    print(f"  本地自动存档: {saves_dir / 'tsukihime_autosave.thfull'} (跨浏览器/换IP/手机重开自动恢复)")
+    if is_termux_env():
+        print(f"  [Android Termux] Wakelock 唤醒锁: {'已自动开启' if wakelock_acquired else '未自动获取(请在下拉通知栏点 Acquire wakelock)'}")
+        print("  [荣耀/华为/小米防冻结必看] 请在系统「设置 -> 应用启动管理/电池」将 Termux 设为")
+        print("    「手动管理: 允许后台活动 + 允许自启动」，否则切到浏览器 1 分钟后系统会冻结服务导致卡死!")
+        print("    也可直接用平板「分屏/悬浮小窗」把 Termux 缩在角落，彻底防止国产系统杀后台。")
+        if is_android_slow_fuse(app_dir):
+            print("  [速度警告] 当前解压在 /sdcard 共享存储 (Android FUSE 读写极慢)!")
+            print("    强烈建议拷贝到 Termux 内部目录以获得 20 倍加速，例如:")
+            print(f"      cp -r \"{app_dir.parent}\" ~/tsukihime && cd ~/tsukihime && bash android_termux_start.sh")
+    else:
+        print("  移动端提示: iOS 请使用 a-Shell (避免 iSH 模拟器)；Android 请用 Termux 运行 android_termux_start.sh")
     print("  游玩期间请保持此终端开启，按 Ctrl+C 停止本地服务。")
     print("==========================================================")
     if not args.no_open and not args.lan:
@@ -356,6 +658,8 @@ def main() -> None:
         print("\n已停止本地服务。")
     finally:
         server.server_close()
+        if wakelock_acquired:
+            release_termux_wakelock()
 
 
 if __name__ == "__main__":

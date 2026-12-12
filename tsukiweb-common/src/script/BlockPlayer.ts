@@ -18,7 +18,10 @@ export class BlockPlayer<SP extends SPB> {
 //_____________________________private attributes_______________________________
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     private _script: SP
+    private _onScriptLoaded: VoidFunction
     private _onFinish: (complete: boolean) => void
+    private _loadAttempt: number = 0
+    private _hadLoadError: boolean = false
 //---------------status-----------------
     private _stopped: boolean = false
     private _started: boolean = false
@@ -60,8 +63,16 @@ export class BlockPlayer<SP extends SPB> {
         this._pageIndex = initPage
         this._lineIndex = -1
         this._blockPages = []
+        this._onScriptLoaded = onScriptLoaded
         this._onFinish = onFinish
-        this._script.fetchLines(label).then((lines: string[]) => {            
+        this._loadBlock()
+    }
+
+    private _loadBlock() {
+        const attempt = ++this._loadAttempt
+        const label = this._label
+        this._script.fetchLines(label).then((lines: string[]) => {
+            if (attempt !== this._loadAttempt) return
             if (this._stopped) {
                 this._onFinish(false)
                 return
@@ -75,11 +86,25 @@ export class BlockPlayer<SP extends SPB> {
             if (pages[pages.length-1].length == 0)
                 pages.pop()
             this._blockPages = pages
-            onScriptLoaded()
+            if (this._hadLoadError) {
+                this._hadLoadError = false
+                void this._script.dispatchEvent('blockLoadRecovered', label)
+            }
+            this._onScriptLoaded()
         }).catch((err) => {
+            if (attempt !== this._loadAttempt) return
             console.error(`Failed to load script block "${String(label)}":`, err)
-            this._stopped = true
-            this._onFinish(false)
+            if (this._stopped) {
+                this._onFinish(false)
+                return
+            }
+            // Keep block alive in recoverable state instead of silently skipping the scene or ending play!
+            this._hadLoadError = true
+            void this._script.dispatchEvent('blockLoadError', label, () => {
+                if (!this._stopped && this._blockPages.length === 0) {
+                    this._loadBlock()
+                }
+            }, err)
         })
     }
     
@@ -93,13 +118,30 @@ export class BlockPlayer<SP extends SPB> {
     start() {
         if (!this._started) {
             this._started = true
-            this._processBlock()
+            void this._processBlock().catch((err) => {
+                console.error(`Unexpected error executing block "${String(this._label)}":`, err)
+                this._started = false
+                if (!this._stopped) {
+                    void this._script.dispatchEvent('blockLoadError', this._label, () => {
+                        if (!this._stopped) {
+                            this._blockPages = []
+                            this._loadBlock()
+                        }
+                    }, err)
+                }
+            })
         }
     }
     stop() {
         this._autoPlayCancel?.()
         this._autoPlayCancel = null
         this._stopped = true
+        this._loadAttempt++
+        if (this._hadLoadError) {
+            this._hadLoadError = false
+            void this._script.dispatchEvent('blockLoadRecovered', this._label)
+            this._onFinish(false)
+        }
     }
     skip(nb_lines: number) {
         this._lineIndex += nb_lines

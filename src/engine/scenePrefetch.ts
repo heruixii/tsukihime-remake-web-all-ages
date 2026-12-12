@@ -1,5 +1,5 @@
 import { LabelName, SceneName } from "app/utils/types"
-import { fetchBlockLines } from "./script-loader"
+import { fetchBlockLines, preloadLogicScript } from "./script-loader"
 import { getSceneGraph, isThScene } from "./utils"
 import { voiceManager } from "./voice"
 import { preloadGraphic } from "features/game/utils/graphics"
@@ -16,8 +16,9 @@ export function prefetchSceneEntry(label: LabelName | string | null | undefined,
 	if (!label) return
 	const clean = label.startsWith("*") ? (label.substring(1) as LabelName) : (label as LabelName)
 
-	// 1. Fetch script text & voice index + opening audio clip in parallel (all deduplicated/cached)
+	// 1. Fetch script text, logic table, & voice index + opening audio clip in parallel (all deduplicated/cached)
 	void fetchBlockLines(clean).catch(() => {})
+	void preloadLogicScript().catch(() => {})
 	voiceManager.prefetchSceneOpening(clean)
 
 	// 2. Warm opening scene BG + sprites from scene-graphs at high priority

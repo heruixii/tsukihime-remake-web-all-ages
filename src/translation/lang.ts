@@ -40,6 +40,7 @@ export const {
   getLocale,
   isLanguageLoaded,
   waitLanguageLoad,
+  retryLanguageLoad,
 } = createTranslationStore(defaultStrings as unknown as StringsType, settings, {
   appVersion: APP_VERSION,
   assetsPath: ASSETS_PATH,

@@ -7,7 +7,8 @@ import { AnimationEventHandler, ReactNode, useEffect, useRef, useState } from "r
 import { SpritePos, TransitionEffect, TransitionPhase } from "../types";
 import AmbientBackdrop from "./AmbientBackdrop";
 
-const IMG_RETRY_DELAYS_MS = [400, 1200, 2600] as const
+const IMG_RETRY_DELAYS_MS = [350, 1000, 2200, 4500] as const
+const IMG_STALL_TIMEOUT_MS = 8000
 
 export type EffectProps = {
 	'data-effect': TransitionEffect['kind']
@@ -30,7 +31,13 @@ type Props = {
 const GraphicElement = ({ pos, image, getUrl, blur: rawBlur = false, framed: rawFramed = false, lazy = false, effectProps, props: extraProps = {} }: Props) => {
 	const imgRef = useRef<HTMLImageElement>(null)
 	const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-	const [retryState, setRetryState] = useState<{ url: string; count: number }>({ url: "", count: 0 })
+	const stallTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+	const [retryState, setRetryState] = useState<{ url: string; count: number; loaded: boolean; exhausted: boolean }>({
+		url: "",
+		count: 0,
+		loaded: false,
+		exhausted: false,
+	})
 	const { getSpriteStyle, onImageLoad, onImageError } = useGameConfig()
 	image = image || (pos == "bg" ? "#000000" : "#00000000")
 	if (image.startsWith('"')) image = image.replaceAll('"', '')
@@ -42,17 +49,80 @@ const GraphicElement = ({ pos, image, getUrl, blur: rawBlur = false, framed: raw
 	const baseImgUrl = rawIsColor ? "" : getUrl(image)
 	const isColor = rawIsColor || baseImgUrl.startsWith("#")
 	const resolvedColor = rawIsColor ? image : baseImgUrl
-	const retryCount = retryState.url === baseImgUrl ? retryState.count : 0
+	const isSameUrl = retryState.url === baseImgUrl
+	const retryCount = isSameUrl ? retryState.count : 0
+	const isLoaded = isSameUrl && retryState.loaded
+	const isExhausted = isSameUrl && retryState.exhausted
 	const resolvedImgUrl =
 		!baseImgUrl || retryCount === 0
 			? baseImgUrl
 			: `${baseImgUrl}${baseImgUrl.includes("?") ? "&" : "?"}_r=${retryCount}`
+
+	// Stall watchdog: if a live CG/BG stays incomplete on a stalled mobile/Termux socket
+	// (without firing onError), abort and retry on a fresh connection instead of hanging 5 minutes!
+	useEffect(() => {
+		if (!baseImgUrl || isColor || isLoaded || isExhausted) return
+		const el = imgRef.current
+		if (el && el.complete && el.naturalWidth > 0) return
+
+		if (stallTimerRef.current !== null) {
+			clearTimeout(stallTimerRef.current)
+			stallTimerRef.current = null
+		}
+		stallTimerRef.current = setTimeout(() => {
+			stallTimerRef.current = null
+			const cur = imgRef.current
+			if (cur && cur.complete && cur.naturalWidth > 0) return
+			if (retryCount < IMG_RETRY_DELAYS_MS.length) {
+				setRetryState({ url: baseImgUrl, count: retryCount + 1, loaded: false, exhausted: false })
+			} else {
+				if (cur) {
+					try { cur.removeAttribute("src") } catch { /* ignore */ }
+				}
+				setRetryState({ url: baseImgUrl, count: retryCount, loaded: false, exhausted: true })
+				onImageError?.(baseImgUrl)
+			}
+		}, IMG_STALL_TIMEOUT_MS)
+
+		return () => {
+			if (stallTimerRef.current !== null) {
+				clearTimeout(stallTimerRef.current)
+				stallTimerRef.current = null
+			}
+		}
+	}, [baseImgUrl, isColor, retryCount, isLoaded, isExhausted, onImageError])
+
+	// Foreground / network recovery: if an image failed while Android/iOS froze Termux or a-Shell,
+	// automatically reload it the moment the user returns to the browser or taps Retry!
+	useEffect(() => {
+		if (!baseImgUrl || isColor || !isExhausted) return
+		const recover = () => {
+			if (document.visibilityState === "hidden") return
+			setRetryState((prev) =>
+				prev.url === baseImgUrl && prev.exhausted
+					? { url: baseImgUrl, count: prev.count + 1, loaded: false, exhausted: false }
+					: prev
+			)
+		}
+		document.addEventListener("visibilitychange", recover)
+		window.addEventListener("online", recover)
+		window.addEventListener("tsuki:server-recovered", recover)
+		return () => {
+			document.removeEventListener("visibilitychange", recover)
+			window.removeEventListener("online", recover)
+			window.removeEventListener("tsuki:server-recovered", recover)
+		}
+	}, [baseImgUrl, isColor, isExhausted])
 
 	useEffect(() => {
 		return () => {
 			if (retryTimerRef.current !== null) {
 				clearTimeout(retryTimerRef.current)
 				retryTimerRef.current = null
+			}
+			if (stallTimerRef.current !== null) {
+				clearTimeout(stallTimerRef.current)
+				stallTimerRef.current = null
 			}
 		}
 	}, [baseImgUrl])
@@ -78,6 +148,15 @@ const GraphicElement = ({ pos, image, getUrl, blur: rawBlur = false, framed: raw
 				clearTimeout(retryTimerRef.current)
 				retryTimerRef.current = null
 			}
+			if (stallTimerRef.current !== null) {
+				clearTimeout(stallTimerRef.current)
+				stallTimerRef.current = null
+			}
+			setRetryState((prev) =>
+				prev.url === baseImgUrl && prev.loaded
+					? prev
+					: { url: baseImgUrl, count: retryCount, loaded: true, exhausted: false }
+			)
 			onImageLoad?.(baseImgUrl)
 		}
 
@@ -86,14 +165,19 @@ const GraphicElement = ({ pos, image, getUrl, blur: rawBlur = false, framed: raw
 				clearTimeout(retryTimerRef.current)
 				retryTimerRef.current = null
 			}
+			if (stallTimerRef.current !== null) {
+				clearTimeout(stallTimerRef.current)
+				stallTimerRef.current = null
+			}
 			if (retryCount < IMG_RETRY_DELAYS_MS.length) {
 				const nextCount = retryCount + 1
 				const delay = IMG_RETRY_DELAYS_MS[retryCount]
 				retryTimerRef.current = setTimeout(() => {
 					retryTimerRef.current = null
-					setRetryState({ url: baseImgUrl, count: nextCount })
+					setRetryState({ url: baseImgUrl, count: nextCount, loaded: false, exhausted: false })
 				}, delay)
 			} else {
+				setRetryState({ url: baseImgUrl, count: retryCount, loaded: false, exhausted: true })
 				onImageError?.(baseImgUrl)
 			}
 		}

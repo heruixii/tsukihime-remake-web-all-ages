@@ -32,6 +32,32 @@ export function createTranslationStore<T extends Record<string, any>>(
   const ignoredPaths = new Set(optionalPaths)
   const StringsContext = createContext<string|null|undefined>(undefined)
   let targetId: TranslationId = ""
+  let initFailed = false
+  let recoveryAttached = false
+
+  async function fetchJsonWithRetry(url: string, init?: RequestInit, maxAttempts = 4): Promise<Record<string, any>> {
+    const backoffMs = [300, 900, 1800]
+    let lastErr: unknown = null
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const targetUrl = attempt === 0
+        ? url
+        : `${url}${url.includes("?") ? "&" : "?"}_r=${attempt}`
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null
+      try {
+        const res = await fetchJson(targetUrl, ctrl ? { ...init, signal: ctrl.signal } : init)
+        return res as Record<string, any>
+      } catch (err) {
+        lastErr = err
+      } finally {
+        if (timer !== null) clearTimeout(timer)
+      }
+      if (attempt < maxAttempts - 1) {
+        await new Promise((r) => setTimeout(r, backoffMs[Math.min(attempt, backoffMs.length - 1)]))
+      }
+    }
+    throw lastErr ?? new Error(`Failed to fetch ${url}`)
+  }
 
   function coversAllKeys(source: object, reference: object, path = ""): boolean {
     for (const [key, refVal] of Object.entries(reference)) {
@@ -68,7 +94,7 @@ export function createTranslationStore<T extends Record<string, any>>(
     const {dir, "last-update": lastUpdate} = languages[id]
     const path = dir.startsWith("./") ? assetsPath + dir.substring(2) : dir
     const [lang, game] = await Promise.all(["lang", "game"].map(name =>
-      fetchJson(`${path}/${name}.json?v=${appVersion}-${lastUpdate}`)
+      fetchJsonWithRetry(`${path}/${name}.json?v=${appVersion}-${lastUpdate}`)
         .then(json => insertDirectory(json, dir))
     ))
     return deepAssign(lang, game)
@@ -107,10 +133,13 @@ export function createTranslationStore<T extends Record<string, any>>(
         return
       deepAssign(strings, loaded, {clean: true})
       stringsStorage.set(strings)
+      initFailed = false
     } catch (error) {
       if (targetId !== id)
         return
       console.error(`unable to load translation "${id}"`, error)
+      initFailed = true
+      attachAutoRecovery()
       targetId = strings.id
       if (strings.id)
         settings.language = strings.id
@@ -152,22 +181,47 @@ export function createTranslationStore<T extends Record<string, any>>(
     return languages[settings.language]?.locale ?? "en-US"
   }
 
+  function attachAutoRecovery() {
+    if (recoveryAttached || typeof window === "undefined") return
+    recoveryAttached = true
+    const onRecover = () => {
+      if (document.visibilityState === "hidden") return
+      if (initFailed || !strings.id) {
+        void retryLanguageLoad()
+      }
+    }
+    document.addEventListener("visibilitychange", onRecover)
+    window.addEventListener("online", onRecover)
+  }
+
+  let observingLang = false
+
   async function initTranslations() {
     try {
-      const fetched = await fetchJson(`${assetsPath}languages.json?v=${appVersion}`, {cache: "no-cache"})
+      const fetched = await fetchJsonWithRetry(`${assetsPath}languages.json?v=${appVersion}`, {cache: "no-cache"})
       for (const id of Object.keys(languages))
         delete languages[id]
       Object.assign(languages, fetched)
       languagesStorage.set(languages)
     } catch (error) {
       console.error("unable to fetch the list of translations", error)
+      initFailed = true
+      attachAutoRecovery()
     }
     if (Object.keys(languages).length === 0) {
       selection.ready = true
       return
     }
-    observe(settings, "language", selectLanguage)
+    if (!observingLang) {
+      observingLang = true
+      observe(settings, "language", selectLanguage)
+    }
     await selectLanguage(settings.language)
+  }
+
+  async function retryLanguageLoad() {
+    targetId = ""
+    await initTranslations()
   }
 
   initTranslations()
@@ -180,5 +234,6 @@ export function createTranslationStore<T extends Record<string, any>>(
     getLocale,
     isLanguageLoaded,
     waitLanguageLoad,
+    retryLanguageLoad,
   }
 }

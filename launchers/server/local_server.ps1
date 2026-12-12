@@ -2,6 +2,7 @@
     [Parameter(Mandatory=$true)]
     [string]$AppDir,
     [int]$Port = 18888,
+    [string]$SavesDir = "",
     [switch]$Lan,
     [switch]$NoOpen
 )
@@ -13,6 +14,17 @@ try {
     $indexCheck = [System.IO.Path]::Combine($resolvedApp, "index.html")
     if (-not [System.IO.File]::Exists($indexCheck)) {
         throw ("Missing app\index.html under: " + $resolvedApp + " (please extract the full ZIP archive first)")
+    }
+
+    if ([string]::IsNullOrEmpty($SavesDir)) {
+        $parentDir = [System.IO.Directory]::GetParent($resolvedApp)
+        if ($parentDir -ne $null) {
+            $resolvedSaves = [System.IO.Path]::Combine($parentDir.FullName, "saves")
+        } else {
+            $resolvedSaves = [System.IO.Path]::Combine($resolvedApp, "saves")
+        }
+    } else {
+        $resolvedSaves = [System.IO.Path]::GetFullPath($SavesDir)
     }
 
     # Check if already running on fixed port 18888 (preserve single origin for persistent localStorage saves)
@@ -42,21 +54,31 @@ try {
         [Environment]::Exit(0)
     }
 
-    # Pure C# 2.0 / .NET 2.0 compatible high-performance HTTP/1.1 Keep-Alive server
+    # Pure C# 2.0 / .NET 2.0 compatible high-performance HTTP/1.1 Keep-Alive server + atomic local disk saves
     # Works on Windows 7 PowerShell 2.0 through Windows 11 PowerShell 5.1 with zero external deps
     $csharp = @"
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 
 public sealed class TsukiLocalHttpServer {
+    private const int MAX_SAVE_BYTES = 16777216;
+    private const int GZIP_MIN_BYTES = 1024;
+    private const int GZIP_MAX_BYTES = 2097152;
+    private const int GZIP_CACHE_MAX = 48;
     private readonly string _root;
+    private readonly string _savesDir;
     private readonly int _port;
     private readonly TcpListener _listener;
+    private readonly object _saveLock = new object();
+    private readonly object _gzipLock = new object();
+    private readonly Dictionary<string, byte[]> _gzipCache = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+    private readonly LinkedList<string> _gzipOrder = new LinkedList<string>();
     private volatile bool _running;
 
     private static readonly Dictionary<string, string> MimeTypes;
@@ -87,8 +109,14 @@ public sealed class TsukiLocalHttpServer {
         MimeTypes.Add(".wasm", "application/wasm");
     }
 
-    public TsukiLocalHttpServer(string rootDir, int port, bool allowLan) {
+    public TsukiLocalHttpServer(string rootDir, int port, bool allowLan, string savesDir) {
         _root = Path.GetFullPath(rootDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        if (string.IsNullOrEmpty(savesDir)) {
+            DirectoryInfo parent = Directory.GetParent(_root);
+            _savesDir = parent != null ? Path.Combine(parent.FullName, "saves") : Path.Combine(_root, "saves");
+        } else {
+            _savesDir = Path.GetFullPath(savesDir);
+        }
         _port = port;
         _listener = new TcpListener(allowLan ? IPAddress.Any : IPAddress.Loopback, port);
     }
@@ -147,6 +175,9 @@ public sealed class TsukiLocalHttpServer {
                     string rangeHeader = null;
                     string ifNoneMatch = null;
                     string connHeader = null;
+                    string expectHeader = null;
+                    string acceptEncoding = null;
+                    long contentLength = -1;
                     for (int i = 1; i < lines.Length; i++) {
                         int idx = lines[i].IndexOf(':');
                         if (idx > 0) {
@@ -158,6 +189,13 @@ public sealed class TsukiLocalHttpServer {
                                 ifNoneMatch = v;
                             } else if (k.Equals("Connection", StringComparison.OrdinalIgnoreCase)) {
                                 connHeader = v;
+                            } else if (k.Equals("Content-Length", StringComparison.OrdinalIgnoreCase)) {
+                                long parsedLen;
+                                if (long.TryParse(v, out parsedLen) && parsedLen >= 0) contentLength = parsedLen;
+                            } else if (k.Equals("Expect", StringComparison.OrdinalIgnoreCase)) {
+                                expectHeader = v;
+                            } else if (k.Equals("Accept-Encoding", StringComparison.OrdinalIgnoreCase)) {
+                                acceptEncoding = v;
                             }
                         }
                     }
@@ -167,13 +205,39 @@ public sealed class TsukiLocalHttpServer {
                         || (isHttp10 && (connHeader == null || connHeader.IndexOf("keep-alive", StringComparison.OrdinalIgnoreCase) < 0));
                     bool keepAlive = !clientClose && (reqCount + 1 < 120);
 
-                    if (method != "GET" && method != "HEAD") {
-                        WriteSimple(stream, 405, "Method Not Allowed", "Method Not Allowed", method == "HEAD", false);
+                    int qIdx = rawTarget.IndexOf('?');
+                    string pathPart = qIdx >= 0 ? rawTarget.Substring(0, qIdx) : rawTarget;
+
+                    if (pathPart.Equals("/api/ping", StringComparison.OrdinalIgnoreCase)) {
+                        if (method == "GET" || method == "HEAD") {
+                            byte[] pingResp = Encoding.UTF8.GetBytes("{\"ok\":1,\"tsukiLocalServer\":1}");
+                            WriteJsonHeader(stream, 200, "OK", pingResp.Length, keepAlive);
+                            if (method != "HEAD") stream.Write(pingResp, 0, pingResp.Length);
+                            if (!keepAlive) break;
+                            continue;
+                        }
+                        WriteSimple(stream, 405, "Method Not Allowed", "Method Not Allowed", false, false);
                         break;
                     }
 
-                    int qIdx = rawTarget.IndexOf('?');
-                    string pathPart = qIdx >= 0 ? rawTarget.Substring(0, qIdx) : rawTarget;
+                    if (pathPart.Equals("/api/local-save", StringComparison.OrdinalIgnoreCase)) {
+                        if (!HandleLocalSaveApi(stream, method, contentLength, expectHeader, rxBuf, ref rxPos, ref rxLen, keepAlive)) {
+                            break;
+                        }
+                        if (!keepAlive) break;
+                        continue;
+                    }
+
+                    if (method != "GET" && method != "HEAD") {
+                        // Drain small unread request body before closing so Winsock sends FIN instead of TCP RST
+                        if (contentLength > 0 && contentLength <= 65536) {
+                            ReadExactBodyBuffered(stream, rxBuf, ref rxPos, ref rxLen, (int)contentLength);
+                        }
+                        WriteSimple(stream, 405, "Method Not Allowed", "Method Not Allowed", method == "HEAD", false);
+                        try { client.Client.Shutdown(SocketShutdown.Send); } catch { }
+                        break;
+                    }
+
                     string decoded;
                     try { decoded = Uri.UnescapeDataString(pathPart); }
                     catch { decoded = pathPart; }
@@ -204,7 +268,7 @@ public sealed class TsukiLocalHttpServer {
                         }
                     }
 
-                    if (!ServeFile(stream, candidate, method == "HEAD", rangeHeader, ifNoneMatch, keepAlive)) {
+                    if (!ServeFile(stream, candidate, method == "HEAD", rangeHeader, ifNoneMatch, acceptEncoding, keepAlive)) {
                         break;
                     }
                     if (!keepAlive) break;
@@ -213,6 +277,196 @@ public sealed class TsukiLocalHttpServer {
                 // ignore aborted or idle-timed-out client connections
             }
         }
+    }
+
+    private bool HandleLocalSaveApi(
+        NetworkStream stream,
+        string method,
+        long contentLength,
+        string expectHeader,
+        byte[] rxBuf,
+        ref int rxPos,
+        ref int rxLen,
+        bool keepAlive
+    ) {
+        string mainPath = Path.Combine(_savesDir, "tsukihime_autosave.thfull");
+        string bakPath = Path.Combine(_savesDir, "tsukihime_autosave.thfull.bak");
+        string tmpPath = Path.Combine(_savesDir, "tsukihime_autosave.thfull.tmp");
+        string erasedPath = Path.Combine(_savesDir, "tsukihime_autosave.thfull.erased.bak");
+
+        if (method == "OPTIONS") {
+            string hdr =
+                "HTTP/1.1 204 No Content\r\n" +
+                "Allow: GET, HEAD, POST, DELETE, OPTIONS\r\n" +
+                "X-Tsuki-Local-Save: 1\r\n" +
+                "Content-Length: 0\r\n" +
+                "Connection: " + (keepAlive ? "keep-alive" : "close") + "\r\n" +
+                (keepAlive ? "Keep-Alive: timeout=15, max=120\r\n" : "") + "\r\n";
+            byte[] hb = Encoding.ASCII.GetBytes(hdr);
+            stream.Write(hb, 0, hb.Length);
+            return true;
+        }
+
+        if (method == "GET" || method == "HEAD") {
+            byte[] fileBytes = null;
+            string source = null;
+            lock (_saveLock) {
+                fileBytes = TryReadValidJsonFile(mainPath);
+                if (fileBytes != null) {
+                    source = "primary";
+                } else {
+                    fileBytes = TryReadValidJsonFile(bakPath);
+                    if (fileBytes != null) source = "backup";
+                }
+            }
+            if (fileBytes != null && source != null) {
+                byte[] prefix = Encoding.UTF8.GetBytes("{\"tsukiLocalSave\":1,\"exists\":true,\"source\":\"" + source + "\",\"data\":");
+                byte[] suffix = Encoding.UTF8.GetBytes("}");
+                int total = prefix.Length + fileBytes.Length + suffix.Length;
+                WriteJsonHeader(stream, 200, "OK", total, keepAlive);
+                if (method != "HEAD") {
+                    stream.Write(prefix, 0, prefix.Length);
+                    stream.Write(fileBytes, 0, fileBytes.Length);
+                    stream.Write(suffix, 0, suffix.Length);
+                }
+            } else {
+                byte[] resp = Encoding.UTF8.GetBytes("{\"tsukiLocalSave\":1,\"exists\":false}");
+                WriteJsonHeader(stream, 200, "OK", resp.Length, keepAlive);
+                if (method != "HEAD") stream.Write(resp, 0, resp.Length);
+            }
+            return true;
+        }
+
+        if (method == "POST") {
+            if (contentLength <= 0) {
+                WriteJsonBody(stream, 400, "Bad Request", "{\"tsukiLocalSave\":1,\"ok\":false,\"error\":\"missing_body\"}", false);
+                return false;
+            }
+            if (contentLength > MAX_SAVE_BYTES) {
+                WriteJsonBody(stream, 413, "Payload Too Large", "{\"tsukiLocalSave\":1,\"ok\":false,\"error\":\"too_large\"}", false);
+                return false;
+            }
+            if (expectHeader != null && expectHeader.IndexOf("100-continue", StringComparison.OrdinalIgnoreCase) >= 0) {
+                byte[] cont = Encoding.ASCII.GetBytes("HTTP/1.1 100 Continue\r\n\r\n");
+                stream.Write(cont, 0, cont.Length);
+            }
+            byte[] body = ReadExactBodyBuffered(stream, rxBuf, ref rxPos, ref rxLen, (int)contentLength);
+            if (body == null) return false;
+
+            if (!IsValidSavePayload(body)) {
+                WriteJsonBody(stream, 400, "Bad Request", "{\"tsukiLocalSave\":1,\"ok\":false,\"error\":\"invalid_json\"}", keepAlive);
+                return keepAlive;
+            }
+
+            try {
+                lock (_saveLock) {
+                    if (!Directory.Exists(_savesDir)) Directory.CreateDirectory(_savesDir);
+                    using (FileStream fs = new FileStream(tmpPath, FileMode.Create, FileAccess.Write, FileShare.None)) {
+                        fs.Write(body, 0, body.Length);
+                        fs.Flush();
+                    }
+                    if (File.Exists(mainPath)) {
+                        try {
+                            File.Replace(tmpPath, mainPath, bakPath, true);
+                        } catch {
+                            try { File.Copy(mainPath, bakPath, true); } catch { }
+                            if (File.Exists(mainPath)) File.Delete(mainPath);
+                            File.Move(tmpPath, mainPath);
+                        }
+                    } else {
+                        File.Move(tmpPath, mainPath);
+                    }
+                }
+                WriteJsonBody(stream, 200, "OK", "{\"tsukiLocalSave\":1,\"ok\":true,\"bytes\":" + body.Length + "}", keepAlive);
+                return true;
+            } catch {
+                WriteJsonBody(stream, 500, "Internal Server Error", "{\"tsukiLocalSave\":1,\"ok\":false,\"error\":\"io_error\"}", keepAlive);
+                return true;
+            }
+        }
+
+        if (method == "DELETE") {
+            try {
+                lock (_saveLock) {
+                    if (File.Exists(mainPath)) {
+                        try { File.Copy(mainPath, erasedPath, true); } catch { }
+                        File.Delete(mainPath);
+                    }
+                    if (File.Exists(bakPath)) {
+                        File.Delete(bakPath);
+                    }
+                }
+                WriteJsonBody(stream, 200, "OK", "{\"tsukiLocalSave\":1,\"ok\":true,\"cleared\":true}", keepAlive);
+                return true;
+            } catch {
+                WriteJsonBody(stream, 500, "Internal Server Error", "{\"tsukiLocalSave\":1,\"ok\":false,\"error\":\"io_error\"}", keepAlive);
+                return true;
+            }
+        }
+
+        WriteSimple(stream, 405, "Method Not Allowed", "Method Not Allowed", false, false);
+        return false;
+    }
+
+    private static byte[] TryReadValidJsonFile(string path) {
+        try {
+            if (!File.Exists(path)) return null;
+            byte[] data = File.ReadAllBytes(path);
+            if (IsValidSavePayload(data)) return data;
+        } catch {
+            // ignore unreadable/corrupt file
+        }
+        return null;
+    }
+
+    private static bool IsValidSavePayload(byte[] data) {
+        if (data == null || data.Length < 12) return false;
+        try {
+            string s = Encoding.UTF8.GetString(data).Trim();
+            return s.Length >= 12
+                && s[0] == '{'
+                && s[s.Length - 1] == '}'
+                && s.IndexOf("\"settings\"", StringComparison.Ordinal) >= 0;
+        } catch {
+            return false;
+        }
+    }
+
+    private static byte[] ReadExactBodyBuffered(NetworkStream stream, byte[] buf, ref int pos, ref int len, int targetLen) {
+        byte[] outBuf = new byte[targetLen];
+        int copied = 0;
+        if (pos < len) {
+            int avail = len - pos;
+            int take = avail < targetLen ? avail : targetLen;
+            Buffer.BlockCopy(buf, pos, outBuf, 0, take);
+            pos += take;
+            copied += take;
+        }
+        while (copied < targetLen) {
+            int n = stream.Read(outBuf, copied, targetLen - copied);
+            if (n <= 0) return null;
+            copied += n;
+        }
+        return outBuf;
+    }
+
+    private static void WriteJsonHeader(NetworkStream stream, int code, string status, int contentLength, bool keepAlive) {
+        string hdr =
+            "HTTP/1.1 " + code + " " + status + "\r\n" +
+            "Content-Type: application/json; charset=utf-8\r\n" +
+            "Cache-Control: no-store, no-cache, must-revalidate\r\n" +
+            "X-Tsuki-Local-Save: 1\r\n" +
+            "Content-Length: " + contentLength + "\r\n" +
+            "Connection: " + (keepAlive ? "keep-alive" : "close") + "\r\n" +
+            (keepAlive ? "Keep-Alive: timeout=15, max=120\r\n" : "") + "\r\n";
+        byte[] hb = Encoding.ASCII.GetBytes(hdr);
+        stream.Write(hb, 0, hb.Length);
+    }
+
+    private static void WriteJsonBody(NetworkStream stream, int code, string status, string json, bool keepAlive) {
+        byte[] bb = Encoding.UTF8.GetBytes(json);
+        WriteJsonHeader(stream, code, status, bb.Length, keepAlive);
+        if (bb.Length > 0) stream.Write(bb, 0, bb.Length);
     }
 
     private static string ReadHeadersBuffered(NetworkStream stream, byte[] buf, ref int pos, ref int len) {
@@ -257,7 +511,42 @@ public sealed class TsukiLocalHttpServer {
         }
     }
 
-    private static bool ServeFile(NetworkStream stream, string filePath, bool headOnly, string rangeHeader, string ifNoneMatch, bool keepAlive) {
+    private static bool IsCompressibleExt(string extLow) {
+        return extLow == ".html" || extLow == ".js" || extLow == ".mjs" ||
+               extLow == ".css" || extLow == ".json" || extLow == ".txt" || extLow == ".svg";
+    }
+
+    private byte[] GetGzippedBytes(string filePath, long totalLen, long ticks) {
+        string key = filePath + "|" + totalLen.ToString() + "|" + ticks.ToString();
+        lock (_gzipLock) {
+            byte[] cached;
+            if (_gzipCache.TryGetValue(key, out cached)) {
+                return cached;
+            }
+        }
+        byte[] raw = File.ReadAllBytes(filePath);
+        byte[] compressed;
+        using (MemoryStream ms = new MemoryStream()) {
+            using (GZipStream gz = new GZipStream(ms, CompressionMode.Compress, true)) {
+                gz.Write(raw, 0, raw.Length);
+            }
+            compressed = ms.ToArray();
+        }
+        lock (_gzipLock) {
+            if (!_gzipCache.ContainsKey(key)) {
+                _gzipCache.Add(key, compressed);
+                _gzipOrder.AddLast(key);
+                while (_gzipOrder.Count > GZIP_CACHE_MAX) {
+                    string oldest = _gzipOrder.First.Value;
+                    _gzipOrder.RemoveFirst();
+                    _gzipCache.Remove(oldest);
+                }
+            }
+        }
+        return compressed;
+    }
+
+    private bool ServeFile(NetworkStream stream, string filePath, bool headOnly, string rangeHeader, string ifNoneMatch, string acceptEncoding, bool keepAlive) {
         FileInfo fi = new FileInfo(filePath);
         long totalLen = fi.Length;
         string ext = fi.Extension;
@@ -273,19 +562,45 @@ public sealed class TsukiLocalHttpServer {
              extLow == ".png" || extLow == ".jpg" || extLow == ".jpeg" || extLow == ".svg" ||
              extLow == ".woff2" || extLow == ".wasm" || extLow == ".js" || extLow == ".css");
         string cacheCtrl = isImmutable ? "public, max-age=31536000, immutable" : "no-cache";
-        string etag = "W/\"" + totalLen.ToString("x") + "-" + fi.LastWriteTimeUtc.Ticks.ToString("x") + "\"";
+        bool compressible = IsCompressibleExt(extLow);
+        bool useGzip = compressible && totalLen >= GZIP_MIN_BYTES && totalLen <= GZIP_MAX_BYTES &&
+            string.IsNullOrEmpty(rangeHeader) && acceptEncoding != null &&
+            acceptEncoding.IndexOf("gzip", StringComparison.OrdinalIgnoreCase) >= 0;
+        long ticks = fi.LastWriteTimeUtc.Ticks;
+        string etag = "W/\"" + totalLen.ToString("x") + "-" + ticks.ToString("x") + (useGzip ? "-gz" : "") + "\"";
 
         if (!string.IsNullOrEmpty(ifNoneMatch) && string.IsNullOrEmpty(rangeHeader) && ifNoneMatch.IndexOf(etag, StringComparison.Ordinal) >= 0) {
             StringBuilder sb304 = new StringBuilder();
             sb304.Append("HTTP/1.1 304 Not Modified\r\n");
             sb304.Append("ETag: ").Append(etag).Append("\r\n");
             sb304.Append("Cache-Control: ").Append(cacheCtrl).Append("\r\n");
-            sb304.Append("Content-Length: 0\r\n");
+            if (compressible) sb304.Append("Vary: Accept-Encoding\r\n");
             sb304.Append("Connection: ").Append(keepAlive ? "keep-alive" : "close").Append("\r\n");
             if (keepAlive) sb304.Append("Keep-Alive: timeout=15, max=120\r\n");
             sb304.Append("\r\n");
             byte[] b304 = Encoding.ASCII.GetBytes(sb304.ToString());
             stream.Write(b304, 0, b304.Length);
+            return true;
+        }
+
+        if (useGzip) {
+            byte[] gzBytes = GetGzippedBytes(filePath, totalLen, ticks);
+            StringBuilder sbGz = new StringBuilder();
+            sbGz.Append("HTTP/1.1 200 OK\r\n");
+            sbGz.Append("Content-Type: ").Append(mime).Append("\r\n");
+            sbGz.Append("Content-Encoding: gzip\r\n");
+            sbGz.Append("Vary: Accept-Encoding\r\n");
+            sbGz.Append("ETag: ").Append(etag).Append("\r\n");
+            sbGz.Append("Cache-Control: ").Append(cacheCtrl).Append("\r\n");
+            sbGz.Append("Content-Length: ").Append(gzBytes.Length).Append("\r\n");
+            sbGz.Append("Connection: ").Append(keepAlive ? "keep-alive" : "close").Append("\r\n");
+            if (keepAlive) sbGz.Append("Keep-Alive: timeout=15, max=120\r\n");
+            sbGz.Append("\r\n");
+            byte[] gzHdr = Encoding.ASCII.GetBytes(sbGz.ToString());
+            stream.Write(gzHdr, 0, gzHdr.Length);
+            if (!headOnly && gzBytes.Length > 0) {
+                stream.Write(gzBytes, 0, gzBytes.Length);
+            }
             return true;
         }
 
@@ -338,6 +653,7 @@ public sealed class TsukiLocalHttpServer {
         sb.Append("Accept-Ranges: bytes\r\n");
         sb.Append("ETag: ").Append(etag).Append("\r\n");
         sb.Append("Cache-Control: ").Append(cacheCtrl).Append("\r\n");
+        if (compressible) sb.Append("Vary: Accept-Encoding\r\n");
         sb.Append("Content-Length: ").Append(sendLen).Append("\r\n");
         if (isPartial) {
             sb.Append("Content-Range: bytes ").Append(start).Append("-").Append(end).Append("/").Append(totalLen).Append("\r\n");
@@ -372,7 +688,7 @@ public sealed class TsukiLocalHttpServer {
         Add-Type -TypeDefinition $csharp -Language CSharp
     }
 
-    $server = New-Object TsukiLocalHttpServer($resolvedApp, $Port, [bool]$Lan)
+    $server = New-Object TsukiLocalHttpServer($resolvedApp, $Port, [bool]$Lan, $resolvedSaves)
     $server.Start()
 
     $lanIp = $null
@@ -392,7 +708,7 @@ public sealed class TsukiLocalHttpServer {
     }
 
     Write-Host "==========================================================" -ForegroundColor Cyan
-    Write-Host "  月姬 · 重制版 (全年龄本地离线版 · HTTP/1.1 Keep-Alive) 已启动" -ForegroundColor White
+    Write-Host "  月姬 · 重制版 (全年龄本地离线版 · 自动落盘存档 + Keep-Alive) 已启动" -ForegroundColor White
     Write-Host "  本机访问地址: $url" -ForegroundColor Green
     if ($Lan) {
         if ($lanIp) {
@@ -403,7 +719,7 @@ public sealed class TsukiLocalHttpServer {
         Write-Host "  手机与电脑连接同一 Wi-Fi，用 Safari / Chrome 打开上方地址即可零占用秒玩！" -ForegroundColor Gray
         Write-Host "  (若 Windows 防火墙弹窗，请勾选「专用网络」并点击「允许访问」)" -ForegroundColor Gray
     }
-    Write-Host "  固定端口说明: 请始终通过本脚本启动，以保留浏览器本地存档" -ForegroundColor Yellow
+    Write-Host "  本地自动存档: $resolvedSaves\tsukihime_autosave.thfull (电脑/手机局域网自动互通)" -ForegroundColor Green
     Write-Host "  游玩期间请保持此窗口开启，关闭本窗口即可停止本地服务。" -ForegroundColor Gray
     Write-Host "  (Win7 用户请使用 Chrome 109 / Edge 109 / Firefox 115 ESR 打开)" -ForegroundColor Gray
     Write-Host "==========================================================" -ForegroundColor Cyan

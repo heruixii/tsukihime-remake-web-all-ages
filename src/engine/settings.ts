@@ -107,7 +107,7 @@ export async function computeSaveHash() {
   return h
 }
 
-const REMASTER_PREF_KEYS = [
+export const REMASTER_PREF_KEYS = [
   "tsuki_remake_visual_mode",
   "tsuki_bilingual_lang",
   "tsuki_bilingual_prefs_v2",
@@ -118,7 +118,7 @@ const REMASTER_PREF_KEYS = [
   "tsuki_fc_continuous",
 ] as const
 
-function readRemasterPrefs(): Record<string, string> {
+export function readRemasterPrefs(): Record<string, string> {
   const out: Record<string, string> = {}
   try {
     if (typeof localStorage === "undefined") return out
@@ -132,7 +132,7 @@ function readRemasterPrefs(): Record<string, string> {
   return out
 }
 
-function restoreRemasterPrefs(prefs: Record<string, unknown> | undefined) {
+export function restoreRemasterPrefs(prefs: Record<string, unknown> | undefined) {
   if (!prefs || typeof prefs !== "object") return
   try {
     if (typeof localStorage === "undefined") return
@@ -140,8 +140,10 @@ function restoreRemasterPrefs(prefs: Record<string, unknown> | undefined) {
     for (const k of REMASTER_PREF_KEYS) {
       const v = prefs[k]
       if (typeof v === "string") {
-        localStorage.setItem(k, v)
-        changed = true
+        if (localStorage.getItem(k) !== v) {
+          localStorage.setItem(k, v)
+          changed = true
+        }
       }
     }
     if (changed && typeof window !== "undefined") {
@@ -152,11 +154,25 @@ function restoreRemasterPrefs(prefs: Record<string, unknown> | undefined) {
   }
 }
 
-type Savefile = {
+export function applySettingsDiff(diff: JSONObject) {
+  settings[restoreSymbol](diff)
+  settings.saveToStorage()
+}
+
+export type Savefile = {
   version: string
   settings: PartialJSON<NoMethods<Settings>>,
   saveStates?: SaveState[],
   remasterPrefs?: Record<string, string>,
+  _localSync?: {
+    updatedAt: number
+    hasProgress: boolean
+    sessionHistory?: {
+      pages: unknown[]
+      scenes: unknown[]
+      updatedAt: number
+    } | null
+  },
 }
 
 export const exportGameData = () => {
@@ -209,6 +225,13 @@ export const importGameDataFromJSON = async (json: Savefile | SaveState) => {
     if (settings.lastFullExport.date == timeStamp)
       settings.lastFullExport.hash = hash
   })
+  if (typeof window !== "undefined") {
+    try {
+      window.dispatchEvent(new CustomEvent("tsuki:data-imported"))
+    } catch {
+      // ignore
+    }
+  }
 }
 
 export const importGameData = async (accept = `.${FULLSAVE_EXT}`): Promise<boolean> => {

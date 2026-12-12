@@ -1,6 +1,6 @@
 import { observe, observeChildren } from "@tsukiweb/common/utils/Observer"
 import { displayMode, SCREEN } from "app/utils/display"
-import { mediaUrl } from "../remake/mediaBase"
+import { isLocalMediaBase, mediaUrl } from "../remake/mediaBase"
 import { fetchResponseWithTimeout, reportMediaCdnFailure, reportMediaCdnSuccess } from "../remake/mediaHealth"
 import { audio } from "./audio"
 import { oggOpusWorker } from "./oggOpusWorkerClient"
@@ -53,6 +53,57 @@ const STORAGE_SHIKI_MODE = "tsuki_voice_shiki_mode"
 const PREFETCH_BUFFER_LIMIT = isMobileVoiceDevice ? 16 : 36
 const DECODED_BUFFER_LIMIT = isMobileVoiceDevice ? 10 : 24
 const VOICE_WAIT_SAFETY_MS = 18000
+
+async function tryResumeAudioContext(ctx: AudioContext, timeoutMs = 350): Promise<boolean> {
+  if ((ctx.state as string) === "running") return true
+  try {
+    await Promise.race([
+      ctx.resume().catch(() => {}),
+      new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
+    ])
+  } catch {
+    // ignore
+  }
+  return (ctx.state as string) === "running"
+}
+
+function decodeAudioDataWithTimeout(ctx: AudioContext, rawBuf: ArrayBuffer, timeoutMs = 6000): Promise<AudioBuffer> {
+  return new Promise<AudioBuffer>((resolve, reject) => {
+    let settled = false
+    const timer = setTimeout(() => {
+      if (settled) return
+      settled = true
+      reject(new Error("decodeAudioData timed out"))
+    }, timeoutMs)
+    ctx.decodeAudioData(rawBuf).then(
+      (decoded) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        resolve(decoded)
+      },
+      (err) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        reject(err)
+      },
+    )
+  })
+}
+
+function releaseHtmlAudioElement(el: HTMLAudioElement): void {
+  try {
+    el.onended = null
+    el.onerror = null
+    el.pause()
+    el.removeAttribute("src")
+    // Force Chromium / Android WebView / Honor Browser to release the underlying MediaCodec slot immediately
+    el.load()
+  } catch {
+    // ignore
+  }
+}
 
 function readStoredBool(key: string, fallback: boolean): boolean {
   try {
@@ -451,10 +502,27 @@ class VoiceManager {
       }
     })
     if (typeof document !== "undefined") {
+      const recoverOnForeground = () => {
+        if (document.hidden) return
+        this._failedSceneCooldown.clear()
+        unlockAudioCtx()
+        const activeLabel = (window as unknown as { script?: { currentLabel?: string } }).script?.currentLabel
+        if (activeLabel) {
+          const sid = normalizeSceneId(activeLabel)
+          if (sid && VOICED_SCENE_IDS.has(sid) && !this._cache.has(sid)) {
+            void this.preloadScene(sid)
+          }
+        }
+      }
       document.addEventListener("visibilitychange", () => {
         this._hiddenMuted = settings.autoMute && document.hidden
         this._syncVolume()
+        if (!document.hidden) {
+          recoverOnForeground()
+        }
       })
+      window.addEventListener("tsuki:server-recovered", recoverOnForeground)
+      window.addEventListener("online", recoverOnForeground)
       const unlockAudioCtx = () => {
         try {
           if ((audio.context.state as string) !== "running") {
@@ -691,11 +759,15 @@ class VoiceManager {
       return hit
     }
     const fetchWithRetry = async (): Promise<ArrayBuffer | null> => {
+      const timeoutMs = isLocalMediaBase() ? 5000 : 10000
       const backoffMs = [250, 700]
       let lastErr: unknown = null
       for (let attempt = 0; attempt < 3; attempt++) {
+        const reqUrl = attempt === 0
+          ? url
+          : `${url}${url.includes("?") ? "&" : "?"}_r=${attempt}`
         try {
-          const res = await fetchResponseWithTimeout(url, 10000, (r) => r.arrayBuffer())
+          const res = await fetchResponseWithTimeout(reqUrl, timeoutMs, (r) => r.arrayBuffer())
           if (res.ok) {
             reportMediaCdnSuccess()
             return res.data
@@ -841,7 +913,7 @@ class VoiceManager {
       .then(async (rawBuf) => {
         if (!rawBuf || gen < this._playToken) return null
         try {
-          const decoded = await ctx.decodeAudioData(rawBuf.slice(0))
+          const decoded = await decodeAudioDataWithTimeout(ctx, rawBuf.slice(0), 6000)
           this._putDecodedBuffer(url, decoded)
           return decoded
         } catch {
@@ -983,11 +1055,15 @@ class VoiceManager {
 
     const indexUrl = mediaUrl(`/remake-voice/index/${sceneId}.json?v=v19e`)
     const req = (async (): Promise<SceneVoiceIndex | null> => {
-      const backoffMs = [350, 900]
+      const timeoutMs = isLocalMediaBase() ? 6000 : 8000
+      const backoffMs = [300, 800]
       let lastErr: unknown = null
       for (let attempt = 0; attempt < 3; attempt++) {
+        const reqUrl = attempt === 0
+          ? indexUrl
+          : `${indexUrl}${indexUrl.includes("?") ? "&" : "?"}_r=${attempt}`
         try {
-          const res = await fetchResponseWithTimeout(indexUrl, 8000, (r) => r.json() as Promise<SceneVoiceIndex>)
+          const res = await fetchResponseWithTimeout(reqUrl, timeoutMs, (r) => r.json() as Promise<SceneVoiceIndex>)
           if (res.ok) {
             reportMediaCdnSuccess()
             this._failedSceneCooldown.delete(sceneId)
@@ -1268,13 +1344,15 @@ class VoiceManager {
       if (this._audio === el) {
         this._audio = null
       }
+      releaseHtmlAudioElement(el)
       this._finishPlaybackWait(waitToken)
     }
     el.onerror = () => {
+      const mediaErrCode = el.error?.code
       if (this._audio === el) {
         this._audio = null
       }
-      const mediaErrCode = el.error?.code
+      releaseHtmlAudioElement(el)
       // Switch to WASM decoder when the browser reports decode or unsupported format errors
       // (MEDIA_ERR_DECODE = 3 or MEDIA_ERR_SRC_NOT_SUPPORTED = 4), never on transient network errors!
       if (token === this._playToken && !this._forceWasm && (mediaErrCode === 3 || mediaErrCode === 4)) {
@@ -1297,6 +1375,7 @@ class VoiceManager {
       if (this._audio === el) {
         this._audio = null
       }
+      releaseHtmlAudioElement(el)
       if (token !== this._playToken) {
         this._finishPlaybackWait(waitToken)
         return
@@ -1321,7 +1400,7 @@ class VoiceManager {
     try {
       const ctx = audio.context
       if ((ctx.state as string) !== "running") {
-        await ctx.resume().catch(() => {})
+        await tryResumeAudioContext(ctx, 350)
       }
       if (token !== this._playToken) {
         this._finishPlaybackWait(waitToken)
@@ -1358,7 +1437,7 @@ class VoiceManager {
           return
         }
         try {
-          audioBuf = await ctx.decodeAudioData(rawBuf.slice(0))
+          audioBuf = await decodeAudioDataWithTimeout(ctx, rawBuf.slice(0), 6000)
           this._nativeDecodeFailCount = 0
         } catch {
           if (token !== this._playToken) {
@@ -1388,7 +1467,7 @@ class VoiceManager {
       }
 
       if ((ctx.state as string) !== "running") {
-        await ctx.resume().catch(() => {})
+        await tryResumeAudioContext(ctx, 350)
       }
       if (token !== this._playToken) {
         this._finishPlaybackWait(waitToken)
@@ -1427,7 +1506,7 @@ class VoiceManager {
     try {
       const ctx = audio.context
       if ((ctx.state as string) !== "running") {
-        await ctx.resume().catch(() => {})
+        await tryResumeAudioContext(ctx, 350)
       }
       if (token !== this._playToken) {
         this._finishPlaybackWait(waitToken)
@@ -1491,7 +1570,7 @@ class VoiceManager {
       this.stopAudioOnly()
 
       if ((ctx.state as string) !== "running") {
-        await ctx.resume().catch(() => {})
+        await tryResumeAudioContext(ctx, 350)
       }
       if (token !== this._playToken) {
         this._finishPlaybackWait(waitToken)
@@ -1515,6 +1594,7 @@ class VoiceManager {
         this._audio = el
         el.onended = () => {
           if (this._audio === el) this._audio = null
+          releaseHtmlAudioElement(el)
           if (this._blobUrl === blobUrl) {
             URL.revokeObjectURL(blobUrl)
             this._blobUrl = null
@@ -1523,6 +1603,7 @@ class VoiceManager {
         }
         el.onerror = () => {
           if (this._audio === el) this._audio = null
+          releaseHtmlAudioElement(el)
           if (this._blobUrl === blobUrl) {
             URL.revokeObjectURL(blobUrl)
             this._blobUrl = null
@@ -1531,6 +1612,7 @@ class VoiceManager {
         }
         void el.play().catch((err: unknown) => {
           if (this._audio === el) this._audio = null
+          releaseHtmlAudioElement(el)
           if (this._blobUrl === blobUrl) {
             URL.revokeObjectURL(blobUrl)
             this._blobUrl = null
@@ -1578,15 +1660,7 @@ class VoiceManager {
 
   private stopAudioOnly() {
     if (this._audio) {
-      try {
-        this._audio.onended = null
-        this._audio.onerror = null
-        this._audio.pause()
-        this._audio.currentTime = 0
-        this._audio.src = ""
-      } catch {
-        // ignore
-      }
+      releaseHtmlAudioElement(this._audio)
       this._audio = null
     }
     if (this._blobUrl) {

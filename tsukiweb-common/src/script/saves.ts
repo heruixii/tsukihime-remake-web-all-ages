@@ -90,7 +90,9 @@ export abstract class SavesManager<SS extends SaveState> extends Stored {
     }
     
     getLastSave(): SS | undefined {
-        return this.listSaves().reduce((a, b)=> a.date > b.date ? a : b)
+        const list = this.listSaves()
+        if (list.length === 0) return undefined
+        return list.reduce((a, b)=> a.date > b.date ? a : b)
     }
     
     /**

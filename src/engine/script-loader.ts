@@ -3,12 +3,48 @@ import { APP_VERSION } from "../app/utils/constants";
 import { waitLanguageLoad } from "../translation/lang"
 import { credits, scenesDir } from "translation/assets";
 import { ASSETS_PATH } from "@tsukiweb/common/constants";
+import { isLocalMediaBase } from "../remake/mediaBase";
+import { fetchResponseWithTimeout, reportMediaCdnFailure, reportMediaCdnSuccess } from "../remake/mediaHealth";
 import { isScene } from "./utils";
 
 const SCENE_CACHE_LIMIT = 16
 const sceneLinesCache = new Map<string, Promise<string[]>>()
 const prefetchedSources = new Set<string>()
 const nextSceneHooks = new Set<(nextSceneId: string) => void>()
+
+async function fetchTextWithRetry(baseUrl: string, kind: string, maxAttempts = 4): Promise<string> {
+	const timeoutMs = isLocalMediaBase() ? 7000 : 12000
+	const backoffMs = [300, 900, 1800]
+	let lastErr: unknown = null
+
+	for (let attempt = 0; attempt < maxAttempts; attempt++) {
+		const targetUrl = attempt === 0
+			? baseUrl
+			: `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}_r=${attempt}`
+		try {
+			const res = await fetchResponseWithTimeout(targetUrl, timeoutMs, (r) => r.text())
+			if (res.ok) {
+				reportMediaCdnSuccess()
+				return res.data
+			}
+			lastErr = new Error(`HTTP ${res.status} loading ${baseUrl}`)
+			if (res.status === 404 || res.status === 410) {
+				throw lastErr
+			}
+		} catch (err) {
+			lastErr = err
+			if (err instanceof Error && /^HTTP (404|410)\b/.test(err.message)) {
+				throw err
+			}
+		}
+		if (attempt < maxAttempts - 1) {
+			await new Promise((r) => setTimeout(r, backoffMs[Math.min(attempt, backoffMs.length - 1)]))
+		}
+	}
+
+	reportMediaCdnFailure(kind, baseUrl, lastErr)
+	throw lastErr ?? new Error(`Cannot load file ${baseUrl}`)
+}
 
 export function registerNextScenePrefetchHook(hook: (nextSceneId: string) => void): () => void {
 	nextSceneHooks.add(hook)
@@ -37,22 +73,20 @@ async function fetchScene(sceneId: string): Promise<string[]> {
 	}
 
 	const path = `${dir}/${normId}.txt?v=${APP_VERSION}`
-	const fetchWithRetry = async (): Promise<string[]> => {
-		try {
-			const response = await fetch(path)
-			if (!response?.ok) throw Error(`Cannot load file ${path}`)
-			return (await response.text()).trim().split(/\r?\n/)
-		} catch (firstErr) {
-			await new Promise((r) => setTimeout(r, 400))
-			const retry = await fetch(path)
-			if (!retry?.ok) throw firstErr
-			return (await retry.text()).trim().split(/\r?\n/)
-		}
-	}
-	const req = fetchWithRetry().catch((err) => {
-		sceneLinesCache.delete(cacheKey)
-		throw err
-	})
+	const req = fetchTextWithRetry(path, "script", 4)
+		.then((text) => {
+			const trimmed = text.trim()
+			if (!trimmed || /^<!doctype\s+html/i.test(trimmed)) {
+				throw new Error(`Invalid scene script payload for ${path}`)
+			}
+			return trimmed.split(/\r?\n/)
+		})
+		.catch((err) => {
+			if (sceneLinesCache.get(cacheKey) === req) {
+				sceneLinesCache.delete(cacheKey)
+			}
+			throw err
+		})
 
 	sceneLinesCache.set(cacheKey, req)
 	if (sceneLinesCache.size > SCENE_CACHE_LIMIT) {
@@ -63,13 +97,37 @@ async function fetchScene(sceneId: string): Promise<string[]> {
 }
 
 let cachedLogicScript: string | null = null
+let logicScriptInflight: Promise<string> | null = null
+
+export function preloadLogicScript(): Promise<string> {
+	if (cachedLogicScript) {
+		return Promise.resolve(cachedLogicScript)
+	}
+	if (logicScriptInflight) {
+		return logicScriptInflight
+	}
+	const url = `${ASSETS_PATH}logic.txt?v=${APP_VERSION}`
+	const req = fetchTextWithRetry(url, "logic", 4)
+		.then((text) => {
+			if (!text || (!text.includes("*skip20") && !text.trimStart().startsWith("*"))) {
+				throw new Error("Invalid logic.txt payload")
+			}
+			cachedLogicScript = text
+			return text
+		})
+		.finally(() => {
+			if (logicScriptInflight === req) {
+				logicScriptInflight = null
+			}
+		})
+	logicScriptInflight = req
+	return req
+}
 
 async function fetchLogicBlock(label: string) : Promise<string[]> {
 	await waitLanguageLoad()
 
-	const logicScript = cachedLogicScript ||= await fetch(
-		`${ASSETS_PATH}logic.txt?v=${APP_VERSION}`
-	).then(response => response.text())
+	const logicScript = await preloadLogicScript()
 	if (!logicScript)
 		throw Error(`Failed to load logic file`)
 	

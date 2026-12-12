@@ -10,6 +10,7 @@ import { isImage } from "@tsukiweb/common/utils/images";
 import { getGameVariable } from "engine/variables";
 import { NumVarName } from "@tsukiweb/common/script/types";
 import { subscribeRemake } from "remake/remakeStore";
+import { isLocalMediaBase } from "remake/mediaBase";
 
 
 /**
@@ -101,6 +102,9 @@ function loadAndDecodeImage(url: string, highPriority = false): Promise<string> 
 				settled = true
 				img.onload = null
 				img.onerror = null
+				// Abort the underlying HTTP request immediately so timed-out preloads never
+				// leak zombie sockets in the browser's 6-connection HTTP/1.1 pool!
+				try { img.src = "" } catch { /* ignore */ }
 				reject(new Error(`Image preload timed out: ${srcUrl}`))
 			}, timeoutMs)
 			const succeed = () => {
@@ -131,14 +135,15 @@ function loadAndDecodeImage(url: string, highPriority = false): Promise<string> 
 		})
 
 	const startLoad = async (): Promise<string> => {
+		const attemptTimeoutMs = isLocalMediaBase() ? 7000 : 12000
 		let img: HTMLImageElement
 		try {
-			img = await attemptLoad(url, 12000)
+			img = await attemptLoad(url, attemptTimeoutMs)
 		} catch {
 			// Single retry with cache-bust parameter so transient packet drops recover cleanly
 			const retryUrl = `${url}${url.includes("?") ? "&" : "?"}_r=1`
 			await new Promise((r) => setTimeout(r, 450))
-			img = await attemptLoad(retryUrl, 12000)
+			img = await attemptLoad(retryUrl, attemptTimeoutMs)
 		}
 		touchDecodedImg(url, img)
 		return url

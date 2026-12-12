@@ -1,12 +1,25 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import '@features/title-menu/styles/title-menu.scss'
 import * as m from "motion/react-m"
-import { useStrings } from 'translation/lang'
+import { retryLanguageLoad, useStrings } from 'translation/lang'
 import { settings } from 'engine/settings'
 import { APP_INFO } from 'app/utils/constants'
 
 const DisclaimerScreen = ({ onAccept }: { onAccept?: () => void }) => {
 	const strings = useStrings()
+	const [slowLoadHint, setSlowLoadHint] = useState(false)
+	const [retryingLang, setRetryingLang] = useState(false)
+	const langPending = !strings.id
+
+	useEffect(() => {
+		if (!langPending) {
+			setSlowLoadHint(false)
+			setRetryingLang(false)
+			return
+		}
+		const t = setTimeout(() => setSlowLoadHint(true), 3500)
+		return () => clearTimeout(t)
+	}, [langPending])
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
@@ -53,6 +66,43 @@ const DisclaimerScreen = ({ onAccept }: { onAccept?: () => void }) => {
 					{strings.disclaimer.map((txt, i) =>
 						<p key={i} className={i === strings.disclaimer.length - 1 ? "age-gate" : undefined}>
 							{txt}
+						</p>
+					)}
+					{langPending && slowLoadHint && (
+						<p
+							onClick={(e) => e.stopPropagation()}
+							style={{
+								marginTop: '10px',
+								padding: '10px 12px',
+								borderRadius: '8px',
+								background: 'rgba(18, 52, 118, 0.55)',
+								border: '1px solid rgba(124, 198, 255, 0.36)',
+								fontSize: '0.84em',
+								color: '#d9ecff',
+							}}
+						>
+							正在连接本地服务加载语言数据… 若在安卓/iOS 平板或手机上等待较久，请确认 Termux / a-Shell 未被系统冻结，建议在系统设置允许 Termux 后台运行并开启 Wakelock。
+							<br />
+							<button
+								type="button"
+								disabled={retryingLang}
+								onClick={() => {
+									setRetryingLang(true)
+									void retryLanguageLoad().finally(() => setRetryingLang(false))
+								}}
+								style={{
+									marginTop: '8px',
+									padding: '6px 14px',
+									borderRadius: '6px',
+									border: '1px solid rgba(140, 212, 255, 0.5)',
+									background: 'rgba(29, 134, 232, 0.85)',
+									color: '#fff',
+									cursor: retryingLang ? 'wait' : 'pointer',
+									fontWeight: 600,
+								}}
+							>
+								{retryingLang ? '正在重新连接…' : '重新连接本地服务'}
+							</button>
 						</p>
 					)}
 				</div>

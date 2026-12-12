@@ -9,6 +9,7 @@ import classNames from "classnames"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { history } from "engine/history"
 import { computeSaveHash, exportGameData, settings } from "engine/settings"
+import { useLocalSaveSyncState } from "engine/localSaveSync"
 import { useObserver } from "@tsukiweb/common/utils/Observer"
 import { Button, PageLayout, PageSection } from "@tsukiweb/common/ui-core"
 import { QUICK_SAVE_ID, SaveState, compareSaveStates, savesManager } from "engine/savestates";
@@ -245,6 +246,7 @@ const SavesList = ({variant, onSaveSelect, focusedId, setFocusedSave, parentRef,
 
 const ExportWarning = () => {
 	const strings = useStrings()
+	const localSaveState = useLocalSaveSyncState()
 	const [displayWarning, setDisplayWarning] = useState<boolean>(false)
 	const [modalShown, setModalShown] = useState<boolean>(false)
 
@@ -267,7 +269,7 @@ const ExportWarning = () => {
 		}
 	}, settings.lastFullExport, 'date')
 
-	if (!displayWarning) {
+	if (!displayWarning || localSaveState.mode === "disk") {
 		return null
 	}
 
