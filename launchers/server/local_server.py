@@ -447,6 +447,25 @@ def make_handler(app_root: Path, saves_dir: Path):
 
         def _serve(self, head_only: bool) -> None:
             parsed = urllib.parse.urlsplit(self.path)
+            if parsed.path == "/api/fonts":
+                directory = root_resolved / "fonts"
+                names = []
+                try:
+                    if not directory.is_symlink():
+                        for f in sorted(directory.iterdir()):
+                            if (not f.name.lower().endswith((".woff2", ".font.json"))
+                                    or f.name.startswith(".") or f.is_symlink() or not f.is_file()):
+                                continue
+                            if parsed.query == "versions=1":
+                                st = f.stat()
+                                names.append([f.name, f"{st.st_size:x}-{st.st_mtime_ns:x}"])
+                            else:
+                                names.append(f.name)
+                except OSError:
+                    pass  # A font directory is optional.
+                self._send_json_raw(HTTPStatus.OK, json.dumps(names).encode(), head_only=head_only)
+                return
+
             raw_path = urllib.parse.unquote(parsed.path)
             resolved = resolve_safe_file(raw_path)
             if resolved is None:
@@ -481,10 +500,15 @@ def make_handler(app_root: Path, saves_dir: Path):
             is_immutable = (
                 rel_posix != "index.html"
                 and rel_posix != "manifest.json"
-                and not rel_posix.startswith("remake-config/")
+                and not rel_posix.startswith(("remake-config/", "fonts/"))
                 and (ext in IMMUTABLE_EXTS or rel_posix.startswith(IMMUTABLE_PREFIXES))
             )
             cache_ctrl = "public, max-age=31536000, immutable" if is_immutable else "no-cache"
+
+            if (re.fullmatch(r"fonts/[^/]+/[0-9a-f]{24}\.woff2", rel_posix)
+                    or (rel_posix.startswith("fonts/") and ext == ".woff2"
+                        and parsed.query == f"v={file_size:x}-{st.st_mtime_ns:x}")):
+                cache_ctrl = "private, max-age=31536000, immutable"
 
             req_conn = (self.headers.get("Connection") or "").lower()
             want_close = bool(self.close_connection) or ("close" in req_conn)

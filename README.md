@@ -105,6 +105,26 @@ npm run build
 
 构建产物位于 `dist/`，将 Releases 中的离线媒体目录（`remake-assets/`、`remake-config/`、`remake-voice/`、`bilingual/`、`static/jp/`）合并至 `dist/` 后，使用 `launchers/` 中的脚本指向该目录即可本地运行。
 
+### 配置托管字体
+
+将`.woff2` 字体文件，或[分片子集](#为字体生成体积优化的分片子集)，放入下表对应的目录。可在「环境设置 → 进阶设置 → 字体设置」分别为各语言选择字体。
+
+| 运行方式 | 字体目录 |
+| --- | --- |
+| 离线版启动器 | `app/fonts/` |
+| Vite 开发或从源码构建 | `public/fonts/` |
+| 构建后的 Vite 预览或本地启动器 | `dist/fonts/` |
+
+#### 为字体生成体积优化的分片子集
+
+以下命令会为 `app/fonts/` 下的 `xxx.woff2` 生成游戏简体中文需要的子集
+
+```sh
+npm run fonts:build -- --font app/fonts/xxx.woff2 --lang zh --bilingual app/bilingual --out app/fonts/
+```
+
+子集的 `.font.json`、`.font.css` 和分片目录会和源字体并排存放。在源码目录运行 `npm run fonts:build -- --help` 可查看其他选项。
+
 ---
 
 ## 致谢与版权声明
