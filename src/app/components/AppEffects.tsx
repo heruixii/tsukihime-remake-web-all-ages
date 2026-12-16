@@ -21,6 +21,7 @@ const AppEffects = ({ children }: { children: React.ReactNode }) => {
 	useLayoutEffect(() => {
 		const root = document.documentElement
 		if (locale) root.lang = locale
+		// The main text follows the primary language. Bilingual text uses the stack for its own lang.
 		for (const lang of Object.keys(fonts) as ActiveBilingualLang[]) {
 			directory.get(fonts[lang])?.load()
 			root.style.setProperty(`--font-${lang}`, fontStack(lang, fonts[lang], directory))
@@ -31,6 +32,7 @@ const AppEffects = ({ children }: { children: React.ReactNode }) => {
 
 	useEffect(() => {
 		try {
+			// Font preferences belong to this browser. Exported and shared saves omit them.
 			localStorage.setItem(storageKey, JSON.stringify(fonts))
 		} catch { /* Keep in-memory choices when storage is unavailable. */ }
 		for (const font of new Set(Object.values(fonts))) void ensureFont(font)

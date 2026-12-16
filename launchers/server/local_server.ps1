@@ -294,7 +294,8 @@ public sealed class TsukiLocalHttpServer {
             if (dir.Exists && (dir.Attributes & FileAttributes.ReparsePoint) == 0) {
                 foreach (FileInfo file in dir.GetFiles()) {
                     if (!file.Name.StartsWith(".") && (file.Attributes & FileAttributes.ReparsePoint) == 0 &&
-                        file.Extension.Equals(".woff2", StringComparison.OrdinalIgnoreCase)) {
+                        (file.Extension.Equals(".woff2", StringComparison.OrdinalIgnoreCase) ||
+                         file.Name.EndsWith(".font.json", StringComparison.OrdinalIgnoreCase))) {
                         // Windows filenames cannot contain quotes, backslashes or control characters.
                         string name = "\"" + file.Name + "\"";
                         names.Add(versions ? "[" + name + ",\"" + FontVersion(file) + "\"]" : name);
@@ -589,14 +590,18 @@ public sealed class TsukiLocalHttpServer {
 
         string fileNameLow = fi.Name.ToLowerInvariant();
         string extLow = ext.ToLowerInvariant();
-        bool isImmutable = !filePath.StartsWith(Path.Combine(_root, "fonts") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
+        string fontRoot = Path.Combine(_root, "fonts");
+        bool isFont = filePath.StartsWith(fontRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        bool isImmutable = !isFont &&
             (fileNameLow != "index.html" && fileNameLow != "manifest.json") &&
             (extLow == ".ogg" || extLow == ".m4a" || extLow == ".webm" || extLow == ".webp" ||
              extLow == ".png" || extLow == ".jpg" || extLow == ".jpeg" || extLow == ".svg" ||
              extLow == ".woff2" || extLow == ".wasm" || extLow == ".js" || extLow == ".css");
         string cacheCtrl = isImmutable ? "public, max-age=31536000, immutable" : "no-cache";
-        if (extLow == ".woff2" && filePath.StartsWith(Path.Combine(_root, "fonts") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) {
-            if (query == "v=" + FontVersion(fi)) cacheCtrl = "private, max-age=31536000, immutable";
+        if (extLow == ".woff2" && isFont) {
+            bool shard = string.Equals(Path.GetDirectoryName(fi.DirectoryName), fontRoot, StringComparison.OrdinalIgnoreCase)
+                && System.Text.RegularExpressions.Regex.IsMatch(fi.Name, "^[a-f0-9]{24}[.]woff2$");
+            if (shard || query == "v=" + FontVersion(fi)) cacheCtrl = "private, max-age=31536000, immutable";
         }
         bool compressible = IsCompressibleExt(extLow);
         bool useGzip = compressible && totalLen >= GZIP_MIN_BYTES && totalLen <= GZIP_MAX_BYTES &&

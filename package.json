@@ -8,6 +8,7 @@
 	},
 	"scripts": {
 		"start": "vite",
+		"fonts:build": "node scripts/build-fonts.mjs",
 		"proxy": "vite --mode proxy",
 		"common:check": "tsc -p tsukiweb-common/tsconfig.json",
 		"common:update": "git submodule update --remote --merge tsukiweb-common && npm install",
@@ -33,6 +34,9 @@
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.3.0",
+		"fontverter": "^2.1.0",
+		"harfbuzzjs": "^1.6.4",
+		"subset-font": "^2.10.0",
 		"typescript": "^7.0.2",
 		"vite": "^8.3.8"
 	}

@@ -30,6 +30,7 @@ remotePaths.forEach((p) => {
 const MIME_TYPES: Record<string, string> = {
 	'.json': 'application/json; charset=utf-8',
 	'.woff2': 'font/woff2',
+	'.css': 'text/css; charset=utf-8',
 	'.png': 'image/png',
 	'.webp': 'image/webp',
 	'.avif': 'image/avif',
@@ -184,8 +185,18 @@ function createRemakeLocalAssetsMiddleware(mode: string, fontDir: string): Conne
 			let fonts: string[] = []
 			try {
 				if (!fs.lstatSync(fontDir).isSymbolicLink()) {
-					fonts = fs.readdirSync(fontDir, { withFileTypes: true })
-						.filter(f => f.isFile() && !f.name.startsWith('.') && /\.woff2$/i.test(f.name))
+					const name = pathname.slice('/fonts/'.length)
+					const shard = /^([\p{L}\p{N}][\p{L}\p{N} _.-]*)\/[a-f0-9]{24}\.woff2$/u.exec(name)
+					if (shard && fs.lstatSync(path.join(fontDir, shard[1])).isDirectory()) {
+						const file = path.join(fontDir, name)
+						if (fs.lstatSync(file).isFile()) return sendFile(req, res, file, true)
+					}
+					const entries = fs.readdirSync(fontDir, { withFileTypes: true })
+					if (name.endsWith('.font.css') && entries.some(e => e.isFile() && e.name === name && !name.startsWith('.'))) {
+						return sendFile(req, res, path.join(fontDir, name))
+					}
+					fonts = entries
+						.filter(f => f.isFile() && !f.name.startsWith('.') && /\.(woff2|font\.json)$/i.test(f.name))
 						.map(f => f.name).sort()
 				}
 			} catch { /* The directory is optional. */ }
