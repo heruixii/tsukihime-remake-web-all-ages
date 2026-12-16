@@ -118,10 +118,13 @@
       "Replace instant background changes with a fade-in transition.",
       "The transition lasts 0.08s (%0) or 0.15s (%1)"
     ],
-    "game-font": "Game text font",
+    "game-font": "フォント設定",
+    "font-directory": "app/fonts/ に .woff2 ファイルを追加し、ページを再読み込みしてください。",
+    "font-custom": "カスタムフォント",
+    "font-error": "フォントを読み込めません。名前を確認してください。",
     "game-font-help": [
-      "The default font is served with the project.",
-      "To select a different font, input its name. It will be loaded from %0 if available, else from your device."
+      "言語ごとにフォントを選択できます。画面、本文、字幕に適用され、設定はこのブラウザに保存されます。",
+      "フォント名を入力して Enter を押すか、入力欄から移動してください。端末にない場合は %0 から読み込みます。"
     ],
     "display-badges": "Display affection points and flags",
     "data": "データストレージ",

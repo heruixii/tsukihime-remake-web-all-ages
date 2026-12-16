@@ -238,6 +238,14 @@ public sealed class TsukiLocalHttpServer {
                         break;
                     }
 
+                    if (pathPart == "/api/fonts") {
+                        byte[] body = ListFonts(rawTarget == "/api/fonts?versions=1");
+                        WriteJsonHeader(stream, 200, "OK", body.Length, keepAlive);
+                        if (method != "HEAD") stream.Write(body, 0, body.Length);
+                        if (!keepAlive) break;
+                        continue;
+                    }
+
                     string decoded;
                     try { decoded = Uri.UnescapeDataString(pathPart); }
                     catch { decoded = pathPart; }
@@ -268,7 +276,7 @@ public sealed class TsukiLocalHttpServer {
                         }
                     }
 
-                    if (!ServeFile(stream, candidate, method == "HEAD", rangeHeader, ifNoneMatch, acceptEncoding, keepAlive)) {
+                    if (!ServeFile(stream, candidate, qIdx < 0 ? "" : rawTarget.Substring(qIdx + 1), method == "HEAD", rangeHeader, ifNoneMatch, acceptEncoding, keepAlive)) {
                         break;
                     }
                     if (!keepAlive) break;
@@ -277,6 +285,26 @@ public sealed class TsukiLocalHttpServer {
                 // ignore aborted or idle-timed-out client connections
             }
         }
+    }
+
+    private byte[] ListFonts(bool versions) {
+        List<string> names = new List<string>();
+        DirectoryInfo dir = new DirectoryInfo(Path.Combine(_root, "fonts"));
+        try {
+            if (dir.Exists && (dir.Attributes & FileAttributes.ReparsePoint) == 0) {
+                foreach (FileInfo file in dir.GetFiles()) {
+                    if (!file.Name.StartsWith(".") && (file.Attributes & FileAttributes.ReparsePoint) == 0 &&
+                        file.Extension.Equals(".woff2", StringComparison.OrdinalIgnoreCase)) {
+                        // Windows filenames cannot contain quotes, backslashes or control characters.
+                        string name = "\"" + file.Name + "\"";
+                        names.Add(versions ? "[" + name + ",\"" + FontVersion(file) + "\"]" : name);
+                    }
+                }
+            }
+        } catch (IOException) { }
+          catch (UnauthorizedAccessException) { }
+        names.Sort(StringComparer.Ordinal);
+        return Encoding.UTF8.GetBytes("[" + String.Join(",", names.ToArray()) + "]");
     }
 
     private bool HandleLocalSaveApi(
@@ -546,7 +574,11 @@ public sealed class TsukiLocalHttpServer {
         return compressed;
     }
 
-    private bool ServeFile(NetworkStream stream, string filePath, bool headOnly, string rangeHeader, string ifNoneMatch, string acceptEncoding, bool keepAlive) {
+    private static string FontVersion(FileInfo file) {
+        return file.Length.ToString("x") + "-" + file.LastWriteTimeUtc.Ticks.ToString("x");
+    }
+
+    private bool ServeFile(NetworkStream stream, string filePath, string query, bool headOnly, string rangeHeader, string ifNoneMatch, string acceptEncoding, bool keepAlive) {
         FileInfo fi = new FileInfo(filePath);
         long totalLen = fi.Length;
         string ext = fi.Extension;
@@ -557,11 +589,15 @@ public sealed class TsukiLocalHttpServer {
 
         string fileNameLow = fi.Name.ToLowerInvariant();
         string extLow = ext.ToLowerInvariant();
-        bool isImmutable = (fileNameLow != "index.html" && fileNameLow != "manifest.json") &&
+        bool isImmutable = !filePath.StartsWith(Path.Combine(_root, "fonts") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
+            (fileNameLow != "index.html" && fileNameLow != "manifest.json") &&
             (extLow == ".ogg" || extLow == ".m4a" || extLow == ".webm" || extLow == ".webp" ||
              extLow == ".png" || extLow == ".jpg" || extLow == ".jpeg" || extLow == ".svg" ||
              extLow == ".woff2" || extLow == ".wasm" || extLow == ".js" || extLow == ".css");
         string cacheCtrl = isImmutable ? "public, max-age=31536000, immutable" : "no-cache";
+        if (extLow == ".woff2" && filePath.StartsWith(Path.Combine(_root, "fonts") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) {
+            if (query == "v=" + FontVersion(fi)) cacheCtrl = "private, max-age=31536000, immutable";
+        }
         bool compressible = IsCompressibleExt(extLow);
         bool useGzip = compressible && totalLen >= GZIP_MIN_BYTES && totalLen <= GZIP_MAX_BYTES &&
             string.IsNullOrEmpty(rangeHeader) && acceptEncoding != null &&

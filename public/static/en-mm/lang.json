@@ -118,10 +118,13 @@
       "Replace instant background changes with a fade-in transition.",
       "The transition lasts 0.08s (%0) or 0.15s (%1)"
     ],
-    "game-font": "Game text font",
+    "game-font": "Language fonts",
+    "font-directory": "Add .woff2 files to app/fonts/ and reload the page to select them.",
+    "font-custom": "Custom font",
+    "font-error": "Could not load this font. Check the name.",
     "game-font-help": [
-      "The default font is served with the project.",
-      "To select a different font, input its name. It will be loaded from %0 if available, else from your device."
+      "Choose a font for each language. Menus, text and subtitles follow their own language. Preferences are saved in this browser.",
+      "To use a custom font, type its name and press Enter or leave the field. If the font is unavailable on your device, the game tries %0."
     ],
     "display-badges": "Display affection points and flags",
     "data": "Data storage",

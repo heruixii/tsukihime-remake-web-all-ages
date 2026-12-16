@@ -1,0 +1,9 @@
+// A secondary language uses its own preference and local fallbacks.
+.bilingual-top, .bilingual-choice-top, .bilingual-preview-top {
+	&[lang="ja"] {
+		font-family: var(--font-jp), "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+	}
+	&[lang="zh"] { font-family: var(--font-zh); }
+	&[lang="zh-tw"] { font-family: var(--font-zh-tw); }
+	&[lang="en"] { font-family: var(--font-en); }
+}

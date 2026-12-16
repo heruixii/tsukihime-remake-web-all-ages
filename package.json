@@ -11,7 +11,7 @@
 		"proxy": "vite --mode proxy",
 		"common:check": "tsc -p tsukiweb-common/tsconfig.json",
 		"common:update": "git submodule update --remote --merge tsukiweb-common && npm install",
-		"build": "tsc -p tsukiweb-common/tsconfig.json && tsc && vite build"
+		"build": "tsc -p tsukiweb-common/tsconfig.json && tsc && vite build && node scripts/build-dist-fonts.mjs"
 	},
 	"dependencies": {
 		"@tanstack/react-virtual": "^3.14.26",

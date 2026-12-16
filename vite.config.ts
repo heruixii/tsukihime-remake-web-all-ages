@@ -29,6 +29,7 @@ remotePaths.forEach((p) => {
 
 const MIME_TYPES: Record<string, string> = {
 	'.json': 'application/json; charset=utf-8',
+	'.woff2': 'font/woff2',
 	'.png': 'image/png',
 	'.webp': 'image/webp',
 	'.avif': 'image/avif',
@@ -92,7 +93,12 @@ function findFirstExisting(dirs: string[], stems: string[], exts: string[]): str
 	return null
 }
 
-function sendFile(req: IncomingMessage, res: ServerResponse, filePath: string): void {
+function fontVersion(file: string) {
+	const stat = fs.statSync(file, { bigint: true })
+	return stat.size.toString(16) + '-' + stat.mtimeNs.toString(16)
+}
+
+function sendFile(req: IncomingMessage, res: ServerResponse, filePath: string, immutable = false): void {
 	let stat: fs.Stats
 	try {
 		stat = fs.statSync(filePath)
@@ -111,7 +117,7 @@ function sendFile(req: IncomingMessage, res: ServerResponse, filePath: string): 
 	const contentType = MIME_TYPES[ext] ?? 'application/octet-stream'
 	res.setHeader('Content-Type', contentType)
 	res.setHeader('Accept-Ranges', 'bytes')
-	res.setHeader('Cache-Control', 'no-cache')
+	res.setHeader('Cache-Control', immutable ? 'private, max-age=31536000, immutable' : 'no-cache')
 
 	const rangeHeader = req.headers.range
 	if (rangeHeader && stat.size > 0) {
@@ -152,7 +158,7 @@ function send404(res: ServerResponse): void {
 	res.end('Not Found')
 }
 
-function createRemakeLocalAssetsMiddleware(mode: string): Connect.NextHandleFunction {
+function createRemakeLocalAssetsMiddleware(mode: string, fontDir: string): Connect.NextHandleFunction {
 	const publicStaticDir = path.resolve(import.meta.dirname, 'public/static')
 	const remakeAssetsDir = path.resolve(import.meta.dirname, '../../assets_output/remake_16x9')
 	const voicePackDir = path.resolve(import.meta.dirname, '../../assets_output/voice_pack')
@@ -172,6 +178,30 @@ function createRemakeLocalAssetsMiddleware(mode: string): Connect.NextHandleFunc
 			pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
 		} catch {
 			return next()
+		}
+
+		if (pathname === '/api/fonts' || pathname.startsWith('/fonts/')) {
+			let fonts: string[] = []
+			try {
+				if (!fs.lstatSync(fontDir).isSymbolicLink()) {
+					fonts = fs.readdirSync(fontDir, { withFileTypes: true })
+						.filter(f => f.isFile() && !f.name.startsWith('.') && /\.woff2$/i.test(f.name))
+						.map(f => f.name).sort()
+				}
+			} catch { /* The directory is optional. */ }
+			if (pathname.startsWith('/fonts/')) {
+				const name = pathname.slice('/fonts/'.length)
+				if (!fonts.includes(name)) return send404(res)
+				const file = path.join(fontDir, name)
+				const versioned = /\.woff2$/i.test(name) && req.url.endsWith('?v=' + fontVersion(file))
+				return sendFile(req, res, file, versioned)
+			}
+			res.setHeader('Content-Type', 'application/json; charset=utf-8')
+			res.setHeader('Cache-Control', 'no-store')
+			const list = req.url === '/api/fonts?versions=1'
+				? fonts.map(name => [name, fontVersion(path.join(fontDir, name))])
+				: fonts
+			return res.end(JSON.stringify(list))
 		}
 
 		// 1. /remake-config/anchors_16x9.json -> ../../mappings/anchors_16x9.json
@@ -280,14 +310,14 @@ function createRemakeLocalAssetsMiddleware(mode: string): Connect.NextHandleFunc
 }
 
 function remakeLocalAssetsPlugin(mode: string): Plugin {
-	const middleware = createRemakeLocalAssetsMiddleware(mode)
 	return {
 		name: 'remake-local-assets',
 		configureServer(server) {
-			server.middlewares.use(middleware)
+			server.middlewares.use(createRemakeLocalAssetsMiddleware(mode, path.join(server.config.publicDir, 'fonts')))
 		},
 		configurePreviewServer(server) {
-			server.middlewares.use(middleware)
+			const fonts = path.resolve(server.config.root, server.config.build.outDir, 'fonts')
+			server.middlewares.use(createRemakeLocalAssetsMiddleware(mode, fonts))
 		},
 	}
 }
