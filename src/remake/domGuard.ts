@@ -15,7 +15,48 @@
 
 const GUARD_INSTALLED = Symbol.for("tsuki_dom_mutation_guard_v1")
 
+function installLegacyBrowserPolyfills(): void {
+  // Zero-cost fallbacks for iOS 14 / 15.0-15.3 Safari & older mobile WebViews
+  if (typeof Object.hasOwn !== "function") {
+    Object.defineProperty(Object, "hasOwn", {
+      value: (obj: object, prop: PropertyKey) => Object.prototype.hasOwnProperty.call(obj, prop),
+      configurable: true,
+      writable: true,
+    })
+  }
+  const atPolyfill = function <T>(this: ArrayLike<T>, n: number): T | undefined {
+    const len = this.length >>> 0
+    const rel = Math.trunc(n) || 0
+    const k = rel < 0 ? len + rel : rel
+    if (k < 0 || k >= len) return undefined
+    return this[k]
+  }
+  if (typeof Array.prototype.at !== "function") {
+    Object.defineProperty(Array.prototype, "at", { value: atPolyfill, configurable: true, writable: true })
+  }
+  if (typeof String.prototype.at !== "function") {
+    Object.defineProperty(String.prototype, "at", { value: atPolyfill, configurable: true, writable: true })
+  }
+  if (typeof Uint32Array !== "undefined" && typeof Uint32Array.prototype.at !== "function") {
+    Object.defineProperty(Uint32Array.prototype, "at", { value: atPolyfill, configurable: true, writable: true })
+  }
+  if (typeof globalThis !== "undefined" && typeof globalThis.structuredClone !== "function") {
+    const deepClone = <T>(val: T): T => {
+      if (val === null || typeof val !== "object") return val
+      if (val instanceof Date) return new Date(val.getTime()) as unknown as T
+      if (Array.isArray(val)) return val.map((item) => deepClone(item)) as unknown as T
+      const out: Record<string, unknown> = {}
+      for (const key of Object.keys(val as Record<string, unknown>)) {
+        out[key] = deepClone((val as Record<string, unknown>)[key])
+      }
+      return out as T
+    }
+    ;(globalThis as unknown as { structuredClone: typeof deepClone }).structuredClone = deepClone
+  }
+}
+
 export function installDomMutationGuard(): void {
+  installLegacyBrowserPolyfills()
   if (typeof window === "undefined" || typeof Node === "undefined") return
   const proto = Node.prototype as Node & { [GUARD_INSTALLED]?: boolean }
   if (proto[GUARD_INSTALLED]) return

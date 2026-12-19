@@ -6,7 +6,7 @@ import { settings } from "engine/settings"
 import { useStrings } from "translation/lang"
 import { APP_INFO } from "app/utils/constants"
 
-const SEEN_KEY = "tsuki_changelog_seen_v197"
+const SEEN_KEY = "tsuki_changelog_seen_v199"
 
 function readSeen(): boolean {
 	try {
@@ -46,12 +46,12 @@ const ChangelogButton = (props?: Props) => {
 			<button
 				{...props}
 				type="button"
-				aria-label={isZh ? "查看更新公告 v1.9.7" : "View Changelog v1.9.7"}
-				title={isZh ? "更新公告 v1.9.7" : "Changelog v1.9.7"}
+				aria-label={isZh ? "查看更新公告 v1.9.9" : "View Changelog v1.9.9"}
+				title={isZh ? "更新公告 v1.9.9" : "Changelog v1.9.9"}
 				onClick={open}
 			>
 				<MdNewReleases aria-hidden />
-				<span className="changelog-label">v1.9.7</span>
+				<span className="changelog-label">v1.9.9</span>
 				{!seen && <span className="unread-dot" aria-hidden />}
 			</button>
 			<ChangelogModal show={show} setShow={setShow} />
@@ -86,7 +86,53 @@ const ChangelogModal = ({ show, setShow }: ModalProps) => {
 
 				<section className="release-block current">
 					<div className="release-heading">
-						<span className="release-badge">v1.9.7</span>
+						<span className="release-badge">v1.9.9</span>
+						<span className="release-sub">
+							{isZh ? "深度稳定性排查 · iOS / 局域网 / 离线启动防呆与底层性能优化" : "Deep Reliability, iOS/LAN Hardening & Launcher Diagnostics"}
+						</span>
+					</div>
+					<ul>
+						{isZh ? (
+							<>
+								<li><strong>iOS / 移动端音频与图片恢复深度加固：</strong>为 <code>OggOpusWorker</code> 增加单任务超时看门狗（杜绝 iOS/锁定模式 Worker 挂起引发的永久队列死锁并自动降级主线程解码）；为 BGM/SE <code>decodeAudioData()</code> 补齐超时保护；修复图片切后台失败后的恢复计数逻辑，唤醒终端后完整重跑重试周期。</li>
+								<li><strong>智能离线诊断与启动防呆：</strong>修复相对路径失败未触发离线提示的缺陷，自动区分「缺少 1.3 GB 完整包（误跑 1.4 MB 补丁包/源码 ZIP/解压不全）」与「本地服务被关闭或 iOS a-Shell / 安卓 Termux 切后台冻结」并给出针对性解决指引；全部启动脚本新增 <code>logic.txt</code> 与图片/语音目录完整性预检。</li>
+								<li><strong>修复免责声明遮罩吞点击、局域网复制崩溃与老版本 iOS 兼容：</strong>点击免责声明后瞬间穿透 <code>pointer-events</code> 并缩短淡出，彻底避免急点「游戏开始」无响应；修复非 HTTPS 局域网（<code>http://192.168.x.x</code>）点击分享/复制崩溃；为 iOS 14–15.3 补充轻量 ES2022 兼容垫片；离线模式禁用外部 Google Fonts 请求；为 IndexedDB 备份增加 <code>onblocked</code> 与超时保护。</li>
+								<li><strong>局域网物理 IP 精准识别与 Win 服务端并发提速：</strong>Windows / Python 启动器自动过滤 Clash/Mihomo TUN（<code>198.18.x.x</code>）、WSL、VMware、Hyper-V、Docker 等虚拟网卡，精准输出手机可直连的 Wi-Fi/以太网局域网 IP；通过 <code>/api/ping</code> 精准识别 18888 端口归属；Windows 服务端预置 .NET <code>ThreadPool.SetMinThreads(32)</code> 消除多连接 Keep-Alive 调度延迟。</li>
+							</>
+						) : (
+							<>
+								<li><strong>iOS &amp; Mobile Audio/Image Hardening:</strong> Added per-task watchdog timeouts in <code>OggOpusWorker</code> (preventing permanent decode-queue deadlocks with automatic main-thread fallback), guarded BGM/SE <code>decodeAudioData()</code> with timeouts, and fixed foreground recovery retry cycles in <code>GraphicElement</code>.</li>
+								<li><strong>Smart Offline Diagnostics &amp; Preflight Checks:</strong> Fixed local relative-URL failure tracking, distinguished missing 1.3 GB media packs from paused/closed local servers (with iOS a-Shell / Android Termux guidance), and added full launcher integrity checks across all platforms.</li>
+								<li><strong>UI, LAN HTTP &amp; Legacy iOS Fixes:</strong> Eliminated click-swallowing during Disclaimer fade-out, added non-HTTPS LAN clipboard fallback, added zero-cost iOS 14–15.3 polyfills (<code>Object.hasOwn</code>, <code>.at()</code>, <code>structuredClone</code>), disabled external font requests offline, and added IndexedDB <code>onblocked</code>/timeout guards.</li>
+								<li><strong>True LAN IP Detection &amp; Windows Server Throughput:</strong> Filtered out Clash/TUN (<code>198.18.*</code>), WSL, VMware, Hyper-V, and Docker virtual adapters in both Python and PowerShell servers, verified port 18888 ownership via <code>/api/ping</code>, and raised .NET <code>ThreadPool.SetMinThreads(32)</code> to eliminate Keep-Alive stalls.</li>
+							</>
+						)}
+					</ul>
+				</section>
+
+				<section className="release-block">
+					<div className="release-heading">
+						<span className="release-badge past">v1.9.8</span>
+						<span className="release-sub">
+							{isZh ? "学姐线 Day 5 志贵串音热修与全作 357 幕语音复检" : "Ciel Route Day 5 Shiki Voice Attribution Hotfix"}
+						</span>
+					</div>
+					<ul>
+						{isZh ? (
+							<>
+								<li><strong>修复学姐线 Day 5 志贵变女声：</strong>精准定位并修复「5／朱色残渣」放学后教室（<code>s228</code> 第 7–10 页）志贵 4 句台词误标为希耶尔女声的问题，保留希耶尔全部 10 句有效台词，升级索引缓存版本至 <code>?v=v19f</code> 并复检全作 357 幕 / 9,504 条语音确认无同类漏网。</li>
+							</>
+						) : (
+							<>
+								<li><strong>Fixed Ciel Day 5 Shiki Misattribution:</strong> Removed 4 misattributed female TTS lines spoken by Shiki in <code>s228</code> (pages 7–10), bumped voice index cache version to <code>?v=v19f</code>, and audited all 357 scenes / 9,504 voiced lines.</li>
+							</>
+						)}
+					</ul>
+				</section>
+
+				<section className="release-block">
+					<div className="release-heading">
+						<span className="release-badge past">v1.9.7</span>
 						<span className="release-sub">
 							{isZh ? "安卓平板 / 荣耀·华为·小米防卡死与离线加载稳定性深度修复" : "Android Tablet & Local Server Anti-Stall Stability Fix"}
 						</span>

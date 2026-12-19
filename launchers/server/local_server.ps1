@@ -13,7 +13,17 @@ try {
     $resolvedApp = [System.IO.Path]::GetFullPath($AppDir)
     $indexCheck = [System.IO.Path]::Combine($resolvedApp, "index.html")
     if (-not [System.IO.File]::Exists($indexCheck)) {
-        throw ("Missing app\index.html under: " + $resolvedApp + " (please extract the full ZIP archive first)")
+        throw ("找不到 app\index.html (" + $resolvedApp + ")，请先将整个压缩包完整解压到文件夹后再运行，切勿在压缩软件内直接双击！")
+    }
+    $logicCheck = [System.IO.Path]::Combine([System.IO.Path]::Combine($resolvedApp, "static"), "logic.txt")
+    if (-not [System.IO.File]::Exists($logicCheck)) {
+        throw ("缺少核心剧本文件 app\static\logic.txt！您可能只下载了约 1.4 MB 的增量补丁包(Patch.zip)，尚未下载 1.3 GB 完整整合包(Portable.zip)。请先下载并解压完整包，再将补丁覆盖解压到完整包根目录！")
+    }
+    $remakeCheck = [System.IO.Path]::Combine([System.IO.Path]::Combine($resolvedApp, "remake-assets"), "remake_index.json")
+    $voiceCheck = [System.IO.Path]::Combine([System.IO.Path]::Combine($resolvedApp, "remake-voice"), "voice_manifest.json")
+    if ((-not [System.IO.File]::Exists($remakeCheck)) -or (-not [System.IO.File]::Exists($voiceCheck))) {
+        Write-Host "[警告] 检测到离线图片或语音目录不完整 (app\remake-assets 或 app\remake-voice 缺失)！" -ForegroundColor Yellow
+        Write-Host "  如果您看到无图无语音，请确认已完整解压 1.3 GB 的 Portable.zip（非仓库源码 ZIP 或解压中断）。" -ForegroundColor Yellow
     }
 
     if ([string]::IsNullOrEmpty($SavesDir)) {
@@ -27,24 +37,43 @@ try {
         $resolvedSaves = [System.IO.Path]::GetFullPath($SavesDir)
     }
 
-    # Check if already running on fixed port 18888 (preserve single origin for persistent localStorage saves)
-    $alreadyRunning = $false
+    # Check if port 18888 is already in use and distinguish our own server vs another app via /api/ping
+    $portOpen = $false
+    $isOwnServer = $false
     try {
         $tcp = New-Object System.Net.Sockets.TcpClient
         $iar = $tcp.BeginConnect("127.0.0.1", $Port, $null, $null)
         if ($iar.AsyncWaitHandle.WaitOne(250, $false) -and $tcp.Connected) {
-            $alreadyRunning = $true
+            $portOpen = $true
+            try {
+                $tcp.ReceiveTimeout = 500
+                $tcp.SendTimeout = 500
+                $ns = $tcp.GetStream()
+                $probe = [System.Text.Encoding]::ASCII.GetBytes("GET /api/ping HTTP/1.0`r`nHost: 127.0.0.1`r`nConnection: close`r`n`r`n")
+                $ns.Write($probe, 0, $probe.Length)
+                $buf = New-Object byte[] 512
+                $n = $ns.Read($buf, 0, $buf.Length)
+                if ($n -gt 0) {
+                    $respTxt = [System.Text.Encoding]::UTF8.GetString($buf, 0, $n)
+                    if ($respTxt.IndexOf("tsukiLocalServer", [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                        $isOwnServer = $true
+                    }
+                }
+            } catch { }
         }
         $tcp.Close()
     } catch {
-        $alreadyRunning = $false
+        $portOpen = $false
     }
 
     $url = "http://127.0.0.1:$Port/"
-    if ($alreadyRunning) {
+    if ($portOpen) {
+        if (-not $isOwnServer) {
+            throw ("本机端口 $Port 已被其他程序占用（非月姬本地服务）。请先关闭占用 $Port 端口的软件后再重试。")
+        }
         if ($Lan) {
-            Write-Host "[月姬 · 重制版] 检测到端口 $Port 已被本机服务占用。" -ForegroundColor Yellow
-            Write-Host "  如果您刚才启动的是普通单机窗口，请先关闭旧的黑窗，再重新运行局域网启动脚本！" -ForegroundColor Yellow
+            Write-Host "[月姬 · 重制版] 检测到端口 $Port 已被本机普通单机服务占用。" -ForegroundColor Yellow
+            Write-Host "  请先关闭已打开的普通游戏黑窗，再重新双击「手机局域网游玩.bat」！" -ForegroundColor Yellow
             [Environment]::Exit(0)
         }
         Write-Host "[月姬 · 重制版] 检测到本地服务已在 $url 运行，正在打开游戏页面..." -ForegroundColor Cyan
@@ -122,6 +151,11 @@ public sealed class TsukiLocalHttpServer {
     }
 
     public void Start() {
+        int minW, minIo;
+        ThreadPool.GetMinThreads(out minW, out minIo);
+        if (minW < 32) {
+            ThreadPool.SetMinThreads(32, minIo);
+        }
         _listener.Start(64);
         _running = true;
     }
@@ -253,7 +287,13 @@ public sealed class TsukiLocalHttpServer {
                     string rel = decoded.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
                     if (string.IsNullOrEmpty(rel)) rel = "index.html";
 
-                    string candidate = Path.GetFullPath(Path.Combine(_root, rel));
+                    string candidate;
+                    try {
+                        candidate = Path.GetFullPath(Path.Combine(_root, rel));
+                    } catch {
+                        WriteSimple(stream, 400, "Bad Request", "Bad Request", method == "HEAD", false);
+                        break;
+                    }
                     if (!candidate.StartsWith(_root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
                         !candidate.Equals(_root, StringComparison.OrdinalIgnoreCase)) {
                         WriteSimple(stream, 403, "Forbidden", "Forbidden", method == "HEAD", keepAlive);
@@ -732,33 +772,82 @@ public sealed class TsukiLocalHttpServer {
     $server = New-Object TsukiLocalHttpServer($resolvedApp, $Port, [bool]$Lan, $resolvedSaves)
     $server.Start()
 
-    $lanIp = $null
+    $lanIps = New-Object System.Collections.ArrayList
     if ($Lan) {
         try {
-            $ips = [System.Net.Dns]::GetHostAddresses([System.Net.Dns]::GetHostName())
-            foreach ($ip in $ips) {
-                if ($ip.AddressFamily -eq [System.Net.Sockets.AddressFamily]::InterNetwork -and -not [System.Net.IPAddress]::IsLoopback($ip)) {
+            $virtRe = [regex]"(?i)(virtual|hyper-v|vethernet|wsl|vmware|virtualbox|clash|mihomo|wintun|tap-windows|wireguard|zerotier|tailscale|radmin|bluetooth|docker|loopback|teredo|isatap)"
+            $scored = New-Object System.Collections.ArrayList
+            $nics = [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()
+            foreach ($nic in $nics) {
+                if ($nic.OperationalStatus -ne [System.Net.NetworkInformation.OperationalStatus]::Up) { continue }
+                if ($nic.NetworkInterfaceType -eq [System.Net.NetworkInformation.NetworkInterfaceType]::Loopback) { continue }
+                if ($nic.NetworkInterfaceType -eq [System.Net.NetworkInformation.NetworkInterfaceType]::Tunnel) { continue }
+                $desc = ($nic.Name + " " + $nic.Description)
+                if ($virtRe.IsMatch($desc)) { continue }
+                $props = $nic.GetIPProperties()
+                $hasGw = ($props.GatewayAddresses -ne $null -and $props.GatewayAddresses.Count -gt 0)
+                foreach ($ua in $props.UnicastAddresses) {
+                    $ip = $ua.Address
+                    if ($ip.AddressFamily -ne [System.Net.Sockets.AddressFamily]::InterNetwork) { continue }
+                    if ([System.Net.IPAddress]::IsLoopback($ip)) { continue }
+                    $b = $ip.GetAddressBytes()
+                    # Skip link-local 169.254.*, Clash/TUN fake-IP 198.18.0.0/15, CGNAT/Tailscale 100.64.0.0/10
+                    if ($b[0] -eq 169 -and $b[1] -eq 254) { continue }
+                    if ($b[0] -eq 198 -and ($b[1] -eq 18 -or $b[1] -eq 19)) { continue }
+                    if ($b[0] -eq 100 -and $b[1] -ge 64 -and $b[1] -le 127) { continue }
                     $sIp = $ip.ToString()
-                    if (-not $sIp.StartsWith("169.254.")) {
-                        $lanIp = $sIp
-                        break
+                    $score = 0
+                    if ($hasGw) { $score += 100 }
+                    if ($nic.NetworkInterfaceType -eq [System.Net.NetworkInformation.NetworkInterfaceType]::Wireless80211) { $score += 20 }
+                    elseif ($nic.NetworkInterfaceType -eq [System.Net.NetworkInformation.NetworkInterfaceType]::Ethernet) { $score += 15 }
+                    if ($b[0] -eq 192 -and $b[1] -eq 168) { $score += 30 }
+                    elseif ($b[0] -eq 10) { $score += 20 }
+                    elseif ($b[0] -eq 172 -and $b[1] -ge 16 -and $b[1] -le 31) { $score += 10 }
+                    $null = $scored.Add((New-Object PSObject -Property @{ Score = $score; Ip = $sIp }))
+                }
+            }
+            if ($scored.Count -gt 0) {
+                $sorted = $scored | Sort-Object -Property Score -Descending
+                foreach ($item in $sorted) {
+                    if (-not $lanIps.Contains($item.Ip)) {
+                        $null = $lanIps.Add($item.Ip)
                     }
                 }
             }
         } catch { }
+        if ($lanIps.Count -eq 0) {
+            try {
+                $ips = [System.Net.Dns]::GetHostAddresses([System.Net.Dns]::GetHostName())
+                foreach ($ip in $ips) {
+                    if ($ip.AddressFamily -eq [System.Net.Sockets.AddressFamily]::InterNetwork -and -not [System.Net.IPAddress]::IsLoopback($ip)) {
+                        $b = $ip.GetAddressBytes()
+                        if ($b[0] -eq 169 -and $b[1] -eq 254) { continue }
+                        if ($b[0] -eq 198 -and ($b[1] -eq 18 -or $b[1] -eq 19)) { continue }
+                        if ($b[0] -eq 100 -and $b[1] -ge 64 -and $b[1] -le 127) { continue }
+                        $sIp = $ip.ToString()
+                        if (-not $lanIps.Contains($sIp)) { $null = $lanIps.Add($sIp) }
+                    }
+                }
+            } catch { }
+        }
     }
 
     Write-Host "==========================================================" -ForegroundColor Cyan
-    Write-Host "  月姬 · 重制版 (全年龄本地离线版 · 自动落盘存档 + Keep-Alive) 已启动" -ForegroundColor White
+    Write-Host "  月姬 · 重制版 (全年龄本地离线版 v1.9.9 · 自动存档 + Gzip + Keep-Alive) 已启动" -ForegroundColor White
     Write-Host "  本机访问地址: $url" -ForegroundColor Green
     if ($Lan) {
-        if ($lanIp) {
-            Write-Host "  手机/平板局域网地址: http://$($lanIp):$Port/" -ForegroundColor Yellow
+        if ($lanIps.Count -gt 0) {
+            Write-Host "  手机/平板局域网地址: http://$($lanIps[0]):$Port/" -ForegroundColor Yellow
+            if ($lanIps.Count -gt 1) {
+                for ($k = 1; $k -lt [Math]::Min($lanIps.Count, 3); $k++) {
+                    Write-Host "  备用局域网地址 #$($k): http://$($lanIps[$k]):$Port/" -ForegroundColor Yellow
+                }
+            }
         } else {
             Write-Host "  局域网模式已开启: 请查看本机局域网 IP 并访问 http://<本机IP>:$Port/" -ForegroundColor Yellow
         }
         Write-Host "  手机与电脑连接同一 Wi-Fi，用 Safari / Chrome 打开上方地址即可零占用秒玩！" -ForegroundColor Gray
-        Write-Host "  (若 Windows 防火墙弹窗，请勾选「专用网络」并点击「允许访问」)" -ForegroundColor Gray
+        Write-Host "  (若 Windows 防火墙弹窗，请勾选「专用网络」并点击「允许访问」；已自动过滤 Clash/WSL 虚拟网卡)" -ForegroundColor Gray
     }
     Write-Host "  本地自动存档: $resolvedSaves\tsukihime_autosave.thfull (电脑/手机局域网自动互通)" -ForegroundColor Green
     Write-Host "  游玩期间请保持此窗口开启，关闭本窗口即可停止本地服务。" -ForegroundColor Gray

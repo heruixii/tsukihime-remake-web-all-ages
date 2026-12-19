@@ -53,9 +53,11 @@
 	}
 
 	&.isClosing {
-		animation: fadeOut 0.18s ease forwards;
+		pointer-events: none;
+		animation: fadeOut 0.14s ease forwards;
 		&::backdrop {
-			animation: fadeOut 0.18s ease forwards;
+			pointer-events: none;
+			animation: fadeOut 0.14s ease forwards;
 		}
 	}
 

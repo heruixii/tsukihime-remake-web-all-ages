@@ -130,9 +130,34 @@ async function fetchArrayBufferWithRetry(url: string, retries = 2): Promise<Arra
   throw lastErr
 }
 
+function decodeAudioDataWithTimeout(rawBuf: ArrayBuffer, timeoutMs = 12000): Promise<AudioBuffer> {
+  return new Promise<AudioBuffer>((resolve, reject) => {
+    let settled = false
+    const timer = setTimeout(() => {
+      if (settled) return
+      settled = true
+      reject(new Error(`decodeAudioData timed out after ${timeoutMs}ms`))
+    }, timeoutMs)
+    audio.context.decodeAudioData(rawBuf).then(
+      (decoded) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        resolve(decoded)
+      },
+      (err) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        reject(err)
+      },
+    )
+  })
+}
+
 async function decodeUrlToBuffer(url: string, retries = 2): Promise<AudioBuffer> {
   const data = await fetchArrayBufferWithRetry(url, retries)
-  return await audio.context.decodeAudioData(data)
+  return await decodeAudioDataWithTimeout(data, 12000)
 }
 
 async function createAudioBuffer(url: string): Promise<AudioBuffer> {
@@ -196,10 +221,10 @@ function loadCachedBgmBuffer(url: string): Promise<AudioBuffer> {
   const fetchAndDecode = async (targetUrl: string, retries: number): Promise<AudioBuffer> => {
     if (skipBytesCacheOnMobileLocal) {
       const raw = await fetchArrayBufferWithRetry(targetUrl, retries)
-      return await audio.context.decodeAudioData(raw)
+      return await decodeAudioDataWithTimeout(raw, 15000)
     }
     const raw = await fetchCachedBgmBytes(targetUrl, retries)
-    return await audio.context.decodeAudioData(raw.slice(0))
+    return await decodeAudioDataWithTimeout(raw.slice(0), 15000)
   }
   const p = (async () => {
     try {

@@ -773,6 +773,9 @@ class VoiceManager {
             return res.data
           }
           lastErr = new Error(`HTTP ${res.status}`)
+          if (res.status === 404 && isLocalMediaBase()) {
+            reportMediaCdnFailure("voice-missing", url, lastErr)
+          }
           if (res.status < 500) return null
         } catch (err) {
           lastErr = err
@@ -1072,6 +1075,9 @@ class VoiceManager {
           }
           lastErr = new Error(`HTTP ${res.status}`)
           if (res.status === 404 || res.status === 410) {
+            if (isLocalMediaBase()) {
+              reportMediaCdnFailure("voice-missing", indexUrl, lastErr)
+            }
             this._cache.set(sceneId, null)
             return null
           }

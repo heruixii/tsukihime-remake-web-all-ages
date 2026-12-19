@@ -50,6 +50,7 @@ class OggOpusWorkerClient {
 	private _warmedUp = false
 	private _nextId = 1
 	private _activeTask: PendingTask | null = null
+	private _activeTimer: ReturnType<typeof setTimeout> | null = null
 	private _queue: PendingTask[] = []
 
 	private _ensureWorker(): Worker | null {
@@ -65,6 +66,7 @@ class OggOpusWorkerClient {
 				const msg = evt.data
 				const cur = this._activeTask
 				if (!cur || cur.id !== msg.id) return
+				this._clearActiveTimer()
 				this._activeTask = null
 				if (msg.ok) {
 					if (cur.type === "warmup") {
@@ -97,7 +99,15 @@ class OggOpusWorkerClient {
 		}
 	}
 
+	private _clearActiveTimer() {
+		if (this._activeTimer !== null) {
+			clearTimeout(this._activeTimer)
+			this._activeTimer = null
+		}
+	}
+
 	private _disableAndFailAll(err: unknown) {
+		this._clearActiveTimer()
 		this._disabled = true
 		if (this._worker) {
 			try {
@@ -126,6 +136,13 @@ class OggOpusWorkerClient {
 		}
 		const next = this._queue.shift()!
 		this._activeTask = next
+		this._clearActiveTimer()
+		const timeoutMs = next.type === "warmup" ? 8000 : 6000
+		this._activeTimer = setTimeout(() => {
+			if (this._activeTask?.id !== next.id) return
+			console.warn(`[OggOpusWorker] ${next.type} timed out after ${timeoutMs}ms, falling back to main thread`)
+			this._disableAndFailAll(new Error(`Worker ${next.type} timeout`))
+		}, timeoutMs)
 		try {
 			if (next.type === "warmup") {
 				w.postMessage({ id: next.id, type: "warmup", sampleRate: next.sampleRate })
@@ -135,6 +152,7 @@ class OggOpusWorkerClient {
 				w.postMessage({ id: next.id, type: "decode", buffer: buf, sampleRate: next.sampleRate }, [buf])
 			}
 		} catch (err) {
+			this._clearActiveTimer()
 			this._activeTask = null
 			next.reject(err)
 			this._pump()

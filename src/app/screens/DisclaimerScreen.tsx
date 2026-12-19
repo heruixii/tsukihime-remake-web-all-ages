@@ -9,6 +9,7 @@ const DisclaimerScreen = ({ onAccept }: { onAccept?: () => void }) => {
 	const strings = useStrings()
 	const [slowLoadHint, setSlowLoadHint] = useState(false)
 	const [retryingLang, setRetryingLang] = useState(false)
+	const [dismissed, setDismissed] = useState(false)
 	const langPending = !strings.id
 
 	useEffect(() => {
@@ -23,13 +24,18 @@ const DisclaimerScreen = ({ onAccept }: { onAccept?: () => void }) => {
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') dismissDisclaimer()
+			if (e.key === 'Enter' || e.key === ' ') {
+				e.preventDefault()
+				e.stopPropagation()
+				dismissDisclaimer()
+			}
 		}
-		window.addEventListener('keydown', onKeyDown)
-		return () => window.removeEventListener('keydown', onKeyDown)
+		window.addEventListener('keydown', onKeyDown, true)
+		return () => window.removeEventListener('keydown', onKeyDown, true)
 	}, [])
 
 	const dismissDisclaimer = () => {
+		setDismissed(true)
 		delete document.documentElement.dataset.preloading
 		if (onAccept) onAccept()
 	}
@@ -48,9 +54,9 @@ const DisclaimerScreen = ({ onAccept }: { onAccept?: () => void }) => {
 	return (
 		<m.div
 			className="page" id="disclaimer"
-			exit={{ opacity: 0, transition: { duration: 0.9 } }}
+			exit={{ opacity: 0, transition: { duration: 0.35 } }}
 			onClick={dismissDisclaimer}
-			style={{ position: 'fixed', inset: 0, zIndex: 100 }}
+			style={{ position: 'fixed', inset: 0, zIndex: 100, pointerEvents: dismissed ? 'none' : 'auto' }}
 		>
 			<div className="box">
 				<div className="brand-kicker">

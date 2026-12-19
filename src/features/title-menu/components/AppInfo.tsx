@@ -7,6 +7,7 @@ import { audio } from "engine/audio"
 import { usePWA } from "@tsukiweb/common/hooks"
 import { useStrings } from "translation/lang"
 import { APP_INFO } from "app/utils/constants"
+import { copyTextToClipboard } from "app/utils/clipboard"
 import { SCREEN } from "app/utils/display"
 import { settings } from "engine/settings"
 
@@ -39,15 +40,17 @@ const ModalInfo = ({ show, setShow }: ModalInfoProps) => {
 	const { canInstallPWA, installPWA } = usePWA()
 
 	const copyCurrentUrl = () => {
-		navigator.clipboard.writeText(window.location.origin)
-		toast(strings.title.copied, {
-			toastId: "copy-url",
-			type: "info",
-			autoClose: 2000,
-			closeButton: false,
-			pauseOnHover: false,
-			hideProgressBar: true,
-			icon: () => <MdCopyAll />
+		void copyTextToClipboard(window.location.origin).then((ok) => {
+			if (!ok) return
+			toast(strings.title.copied, {
+				toastId: "copy-url",
+				type: "info",
+				autoClose: 2000,
+				closeButton: false,
+				pauseOnHover: false,
+				hideProgressBar: true,
+				icon: () => <MdCopyAll />
+			})
 		})
 	}
 	const hide = () => setShow(false)

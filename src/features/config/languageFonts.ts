@@ -2,6 +2,7 @@ import { createContext, useContext, useLayoutEffect, useState, type Dispatch, ty
 import { DEFAULT_GAME_FONT } from "@tsukiweb/common/utils/settings"
 import { isFontAvailable, loadGoogleFont } from "@tsukiweb/common/utils/fonts"
 import { normalizePrimaryLang, type ActiveBilingualLang } from "remake/bilingualStore"
+import { isLocalMediaBase } from "remake/mediaBase"
 
 export type LanguageFonts = Record<ActiveBilingualLang, string>
 export const defaultFonts: LanguageFonts = {
@@ -165,11 +166,11 @@ export function fontStack(lang: ActiveBilingualLang, font: string, directory: Fo
 	return name ? `${JSON.stringify(name)}, ${fallback}` : fallback
 }
 
-// Manually entered names try an installed font first and then Google Fonts.
+// Try installed fonts first; only use Google Fonts outside local media mode.
 export async function ensureFont(font: string) {
 	if (isPreset(font)) return true
 	if (!validName(font)) return false
-	return isFontAvailable(font) || loadGoogleFont(font)
+	return isFontAvailable(font) || (!isLocalMediaBase() && await loadGoogleFont(font))
 }
 
 // v1 persisted automatic choices even when the user never opened settings.

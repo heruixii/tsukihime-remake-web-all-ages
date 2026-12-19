@@ -56,7 +56,6 @@ const AnimatedRoutes = () => {
 		pathname.startsWith(path)
 	)
 	const keyPresence = isExtra ? "extra" : pathname
-	const titleKey = showDisclaimer ? "title-behind-disclaimer" : "title"
 
 	return (
 		<LazyMotion features={domAnimation} strict>
@@ -64,7 +63,7 @@ const AnimatedRoutes = () => {
 				<AnimatePresence mode="wait">
 					<Switch location={pathname} key={keyPresence}>
 						<Route path="/">
-							<TitleMenuScreen key={titleKey} />
+							<TitleMenuScreen />
 						</Route>
 						<Route path={SCREEN.LOAD}>
 							<LoadScreen />

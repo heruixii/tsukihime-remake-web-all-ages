@@ -101,30 +101,95 @@ def release_termux_wakelock() -> None:
         pass
 
 
-def port_in_use(host: str, port: int) -> bool:
+def is_ios_ashell_env() -> bool:
+    if sys.platform == "ios":
+        return True
+    p = f"{sys.executable} {os.getcwd()} {os.environ.get('HOME', '')}".lower()
+    return "/private/var/mobile/containers/" in p or "/var/mobile/containers/" in p or "a-shell" in p
+
+
+def probe_port(host: str, port: int) -> tuple[bool, bool]:
+    """Return (port_open, is_tsuki_server)."""
     check_host = "127.0.0.1" if host in ("0.0.0.0", "") else host
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.settimeout(0.25)
-        return s.connect_ex((check_host, port)) == 0
-
-
-def detect_lan_ip() -> str | None:
     try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-            s.settimeout(0.2)
-            s.connect(("192.0.2.1", 80))
-            ip = s.getsockname()[0]
-            if ip and not ip.startswith("127.") and not ip.startswith("169.254."):
-                return ip
+        with socket.create_connection((check_host, port), timeout=0.35) as s:
+            s.settimeout(0.5)
+            try:
+                s.sendall(b"GET /api/ping HTTP/1.0\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+                resp = s.recv(512)
+                return True, (b"tsukiLocalServer" in resp)
+            except OSError:
+                return True, False
     except OSError:
-        pass
+        return False, False
+
+
+def _is_usable_lan_ip(ip: str) -> bool:
+    parts = ip.split(".")
+    if len(parts) != 4:
+        return False
+    try:
+        a, b, c, d = (int(x) for x in parts)
+    except ValueError:
+        return False
+    if a in (0, 127):
+        return False
+    # Skip link-local (169.254.*), Clash/Mihomo TUN fake-IP (198.18.0.0/15), CGNAT/Tailscale (100.64.0.0/10)
+    if a == 169 and b == 254:
+        return False
+    if a == 198 and b in (18, 19):
+        return False
+    if a == 100 and 64 <= b <= 127:
+        return False
+    return True
+
+
+def _lan_ip_priority(ip: str) -> int:
+    parts = ip.split(".")
+    last_octet = int(parts[3]) if len(parts) == 4 and parts[3].isdigit() else 0
+    # Virtual host-only adapters (VirtualBox 192.168.56.1, VMware/ICS 192.168.137.1, Docker/WSL 172.x.0.1)
+    # almost always assign .1 to the host PC, whereas real router-assigned LAN IPs are .2-.254.
+    is_virtual_gw = (
+        last_octet == 1
+        or ip.startswith("192.168.56.")
+        or ip.startswith("192.168.137.")
+    )
+    score = 0 if is_virtual_gw else 100
+    if ip.startswith("192.168."):
+        score += 30
+    elif ip.startswith("10."):
+        score += 20
+    elif ip.startswith("172."):
+        try:
+            second = int(parts[1])
+            if 16 <= second <= 31:
+                score += 10
+        except ValueError:
+            pass
+    return score
+
+
+def detect_lan_ips() -> list[str]:
+    found: list[str] = []
+    # Probe common private LAN gateways first so VPN/Clash TUN routes (198.18.0.1) don't shadow Wi-Fi LAN IP
+    for target in ("192.168.1.1", "192.168.0.1", "10.0.0.1", "172.16.0.1", "223.5.5.5"):
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                s.settimeout(0.2)
+                s.connect((target, 80))
+                ip = s.getsockname()[0]
+                if _is_usable_lan_ip(ip) and ip not in found:
+                    found.append(ip)
+        except OSError:
+            pass
     try:
         for ip in socket.gethostbyname_ex(socket.gethostname())[2]:
-            if ip and not ip.startswith("127.") and not ip.startswith("169.254."):
-                return ip
+            if _is_usable_lan_ip(ip) and ip not in found:
+                found.append(ip)
     except OSError:
         pass
-    return None
+    found.sort(key=_lan_ip_priority, reverse=True)
+    return found
 
 
 class FastThreadingHTTPServer(ThreadingHTTPServer):
@@ -634,34 +699,53 @@ def main() -> None:
 
     app_dir = Path(args.app_dir).resolve()
     if not (app_dir / "index.html").is_file():
-        print(f"[ERROR] Missing index.html in {app_dir}", file=sys.stderr)
+        print(f"[错误] 找不到 {app_dir / 'index.html'}，请先将整个压缩包完整解压到文件夹后再运行！", file=sys.stderr)
         sys.exit(1)
+    if not (app_dir / "static" / "logic.txt").is_file():
+        print("[错误] 缺少核心剧本文件 app/static/logic.txt！", file=sys.stderr)
+        print("  您可能只下载了约 1.4 MB 的增量补丁包 (Patch.zip)，尚未下载 1.3 GB 完整整合包 (Portable.zip)。", file=sys.stderr)
+        print("  请先下载并完整解压 Portable.zip，再将补丁覆盖解压到完整包根目录！", file=sys.stderr)
+        sys.exit(1)
+    if not (app_dir / "remake-assets" / "remake_index.json").is_file() or not (app_dir / "remake-voice" / "voice_manifest.json").is_file():
+        print("[警告] 检测到离线图片或语音目录不完整 (app/remake-assets 或 app/remake-voice 缺失)！", file=sys.stderr)
+        print("  若游玩时无图无语音，请确认下载并完整解压了 1.3 GB 的 Portable.zip（非 GitHub 源码 ZIP 或解压中断）。", file=sys.stderr)
 
     saves_dir = Path(args.saves_dir).resolve() if args.saves_dir else (app_dir.parent / "saves").resolve()
     bind_host = "0.0.0.0" if args.lan else args.host
     url = f"http://127.0.0.1:{args.port}/"
-    if port_in_use(bind_host, args.port):
+    port_open, is_own = probe_port(bind_host, args.port)
+    if port_open:
+        if not is_own:
+            print(f"[错误] 端口 {args.port} 已被本机其他程序占用（非月姬本地服务）。请先关闭占用程序或改用 --port 18889。", file=sys.stderr)
+            sys.exit(1)
         if args.lan:
-            print(f"[月姬 · 重制版] 检测到端口 {args.port} 已被本机服务占用。请先关闭已运行的普通单机终端后再开启 --lan 局域网模式。")
+            print(f"[月姬 · 重制版] 检测到端口 {args.port} 已被本机普通单机服务占用。请先关闭旧的终端窗口后再开启 --lan 局域网模式。")
             return
         print(f"[月姬 · 重制版] 检测到本地服务已在 {url} 运行，直接打开页面...")
-        if not args.no_open:
+        if not args.no_open and not is_ios_ashell_env():
             webbrowser.open(url)
         return
 
     wakelock_acquired = acquire_termux_wakelock()
     server = FastThreadingHTTPServer((bind_host, args.port), make_handler(app_dir, saves_dir))
     print("==========================================================")
-    print("  月姬 · 重制版 (全年龄离线版 v1.9.8 · 自动存档 + 内存热缓存 + Gzip) 已启动")
+    print("  月姬 · 重制版 (全年龄离线版 v1.9.9 · 自动存档 + 内存热缓存 + Gzip) 已启动")
     print(f"  本机访问地址: {url}")
     if bind_host == "0.0.0.0":
-        lan_ip = detect_lan_ip()
-        if lan_ip:
-            print(f"  手机/平板局域网地址: http://{lan_ip}:{args.port}/")
+        lan_ips = detect_lan_ips()
+        if lan_ips:
+            print(f"  手机/平板局域网地址: http://{lan_ips[0]}:{args.port}/")
+            for idx, extra_ip in enumerate(lan_ips[1:3], 1):
+                print(f"  备用局域网地址 #{idx}: http://{extra_ip}:{args.port}/")
         else:
             print(f"  局域网模式已开启: 请用本机局域网 IP + :{args.port}/ 访问")
     print(f"  本地自动存档: {saves_dir / 'tsukihime_autosave.thfull'} (跨浏览器/换IP/手机重开自动恢复)")
-    if is_termux_env():
+    if is_ios_ashell_env():
+        print("  [iOS a-Shell 必看防无图无语音提示]")
+        print("    iOS 切后台约 10-30 秒后会冻结 a-Shell，导致文字能点但后续图片和语音全部拉不到！")
+        print("    * iPad 用户：请务必用「分屏 (Split View) / 侧拉」把 a-Shell 和 Safari 同时留在前台。")
+        print("    * iPhone 用户：单屏无法常驻后台，强烈建议改用电脑双击「手机局域网游玩.bat」连同一 Wi-Fi 游玩！")
+    elif is_termux_env():
         print(f"  [Android Termux] Wakelock 唤醒锁: {'已自动开启' if wakelock_acquired else '未自动获取(请在下拉通知栏点 Acquire wakelock)'}")
         print("  [荣耀/华为/小米防冻结必看] 请在系统「设置 -> 应用启动管理/电池」将 Termux 设为")
         print("    「手动管理: 允许后台活动 + 允许自启动」，否则切到浏览器 1 分钟后系统会冻结服务导致卡死!")
@@ -671,10 +755,10 @@ def main() -> None:
             print("    强烈建议拷贝到 Termux 内部目录以获得 20 倍加速，例如:")
             print(f"      cp -r \"{app_dir.parent}\" ~/tsukihime && cd ~/tsukihime && bash android_termux_start.sh")
     else:
-        print("  移动端提示: iOS 请使用 a-Shell (避免 iSH 模拟器)；Android 请用 Termux 运行 android_termux_start.sh")
+        print("  移动端提示: iPhone 推荐用电脑 --lan 局域网直连；iPad 可用 a-Shell 分屏；Android 请用 Termux 运行 android_termux_start.sh")
     print("  游玩期间请保持此终端开启，按 Ctrl+C 停止本地服务。")
-    print("==========================================================")
-    if not args.no_open and not args.lan:
+    print("==========================================================", flush=True)
+    if not args.no_open and not args.lan and not is_ios_ashell_env():
         webbrowser.open(url)
     try:
         server.serve_forever()

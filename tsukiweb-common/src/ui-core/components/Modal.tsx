@@ -93,7 +93,11 @@ const useDialog = (show: boolean, isClosingClass: string) => {
 			node.onanimationend = null
 			node.classList.remove(isClosingClass)
 			if (!node.open) {
-				node.showModal()
+				if (typeof node.showModal === "function") {
+					node.showModal()
+				} else {
+					node.setAttribute("open", "")
+				}
 				node.querySelector<HTMLElement>('[data-autofocus]')?.focus()
 			}
 			return
@@ -105,11 +109,17 @@ const useDialog = (show: boolean, isClosingClass: string) => {
 				finished = true
 				window.clearTimeout(fallbackTimer)
 				node.onanimationend = null
-				if (node.open) node.close()
+				if (node.open) {
+					if (typeof node.close === "function") {
+						node.close()
+					} else {
+						node.removeAttribute("open")
+					}
+				}
 				node.classList.remove(isClosingClass)
 				setRender(false)
 			}
-			const fallbackTimer = window.setTimeout(finishClose, 450)
+			const fallbackTimer = window.setTimeout(finishClose, 180)
 			node.classList.add(isClosingClass)
 			node.onanimationend = finishClose
 			return () => {

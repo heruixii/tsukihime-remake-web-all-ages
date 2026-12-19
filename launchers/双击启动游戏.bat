@@ -14,6 +14,14 @@ if not exist "%BASE%\app\index.html" (
   pause
   exit /b 1
 )
+if not exist "%BASE%\app\static\logic.txt" (
+  echo [ERROR] Missing game script "%BASE%\app\static\logic.txt"!
+  echo You may have downloaded ONLY the ~1.4 MB Patch ZIP instead of the 1.3 GB Portable ZIP.
+  echo Please download and extract Tsukihime-Remaster-AllAges-*-Portable.zip first, then apply patches on top.
+  echo.
+  pause
+  exit /b 1
+)
 
 set "PS_EXE=powershell"
 if exist "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" (

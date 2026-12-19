@@ -16,6 +16,7 @@ import { useEventState, useIsFullscreen } from "@tsukiweb/common/hooks"
 import { useStrings } from "translation/lang";
 import { settings, viewedScene } from "engine/settings";
 import { displayMode, SCREEN } from "app/utils/display";
+import { copyTextToClipboard } from "app/utils/clipboard";
 import { InGameLayersHandler } from "@tsukiweb/common/utils/InGameLayersHandler";
 
 
@@ -214,13 +215,15 @@ const ActionsButtons = ({script, show, close, qSave, qLoad}: ActionsButtonsProps
 	}
 	
 	const copySceneToClipboard = () => {
-		navigator.clipboard.writeText(
+		void copyTextToClipboard(
 			`${window.location.origin}/scenes/${script.currentLabel??""}`
-		)
-		toast.info(strings.title.copied, {
-			autoClose: 2000,
-			hideProgressBar: true,
-			icon: () => <MdCopyAll />
+		).then((ok) => {
+			if (!ok) return
+			toast.info(strings.title.copied, {
+				autoClose: 2000,
+				hideProgressBar: true,
+				icon: () => <MdCopyAll />
+			})
 		})
 	}
 

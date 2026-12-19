@@ -32,9 +32,10 @@ const GraphicElement = ({ pos, image, getUrl, blur: rawBlur = false, framed: raw
 	const imgRef = useRef<HTMLImageElement>(null)
 	const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const stallTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-	const [retryState, setRetryState] = useState<{ url: string; count: number; loaded: boolean; exhausted: boolean }>({
+	const [retryState, setRetryState] = useState<{ url: string; count: number; cycle: number; loaded: boolean; exhausted: boolean }>({
 		url: "",
 		count: 0,
+		cycle: 0,
 		loaded: false,
 		exhausted: false,
 	})
@@ -51,12 +52,14 @@ const GraphicElement = ({ pos, image, getUrl, blur: rawBlur = false, framed: raw
 	const resolvedColor = rawIsColor ? image : baseImgUrl
 	const isSameUrl = retryState.url === baseImgUrl
 	const retryCount = isSameUrl ? retryState.count : 0
+	const retryCycle = isSameUrl ? retryState.cycle : 0
 	const isLoaded = isSameUrl && retryState.loaded
 	const isExhausted = isSameUrl && retryState.exhausted
+	const bustToken = retryCycle * 10 + retryCount
 	const resolvedImgUrl =
-		!baseImgUrl || retryCount === 0
+		!baseImgUrl || bustToken === 0
 			? baseImgUrl
-			: `${baseImgUrl}${baseImgUrl.includes("?") ? "&" : "?"}_r=${retryCount}`
+			: `${baseImgUrl}${baseImgUrl.includes("?") ? "&" : "?"}_r=${bustToken}`
 
 	// Stall watchdog: if a live CG/BG stays incomplete on a stalled mobile/Termux socket
 	// (without firing onError), abort and retry on a fresh connection instead of hanging 5 minutes!
@@ -73,13 +76,13 @@ const GraphicElement = ({ pos, image, getUrl, blur: rawBlur = false, framed: raw
 			stallTimerRef.current = null
 			const cur = imgRef.current
 			if (cur && cur.complete && cur.naturalWidth > 0) return
+			if (cur) {
+				try { cur.removeAttribute("src") } catch { /* ignore */ }
+			}
 			if (retryCount < IMG_RETRY_DELAYS_MS.length) {
-				setRetryState({ url: baseImgUrl, count: retryCount + 1, loaded: false, exhausted: false })
+				setRetryState({ url: baseImgUrl, count: retryCount + 1, cycle: retryCycle, loaded: false, exhausted: false })
 			} else {
-				if (cur) {
-					try { cur.removeAttribute("src") } catch { /* ignore */ }
-				}
-				setRetryState({ url: baseImgUrl, count: retryCount, loaded: false, exhausted: true })
+				setRetryState({ url: baseImgUrl, count: retryCount, cycle: retryCycle, loaded: false, exhausted: true })
 				onImageError?.(baseImgUrl)
 			}
 		}, IMG_STALL_TIMEOUT_MS)
@@ -90,17 +93,17 @@ const GraphicElement = ({ pos, image, getUrl, blur: rawBlur = false, framed: raw
 				stallTimerRef.current = null
 			}
 		}
-	}, [baseImgUrl, isColor, retryCount, isLoaded, isExhausted, onImageError])
+	}, [baseImgUrl, isColor, retryCount, retryCycle, isLoaded, isExhausted, onImageError])
 
 	// Foreground / network recovery: if an image failed while Android/iOS froze Termux or a-Shell,
-	// automatically reload it the moment the user returns to the browser or taps Retry!
+	// automatically reload with a fresh full retry cycle when the user returns or taps Retry!
 	useEffect(() => {
 		if (!baseImgUrl || isColor || !isExhausted) return
 		const recover = () => {
 			if (document.visibilityState === "hidden") return
 			setRetryState((prev) =>
 				prev.url === baseImgUrl && prev.exhausted
-					? { url: baseImgUrl, count: prev.count + 1, loaded: false, exhausted: false }
+					? { url: baseImgUrl, count: 0, cycle: prev.cycle + 1, loaded: false, exhausted: false }
 					: prev
 			)
 		}
@@ -155,7 +158,7 @@ const GraphicElement = ({ pos, image, getUrl, blur: rawBlur = false, framed: raw
 			setRetryState((prev) =>
 				prev.url === baseImgUrl && prev.loaded
 					? prev
-					: { url: baseImgUrl, count: retryCount, loaded: true, exhausted: false }
+					: { url: baseImgUrl, count: retryCount, cycle: retryCycle, loaded: true, exhausted: false }
 			)
 			onImageLoad?.(baseImgUrl)
 		}
@@ -174,10 +177,10 @@ const GraphicElement = ({ pos, image, getUrl, blur: rawBlur = false, framed: raw
 				const delay = IMG_RETRY_DELAYS_MS[retryCount]
 				retryTimerRef.current = setTimeout(() => {
 					retryTimerRef.current = null
-					setRetryState({ url: baseImgUrl, count: nextCount, loaded: false, exhausted: false })
+					setRetryState({ url: baseImgUrl, count: nextCount, cycle: retryCycle, loaded: false, exhausted: false })
 				}, delay)
 			} else {
-				setRetryState({ url: baseImgUrl, count: retryCount, loaded: false, exhausted: true })
+				setRetryState({ url: baseImgUrl, count: retryCount, cycle: retryCycle, loaded: false, exhausted: true })
 				onImageError?.(baseImgUrl)
 			}
 		}

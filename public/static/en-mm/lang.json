@@ -1,7 +1,7 @@
 {
   "translation": {
     "name": "English · Remaster Edition",
-    "desc": "Non-commercial All-Ages fan remaster curated by ALTIRKIE (all R18 scenes, H-CGs & R18 voices removed), pairing the 2000 main scenario with 598 remastered 16:9 visuals and 9,523 Japanese character voice lines.\n\nScript Base Credit: English translation by mirror moon (Original IP © TYPE-MOON).",
+    "desc": "Non-commercial All-Ages fan remaster curated by ALTIRKIE (all R18 scenes, H-CGs & R18 voices removed), pairing the 2000 main scenario with 598 remastered 16:9 visuals and 9,504 Japanese character voice lines.\n\nScript Base Credit: English translation by mirror moon (Original IP © TYPE-MOON).",
     "url": "",
     "vndb": ""
   },
@@ -26,7 +26,7 @@
     "about": {
       "port": "An unofficial, strictly non-commercial personal web remaster of the 2000 visual novel Tsukihime, rebuilt with remastered visuals, voice pipeline & classic UI by [b]ALTIRKIE[/b].",
       "visuals": "Visual Remaster: 598 all-ages sprites, backgrounds & event CGs remastered in 16:9 remake style (press F2 or menu to toggle classic 4:3).",
-      "voices": "Japanese Voices: 9,523 all-ages 48kHz voice lines across the main routes, all 33 Teach Me Ciel-Sensei theaters & Plus-Disc (replay anytime via 🔊, History, or V key).",
+      "voices": "Japanese Voices: 9,504 all-ages 48kHz voice lines across the main routes, all 33 Teach Me Ciel-Sensei theaters & Plus-Disc (replay anytime via 🔊, History, or V key).",
       "project": "",
       "feedback": "",
       "data": "Local Storage: Static site with zero telemetry — saves stay locally in your browser. Manage or export data %0here%1.",

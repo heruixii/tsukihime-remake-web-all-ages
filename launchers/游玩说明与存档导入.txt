@@ -1,5 +1,5 @@
 ﻿============================================================
-  月姬 · 重制版（全年龄本地离线版 v1.9.8）游玩说明与存档迁移
+  月姬 · 重制版（全年龄本地离线版 v1.9.9）游玩说明与存档迁移
 ============================================================
 
 【重要定位说明：本项目为「2000 老《月姬》同人高清翻新」，非 2021 官方《月姬 R》】
@@ -33,11 +33,9 @@
     - Windows 电脑双击 `手机局域网游玩.bat`（macOS/Linux 运行 `python3 server/local_server.py --lan --no-open`）。
     - 手机/平板连接同一 Wi-Fi，用 Safari / Chrome 打开黑窗中显示的局域网地址（如 `http://192.168.x.x:18888/`）即可畅玩，手机无需解压 1.3 GB 资源，且存档自动落在电脑的 `saves/` 目录！
   ▶ 方式 B（手机纯本机离线 · 外出断网可玩）：
-    - iOS / iPadOS（务必使用 App Store 免费的 **a-Shell**，请勿使用 iSH！）：
-      * 重要避坑：iSH 是纯软件模拟 32 位 x86 CPU，文件读取比原生慢 20~50 倍会导致严重卡顿！
-      * 正确做法：用原生 ARM64 的 **a-Shell** 进入解压目录，执行：
-          python3 server/local_server.py --no-open
-        再用 Safari 打开 `http://127.0.0.1:18888/` 即可丝滑游玩（存档自动写入手机本地 `saves/tsukihime_autosave.thfull`，重开不再丢档）。
+    - iOS / iPadOS（请务必注意苹果后台冻结限制！）：
+      * ⚠️ **iPhone 用户强烈推荐用上面的「方式 A · 电脑局域网直连」**：因为 iOS 系统会在切离终端 App 约 10–30 秒后冻结后台进程，若在单屏 iPhone 上用 `a-Shell` 启动后切去 Safari，容易出现「文字还能点，但后续图片和语音全拉不到（没图没语音）」！用电脑开 `手机局域网游玩.bat` 连同一 Wi-Fi 则永不冻结且不占手机空间。
+      * **iPad 本机离线**：务必使用 App Store 免费的原生 ARM64 终端 **a-Shell**（请勿使用 iSH，32 位 x86 模拟慢 20~50 倍！），解压 1.3 GB 完整包（确认 `app/` 内存在 `remake-assets` 与 `remake-voice`）后执行 `python3 server/local_server.py --no-open`，并用 **iPadOS 分屏（Split View）或侧拉（Slide Over）** 让 a-Shell 始终保持在前台，另一侧用 Safari 打开 `http://127.0.0.1:18888/` 即可丝滑游玩（需 iOS 14+ 以支持 WebP 图片，且关闭锁定模式）。
     - Android 手机 / 平板（推荐使用 **Termux**，荣耀/华为/小米平板防卡死必看！）：
       * 执行 `pkg install python` 后，**强烈建议把游戏目录复制到 Termux 内部存储**（如 `~/tsukihime`，比 `/sdcard/Download` 共享存储快 20 倍！）。
       * 直接运行一键脚本：

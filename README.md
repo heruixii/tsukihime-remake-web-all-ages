@@ -25,8 +25,9 @@
 
 ## 一键下载与游玩（推荐普通玩家）
 
-1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.8-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
-   - 若你已下载过 `v1.9.4` / `v1.9.5` / `v1.9.6` / `v1.9.7` 整合包，无需重下 1.3 GB：直接下载同页面仅 **~1.4 MB** 的 **`Tsukihime-Remaster-AllAges-v1.9.8-VoiceFix-Patch.zip`** 覆盖解压到原游戏目录即可秒升（内含 v1.9.5–v1.9.8 全部引擎、服务器与语音索引修复）！
+1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.9-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
+   - 若你已下载过 `v1.9.4`–`v1.9.8` 整合包，无需重下 1.3 GB：直接下载同页面仅 **~1.4 MB** 的 **`Tsukihime-Remaster-AllAges-v1.9.9-Stability-Patch.zip`** 覆盖解压到原游戏目录即可秒升（内含 v1.9.5–v1.9.9 全部引擎、服务器与语音索引修复）！
+   - ⚠️ **首次下载必看**：请务必下载 **1.3 GB 的 `Portable.zip` 完整包**（不要单独下载 `1.4 MB` 补丁包，也不要点仓库绿色按钮 `Code → Download ZIP` 源码包，否则缺少 1.3 GB 图片与语音资源）。
 2. 将压缩包**完整解压**到任意本地文件夹（不要在压缩软件内直接运行）。
 3. 启动本地服务：
    - **Windows**：直接双击 **`双击启动游戏.bat`**（纯系统内置 PowerShell 实现，已兼容 **Windows 7 / 8 / 10 / 11**，无需安装 Python 或 Node.js；Win7 用户请用 Chrome 109 / Edge 109 / Firefox 115 ESR / Supermium 打开）
@@ -42,7 +43,7 @@
 - **手机 / 平板端（iOS / iPadOS / Android 两种畅玩方式）**：
   - **方式 A（推荐 · 局域网零占用直连）**：Windows 电脑双击 **`手机局域网游玩.bat`**（或 macOS/Linux 运行 `python3 server/local_server.py --lan --no-open`），手机连同一 Wi-Fi 用 Safari / Chrome 访问终端显示的 `http://192.168.x.x:18888/` 即可零存储占用丝滑游玩！
   - **方式 B（纯手机离线）**：
-    - **iOS / iPadOS**：务必使用 App Store 免费的原生 ARM64 终端 **[a-Shell](https://apps.apple.com/app/a-shell/id1473805438)**（⚠️ **请勿使用 iSH**，iSH 为 32 位 x86 软模拟环境，磁盘/网络慢 20~50 倍！），在解压目录执行 `python3 server/local_server.py --no-open`，再用 Safari 打开 `http://127.0.0.1:18888/`。
+    - **iOS / iPadOS**：⚠️ **iPhone 单屏强烈推荐用方式 A（电脑局域网直连）**——iOS 切后台 10–30 秒会冻结 `a-Shell` 导致后续没图没语音；**iPad 本机离线**请使用原生 ARM64 终端 **[a-Shell](https://apps.apple.com/app/a-shell/id1473805438)**（勿用慢 20~50 倍的 iSH），执行 `python3 server/local_server.py --no-open` 并用 **iPadOS 分屏/侧拉**保持 a-Shell 在前台，另一侧用 Safari（iOS 14+）打开 `http://127.0.0.1:18888/`。
     - **Android 手机 / 平板**：在 **Termux** 中执行 `pkg install python`，**强烈建议将解压目录放到 Termux 内部目录 `~/tsukihime`**（避开慢 20 倍的 `/sdcard` FUSE 共享存储），运行 **`bash android_termux_start.sh`**（自动开启 `termux-wake-lock`）。⚠️ **荣耀 MagicOS / 华为 / 小米 / OPPO 平板**请务必在系统「电池 / 应用启动管理」允许 Termux 后台运行（或在通知栏点 `Acquire wakelock` / 平板分屏挂住 Termux），避免切去浏览器后系统冻结服务！再用 Chrome / Edge / 自带浏览器访问 `http://127.0.0.1:18888/`。
   - 提示：在手机浏览器中点击「添加到主屏幕」，可全屏沉浸游玩！
 
@@ -68,8 +69,13 @@
 
 ---
 
-## 主要特性（Remaster v1.9.8 All-Ages）
+## 主要特性（Remaster v1.9.9 All-Ages）
 
+- **v1.9.9 全链路深度排查 · iOS / 局域网 / 启动器防呆与底层加固**：
+  - **iOS / 移动端音画恢复加固**：为 `OggOpusWorker` 增加单任务超时看门狗（彻底杜绝 Worker 挂起引发的永久队列死锁并自动降级主线程解码）；为 BGM/SE `decodeAudioData()` 增加超时保护；修复 `GraphicElement` 切后台失败后恢复周期的计数缺陷。
+  - **智能离线诊断与全端启动防呆**：修复 `mediaHealth.ts` 相对路径失败漏报缺陷，自动区分「缺少 1.3 GB 离线包（误跑 1.4 MB 补丁/源码 ZIP/解压不全）」与「本地服务关闭或 iOS a-Shell / 安卓 Termux 切后台冻结」并弹出精准提示；全部启动器新增 `app/static/logic.txt` 与图片/语音目录完整性预检。
+  - **免责声明穿透、非 HTTPS 局域网兼容与老 iOS 垫片**：点击免责声明后立即释放 `pointer-events` 并缩短淡出（杜绝急点「游戏开始」无响应）；修复局域网 `http://192.168.x.x` 下点击分享/复制崩溃；为 iOS 14–15.3 补充轻量 ES2022 垫片；离线模式禁用外部 Google Fonts 请求；为 IndexedDB 备份增加 `onblocked` 与超时保护。
+  - **物理局域网 IP 精准识别与 Win 服务端提速**：双端服务器自动过滤 Clash/Mihomo TUN（`198.18.*`）、WSL、VMware、Hyper-V、Docker 虚拟网卡并输出所有物理局域网 IP；通过 `/api/ping` 准确区分 18888 端口归属；Windows 服务端启动时预置 `.NET ThreadPool.SetMinThreads(32)` 消除多连接 Keep-Alive 调度延迟；新增 iOS `a-Shell` 环境识别与分屏/局域网提示。
 - **v1.9.8 学姐线 Day 5 志贵串音修复（玩家反馈热修）**：
   - 修复希耶尔线 Day 5「5／朱色残渣」放学后教室剧情（`s228` 第 7–10 页）中志贵 4 句台词误标为希耶尔女声播放的问题，移除误合成的 4 条女声切片并同步全作说话人清单与语音索引。
   - 升级语音索引缓存版本至 `?v=v19f`，确保旧离线包玩家覆盖 ~1.4 MB 增量补丁后立即刷新缓存生效；同时完成全作 357 幕 / 9,504 句语音索引结构排查，确认无其他同类志贵变女声漏网。
