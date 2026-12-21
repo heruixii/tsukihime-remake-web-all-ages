@@ -261,10 +261,6 @@
 				text-indent: calc(1em / var(--bilingual-scale, 0.72) + 1px);
 			}
 
-			&[lang="ja"] {
-				font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", var(--game-font), sans-serif;
-			}
-
 			ruby {
 				ruby-position: over;
 				ruby-align: center;

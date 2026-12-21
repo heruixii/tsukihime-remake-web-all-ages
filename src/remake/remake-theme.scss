@@ -60,7 +60,7 @@
 }
 
 body.remake-mode {
-	--remake-cjk-font: var(--game-font), "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", serif;
+	--remake-cjk-font: var(--game-font);
 
 	// 16:9 Sprite Anchor Transforms on <img> only (leaves div.l/c/r .rocket & .quake untouched)
 	.graphics {

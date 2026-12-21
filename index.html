@@ -43,8 +43,16 @@
 		</script>
 		<style>
 			:root {
-				--ui-font: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
-				--game-font: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+				/* Keep each language’s fallback list independent. */
+				--song-sc: "Source Han Serif SC", "Source Han Serif CN", "Source Han Serif CN VF", "Noto Serif SC", "Noto Serif CJK SC", "Songti SC", STSong, SimSun, "宋体", NSimSun, "WenQuanYi Bitmap Song";
+				--song-tc: "Source Han Serif TC", "Source Han Serif TW", "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "LiSong Pro", "Apple LiSung", PMingLiU, MingLiU, "新細明體", "細明體";
+				--mincho: "Source Han Serif", "Source Han Serif JP", "Source Han Serif JP VF", "Noto Serif JP", "Noto Serif CJK JP", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Yu Mincho", YuMincho, "MS PMincho", "MS Mincho";
+				--serif-zh: var(--song-sc), Georgia, serif;
+				--serif-zh-tw: var(--song-tc), Georgia, serif;
+				--serif-jp: var(--mincho), Georgia, serif;
+				--serif-en: Georgia, "Times New Roman", serif;
+				--game-font: var(--serif-zh);
+				--ui-font: var(--game-font);
 			}
 			* {
 				box-sizing: border-box;

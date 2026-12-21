@@ -227,10 +227,6 @@
 				margin-bottom: 0.08em;
 				text-shadow: 0.8px 0.8px 1px #000, -0.8px -0.8px 1px #000;
 
-				&[lang="ja"] {
-					font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", var(--game-font), sans-serif;
-				}
-
 				ruby {
 					ruby-position: over;
 					ruby-align: center;
@@ -316,15 +312,47 @@
 		}
 	}
 
+	@media (max-width: 979px) {
+		#font-settings {
+			grid-template-columns: minmax(0, 1fr);
+
+			.config-actions { margin-inline: 0; }
+			.font-row { grid-template-columns: 4.3em minmax(0, 1fr) 2.1rem; }
+			.config-input { padding-inline: .35em; }
+		}
+	}
+
 	.font-selector {
-		display: flex;
-		gap: 8px;
-		align-items: center;
-		flex-wrap: wrap;
+		display: grid;
+		width: 100%;
+		min-width: 0;
+		gap: .4rem;
+
+		.font-row {
+			display: grid;
+			grid-template-columns: 5em minmax(0, 1fr) 2.1rem;
+			align-items: center;
+			gap: .35rem;
+
+			label { font-size: .95em; }
+		}
+
+		.font-hint {
+			color: var(--text-muted);
+			font-size: .8em;
+		}
 
 		.config-input-wrapper {
-			flex: 1;
-			width: 226px;
+			grid-column: 2 / 3;
+			min-width: 0;
+			[role="alert"] { color: #ffb3ad; font-size: .85em; }
+		}
+
+		select.config-input {
+			min-width: 0;
+			font-family: var(--ui-font);
+			text-overflow: ellipsis;
+			option { color: #eef3fc; background: #0b1c3a; }
 		}
 
 		.config-input {
@@ -358,7 +386,9 @@
 		}
 
 		.font-reset-btn {
-			font-size: .9em;
+			height: 2.1rem;
+			padding: 0;
+			font-size: 1.15em;
 		}
 	}
 
@@ -408,12 +438,6 @@
 			}
 			.config-range {
 				justify-content: center;
-			}
-			.font-selector {
-				flex: 1;
-				.config-input-wrapper {
-					width: unset;
-				}
 			}
 		}
 		.config-reset {

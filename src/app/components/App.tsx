@@ -1,13 +1,13 @@
 import { useCallback } from "react";
 import { Router } from "wouter";
 import AnimatedRoutes from '../../app/components/AnimatedRoutes';
-import { getLocale, useStrings } from "../../translation/lang";
+import { useStrings } from "../../translation/lang";
 import AppEffects from "app/components/AppEffects";
 import { Slide, ToastContainer } from "react-toastify";
 import { CommonProvider } from "@tsukiweb/common/context";
 import type { ResolutionId } from "@tsukiweb/common/translation/lang";
 import { imageSrc } from "translation/assets";
-import { useObserved, useObserver } from "@tsukiweb/common/utils/Observer";
+import { useObserved } from "@tsukiweb/common/utils/Observer";
 import { settings } from "engine/settings";
 import cg from "features/gallery/utils/gallery";
 import { BADGES_DEFINES } from "features/flowchart/components/badges";
@@ -15,14 +15,6 @@ import RemakeOverlay from "remake/RemakeOverlay";
 import { reportMediaCdnFailure, reportMediaCdnSuccess } from "remake/mediaHealth";
 import { getSpriteAnchorStyle, isRemakeImage, useRemakeState } from "remake/remakeStore";
 import "remake/remake-theme.scss";
-
-const LocaleSetter = () => {
-	useObserver(() => {
-		document.documentElement.setAttribute('lang', getLocale())
-	}, settings, 'language')
-
-	return null
-}
 
 function App() {
 	useObserved(settings, 'eroBlur')
@@ -45,7 +37,6 @@ function App() {
 	return (
 		<>
 			<svg viewBox="0 0 0 0" style={{position:"absolute", height:0, width:0}}>{BADGES_DEFINES}</svg>
-			<LocaleSetter />
 			
 			<CommonProvider config={{
 				imageSrc: resolveImageSrc,

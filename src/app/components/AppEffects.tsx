@@ -1,41 +1,44 @@
-import { useEffect } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
 import { settings } from "../../engine/settings"
-import { useObserver } from "@tsukiweb/common/utils/Observer"
-import { isFontAvailable, loadGoogleFont } from "@tsukiweb/common/utils/fonts"
-import { DEFAULT_GAME_FONT } from "@tsukiweb/common/utils/settings"
-import { strings } from "translation/lang"
+import { useObserved } from "@tsukiweb/common/utils/Observer"
 import { useArrowNavigation } from "@tsukiweb/common/hooks"
 import { menuKeyMap } from "features/game/utils/keybind"
-import { isLocalMediaBase } from "remake/mediaBase"
+import { ensureFont, FontContext, fontStack, readFonts, storageKey, useFontDirectory } from "features/config/languageFonts"
+import { normalizePrimaryLang, type ActiveBilingualLang } from "remake/bilingualStore"
+import { languages, useStrings } from "translation/lang"
+import "../styles/language-fonts.scss"
 
-type Props = {
-	children: React.ReactNode
-}
-
-const REMASTER_DEFAULT_FONT_STACK = '"Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif'
-
-const AppEffects = ({ children }: Props) => {
-	useObserver(font => {
-		const root = document.documentElement
-		if (!font || font === DEFAULT_GAME_FONT) {
-			root.style.setProperty('--game-font', REMASTER_DEFAULT_FONT_STACK)
-			return
-		}
-		root.style.setProperty('--game-font', font)
-		if (!isLocalMediaBase() && !isFontAvailable(font, strings.disclaimer.join('')))
-			loadGoogleFont(font)
-	}, settings, "gameFont")
+const AppEffects = ({ children }: { children: React.ReactNode }) => {
 	useArrowNavigation(menuKeyMap)
+	const [language] = useObserved(settings, "language")
+	const [fonts, setFonts] = useState(() => readFonts(settings.language, settings.gameFont))
+	const [requested, requestDirectory] = useState(false)
+	const directory = useFontDirectory(requested || Object.values(fonts).some(font => font.startsWith("file:")))
+	// Translation metadata arrives asynchronously on the first visit.
+	useStrings()
+	const locale = languages[language]?.locale
 
-	// Load saved font on startup (skip external Google Fonts requests in 100% offline local mode)
-	useEffect(() => {
-		if (!isLocalMediaBase() && settings.gameFont && settings.gameFont !== DEFAULT_GAME_FONT) {
-			if (!isFontAvailable(settings.gameFont, strings.disclaimer.join('')))
-				loadGoogleFont(settings.gameFont)
+	useLayoutEffect(() => {
+		const root = document.documentElement
+		if (locale) root.lang = locale
+		// The main text follows the primary language. Bilingual text uses the stack for its own lang.
+		for (const lang of Object.keys(fonts) as ActiveBilingualLang[]) {
+			directory.get(fonts[lang])?.load()
+			root.style.setProperty(`--font-${lang}`, fontStack(lang, fonts[lang], directory))
 		}
-	}, [])
+		const active = normalizePrimaryLang(language) ?? "en"
+		root.style.setProperty("--game-font", `var(--font-${active})`)
+	}, [language, locale, fonts, directory])
 
-	return children
+	useEffect(() => {
+		try {
+			// Font preferences belong to this browser. Exported and shared saves omit them.
+			localStorage.setItem(storageKey, JSON.stringify(fonts))
+		} catch { /* Keep in-memory choices when storage is unavailable. */ }
+		for (const font of new Set(Object.values(fonts))) void ensureFont(font)
+	}, [fonts])
+
+	return <FontContext.Provider value={{ fonts, setFonts, directory, requestDirectory }}>{children}</FontContext.Provider>
 }
 
 export default AppEffects

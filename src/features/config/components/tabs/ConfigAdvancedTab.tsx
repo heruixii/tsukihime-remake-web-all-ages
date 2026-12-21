@@ -12,6 +12,7 @@ import { getLocale, useStrings } from "translation/lang";
 import { savesManager } from "engine/savestates";
 import { ConfigButtons, ConfigItem, ResetButton } from "../ConfigControls";
 import ConfigModal from "../ConfigModal";
+import { defaultFonts, useLanguageFonts } from "../../languageFonts"
 import FontSelector from "../FontSelector";
 import { FULLSAVE_EXT, SAVE_EXT } from "app/utils/constants";
 import { useRemakeState } from "remake/remakeStore";
@@ -29,8 +30,10 @@ const ConfigAdvancedTab = () => {
 	const [modal, setModal] = useState<{show: boolean, content: ReactNode}>({show: false, content: undefined})
 	const isZh = settings.language.startsWith("zh")
 
+	const { setFonts } = useLanguageFonts()
+	const [fontResetKey, setFontResetKey] = useState(0)
 	const { conf, update, reset } = useConfig(settings,
-		['smoothFlashes', 'gameFont', 'flowchartBadges', 'unlockEverything'])
+		['smoothFlashes', 'flowchartBadges', 'unlockEverything'])
 		
 
 	if (!flagSupportChecked) {
@@ -104,6 +107,7 @@ const ConfigAdvancedTab = () => {
 			</ConfigItem>
 
 			<ConfigItem
+				id="font-settings"
 				label={strings.config["game-font"]}
 				helpAction={()=>setModal({show: true, content:
 					<>
@@ -113,10 +117,7 @@ const ConfigAdvancedTab = () => {
 						)}
 					</>
 				})}>
-				<FontSelector
-					value={conf.gameFont}
-					onChange={v => update('gameFont', v)}
-				/>
+				<FontSelector key={fontResetKey} />
 			</ConfigItem>
 
 			<ConfigItem
@@ -220,7 +221,11 @@ const ConfigAdvancedTab = () => {
 				)}
 			</ConfigItem>
 
-			<ResetButton onClick={reset} />
+			<ResetButton onClick={() => {
+				reset()
+				setFonts(defaultFonts)
+				setFontResetKey(key => key + 1)
+			}} />
 
 			<ConfigModal modal={modal} setModal={setModal} />
 		</PageSection>

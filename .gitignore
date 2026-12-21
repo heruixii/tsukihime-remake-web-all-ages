@@ -7,3 +7,7 @@ saves/
 .DS_Store
 Thumbs.db
 *.log
+
+# Optional fonts supplied by the person running the game
+/public/fonts/*
+!/public/fonts/.gitkeep
