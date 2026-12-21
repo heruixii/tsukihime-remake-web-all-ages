@@ -54,6 +54,22 @@ const PREFETCH_BUFFER_LIMIT = isMobileVoiceDevice ? 16 : 36
 const DECODED_BUFFER_LIMIT = isMobileVoiceDevice ? 10 : 24
 const VOICE_WAIT_SAFETY_MS = 18000
 
+// Per-scene audio cache revision for scenes whose OGG clips were refined in-place
+// (bypasses immutable browser cache only for upgraded scenes while keeping full cache hits elsewhere)
+const VOICE_AUDIO_CACHE_REV: Record<string, string> = {
+  "audio/s081/": "v1910",
+}
+
+function voiceFileUrl(relFile: string): string {
+  const base = mediaUrl(`/remake-voice/${relFile}`)
+  for (const [prefix, rev] of Object.entries(VOICE_AUDIO_CACHE_REV)) {
+    if (relFile.startsWith(prefix)) {
+      return `${base}${base.includes("?") ? "&" : "?"}v=${rev}`
+    }
+  }
+  return base
+}
+
 async function tryResumeAudioContext(ctx: AudioContext, timeoutMs = 350): Promise<boolean> {
   if ((ctx.state as string) === "running") return true
   try {
@@ -945,7 +961,7 @@ class VoiceManager {
       const startIdx = p === pageIndex ? nextItemIdx : 0
       for (let i = startIdx; i < list.length && urls.length < MAX_PREFETCH; i++) {
         if (this._shikiVoiceMode === "mute" && this.isProtagonistSpeaker(list[i].sp)) continue
-        const u = mediaUrl(`/remake-voice/${list[i].f}`)
+        const u = voiceFileUrl(list[i].f)
         if (!seen.has(u)) {
           seen.add(u)
           urls.push(u)
@@ -993,7 +1009,7 @@ class VoiceManager {
   }
 
   getEntryUrl(entry: VoiceIndexEntry): string {
-    return mediaUrl(`/remake-voice/${entry.f}`)
+    return voiceFileUrl(entry.f)
   }
 
   isUnquotedScene(label: string | null | undefined): boolean {
@@ -1056,7 +1072,7 @@ class VoiceManager {
       return null
     }
 
-    const indexUrl = mediaUrl(`/remake-voice/index/${sceneId}.json?v=v19f`)
+    const indexUrl = mediaUrl(`/remake-voice/index/${sceneId}.json?v=v19g`)
     const req = (async (): Promise<SceneVoiceIndex | null> => {
       const timeoutMs = isLocalMediaBase() ? 6000 : 8000
       const backoffMs = [300, 800]
@@ -1251,7 +1267,7 @@ class VoiceManager {
       return false
     }
 
-    const url = mediaUrl(`/remake-voice/${matched.f}`)
+    const url = voiceFileUrl(matched.f)
     this._lastUrl = url
     this._lastSpeaker = matched.sp
     const playToken = ++this._playToken

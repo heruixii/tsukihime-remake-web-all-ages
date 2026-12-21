@@ -273,9 +273,9 @@ public sealed class TsukiLocalHttpServer {
                     }
 
                     if (pathPart == "/api/fonts") {
-                        byte[] body = ListFonts(rawTarget == "/api/fonts?versions=1");
-                        WriteJsonHeader(stream, 200, "OK", body.Length, keepAlive);
-                        if (method != "HEAD") stream.Write(body, 0, body.Length);
+                        byte[] fontBody = ListFonts(rawTarget == "/api/fonts?versions=1");
+                        WriteJsonHeader(stream, 200, "OK", fontBody.Length, keepAlive);
+                        if (method != "HEAD") stream.Write(fontBody, 0, fontBody.Length);
                         if (!keepAlive) break;
                         continue;
                     }
@@ -327,6 +327,19 @@ public sealed class TsukiLocalHttpServer {
         }
     }
 
+    private static string EscapeJsonString(string s) {
+        StringBuilder sb = new StringBuilder(s.Length + 2);
+        sb.Append('"');
+        for (int i = 0; i < s.Length; i++) {
+            char c = s[i];
+            if (c == '"' || c == '\\') { sb.Append('\\'); sb.Append(c); }
+            else if (c < 0x20) { sb.Append("\\u"); sb.Append(((int)c).ToString("x4")); }
+            else sb.Append(c);
+        }
+        sb.Append('"');
+        return sb.ToString();
+    }
+
     private byte[] ListFonts(bool versions) {
         List<string> names = new List<string>();
         DirectoryInfo dir = new DirectoryInfo(Path.Combine(_root, "fonts"));
@@ -336,8 +349,7 @@ public sealed class TsukiLocalHttpServer {
                     if (!file.Name.StartsWith(".") && (file.Attributes & FileAttributes.ReparsePoint) == 0 &&
                         (file.Extension.Equals(".woff2", StringComparison.OrdinalIgnoreCase) ||
                          file.Name.EndsWith(".font.json", StringComparison.OrdinalIgnoreCase))) {
-                        // Windows filenames cannot contain quotes, backslashes or control characters.
-                        string name = "\"" + file.Name + "\"";
+                        string name = EscapeJsonString(file.Name);
                         names.Add(versions ? "[" + name + ",\"" + FontVersion(file) + "\"]" : name);
                     }
                 }

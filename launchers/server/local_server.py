@@ -518,8 +518,12 @@ def make_handler(app_root: Path, saves_dir: Path):
                 try:
                     if not directory.is_symlink():
                         for f in sorted(directory.iterdir()):
-                            if (not f.name.lower().endswith((".woff2", ".font.json"))
-                                    or f.name.startswith(".") or f.is_symlink() or not f.is_file()):
+                            if (
+                                not f.name.lower().endswith((".woff2", ".font.json"))
+                                or f.name.startswith(".")
+                                or f.is_symlink()
+                                or not f.is_file()
+                            ):
                                 continue
                             if parsed.query == "versions=1":
                                 st = f.stat()
@@ -570,9 +574,14 @@ def make_handler(app_root: Path, saves_dir: Path):
             )
             cache_ctrl = "public, max-age=31536000, immutable" if is_immutable else "no-cache"
 
-            if (re.fullmatch(r"fonts/[^/]+/[0-9a-f]{24}\.woff2", rel_posix)
-                    or (rel_posix.startswith("fonts/") and ext == ".woff2"
-                        and parsed.query == f"v={file_size:x}-{st.st_mtime_ns:x}")):
+            if (
+                re.fullmatch(r"fonts/[^/]+/[0-9a-f]{24}\.woff2", rel_posix)
+                or (
+                    rel_posix.startswith("fonts/")
+                    and ext == ".woff2"
+                    and parsed.query == f"v={file_size:x}-{st.st_mtime_ns:x}"
+                )
+            ):
                 cache_ctrl = "private, max-age=31536000, immutable"
 
             req_conn = (self.headers.get("Connection") or "").lower()

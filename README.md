@@ -25,9 +25,9 @@
 
 ## 一键下载与游玩（推荐普通玩家）
 
-1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.9-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
-   - 若你已下载过 `v1.9.4`–`v1.9.8` 整合包，无需重下 1.3 GB：直接下载同页面仅 **~1.4 MB** 的 **`Tsukihime-Remaster-AllAges-v1.9.9-Stability-Patch.zip`** 覆盖解压到原游戏目录即可秒升（内含 v1.9.5–v1.9.9 全部引擎、服务器与语音索引修复）！
-   - ⚠️ **首次下载必看**：请务必下载 **1.3 GB 的 `Portable.zip` 完整包**（不要单独下载 `1.4 MB` 补丁包，也不要点仓库绿色按钮 `Code → Download ZIP` 源码包，否则缺少 1.3 GB 图片与语音资源）。
+1. 前往本仓库右侧的 **[Releases 页面](https://github.com/heruixii/tsukihime-remake-web-all-ages/releases)**，下载最新版本的 **`Tsukihime-Remaster-AllAges-v1.9.10-Portable.zip`**（完整离线整合包，含全部画面/语音/配乐）。
+   - 若你已下载过 `v1.9.4`–`v1.9.9` 整合包，无需重下 1.3 GB：直接下载同页面仅 **~6 MB** 的 **`Tsukihime-Remaster-AllAges-v1.9.10-Update-Patch.zip`** 覆盖解压到原游戏目录即可秒升（内含 v1.9.5–v1.9.10 全部引擎、服务器、字体支持与 `s081` 精洗语音）！
+   - ⚠️ **首次下载必看**：请务必下载 **1.3 GB 的 `Portable.zip` 完整包**（不要单独下载几 MB 的补丁包，也不要点仓库绿色按钮 `Code → Download ZIP` 源码包，否则缺少 1.3 GB 图片与语音资源）。
 2. 将压缩包**完整解压**到任意本地文件夹（不要在压缩软件内直接运行）。
 3. 启动本地服务：
    - **Windows**：直接双击 **`双击启动游戏.bat`**（纯系统内置 PowerShell 实现，已兼容 **Windows 7 / 8 / 10 / 11**，无需安装 Python 或 Node.js；Win7 用户请用 Chrome 109 / Edge 109 / Firefox 115 ESR / Supermium 打开）
@@ -69,8 +69,12 @@
 
 ---
 
-## 主要特性（Remaster v1.9.9 All-Ages）
+## 主要特性（Remaster v1.9.10 All-Ages）
 
+- **v1.9.10 多语言自定义字体 / WOFF2 字体分片、s081 爱尔奎特听感精修与源码构建修复**：
+  - **多语言自定义字体与 WOFF2 分片托管（感谢社区贡献者 `@oxygenkun` / PR #9）**：支持在「环境设置 → 进阶设置 → 字体设置」分别为简中 / 繁中 / 日文 / 英文及双语次行字幕选择不同字体；Python / PowerShell / Vite 本地服务端均原生托管 `app/fonts/` 下的 `.woff2` 与 `unicode-range` 字体分片（完美解决 iOS 无法在浏览器安装本地字体的问题），并内置 `npm run fonts:build` 按游戏文本自动生成轻量分片子集。
+  - **s081 爱尔奎特听感精修（修复 Issue #7）**：采用微调 **GPT-SoVITS v2ProPlus (FP32)** 对玩家反馈的 `s081` 爱尔奎特全部 `T1` 旧模型句进行定向精洗并通过 6 道声学/ASR 硬质检与人工实听核验，消除旧模型高频金属底噪与分句静音断层；同步为 `s081` 音频增加独立缓存版本戳确保增量补丁立即生效。
+  - **源码自构建 `APP_VERSION` 兜底与旧存档防崩（感谢 `@Minor555` / PR #5）**：无 `.env` 直接从开源仓库执行 `npm run build` 时自动回退至 `package.json` 版本号，并加固 `updateSave()` 对缺失 `version` 字段的旧存档兼容。
 - **v1.9.9 全链路深度排查 · iOS / 局域网 / 启动器防呆与底层加固**：
   - **iOS / 移动端音画恢复加固**：为 `OggOpusWorker` 增加单任务超时看门狗（彻底杜绝 Worker 挂起引发的永久队列死锁并自动降级主线程解码）；为 BGM/SE `decodeAudioData()` 增加超时保护；修复 `GraphicElement` 切后台失败后恢复周期的计数缺陷。
   - **智能离线诊断与全端启动防呆**：修复 `mediaHealth.ts` 相对路径失败漏报缺陷，自动区分「缺少 1.3 GB 离线包（误跑 1.4 MB 补丁/源码 ZIP/解压不全）」与「本地服务关闭或 iOS a-Shell / 安卓 Termux 切后台冻结」并弹出精准提示；全部启动器新增 `app/static/logic.txt` 与图片/语音目录完整性预检。
@@ -113,7 +117,7 @@ npm run build
 
 ### 配置托管字体
 
-将`.woff2` 字体文件，或[分片子集](#为字体生成体积优化的分片子集)，放入下表对应的目录。可在「环境设置 → 进阶设置 → 字体设置」分别为各语言选择字体。
+将 `.woff2` 字体文件，或[分片子集](#为字体生成体积优化的分片子集)，放入下表对应的目录。可在「环境设置 → 进阶设置 → 字体设置」分别为各语言选择字体。
 
 | 运行方式 | 字体目录 |
 | --- | --- |
@@ -123,7 +127,7 @@ npm run build
 
 #### 为字体生成体积优化的分片子集
 
-以下命令会为 `app/fonts/` 下的 `xxx.woff2` 生成游戏简体中文需要的子集
+以下命令会为 `app/fonts/` 下的 `xxx.woff2` 生成游戏简体中文需要的子集：
 
 ```sh
 npm run fonts:build -- --font app/fonts/xxx.woff2 --lang zh --bilingual app/bilingual --out app/fonts/

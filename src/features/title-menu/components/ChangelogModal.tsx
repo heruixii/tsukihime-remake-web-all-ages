@@ -6,7 +6,7 @@ import { settings } from "engine/settings"
 import { useStrings } from "translation/lang"
 import { APP_INFO } from "app/utils/constants"
 
-const SEEN_KEY = "tsuki_changelog_seen_v199"
+const SEEN_KEY = "tsuki_changelog_seen_v1910"
 
 function readSeen(): boolean {
 	try {
@@ -46,12 +46,12 @@ const ChangelogButton = (props?: Props) => {
 			<button
 				{...props}
 				type="button"
-				aria-label={isZh ? "查看更新公告 v1.9.9" : "View Changelog v1.9.9"}
-				title={isZh ? "更新公告 v1.9.9" : "Changelog v1.9.9"}
+				aria-label={isZh ? "查看更新公告 v1.9.10" : "View Changelog v1.9.10"}
+				title={isZh ? "更新公告 v1.9.10" : "Changelog v1.9.10"}
 				onClick={open}
 			>
 				<MdNewReleases aria-hidden />
-				<span className="changelog-label">v1.9.9</span>
+				<span className="changelog-label">v1.9.10</span>
 				{!seen && <span className="unread-dot" aria-hidden />}
 			</button>
 			<ChangelogModal show={show} setShow={setShow} />
@@ -86,7 +86,31 @@ const ChangelogModal = ({ show, setShow }: ModalProps) => {
 
 				<section className="release-block current">
 					<div className="release-heading">
-						<span className="release-badge">v1.9.9</span>
+						<span className="release-badge">v1.9.10</span>
+						<span className="release-sub">
+							{isZh ? "多语言自定义字体 / WOFF2 分片、s081 爱尔奎特听感精修与源码构建修复" : "Per-Language Custom Fonts, s081 Arcueid Voice Refinement & Build Fixes"}
+						</span>
+					</div>
+					<ul>
+						{isZh ? (
+							<>
+								<li><strong>新增多语言自定义字体与 WOFF2 字体分片（感谢社区贡献者 @oxygenkun / PR #9）：</strong>支持在「环境设置 → 进阶设置 → 字体设置」为简中 / 繁中 / 日文 / 英文及双语次行字幕分别选择字体；本地服务端（Python / PowerShell / Vite）全面支持 <code>app/fonts/</code> 自定义 <code>.woff2</code> 与 <code>unicode-range</code> 分片托管（解决 iOS 浏览器无法安装本地字体的痛点），并提供 <code>npm run fonts:build</code> 按游戏用字自动切片工具。</li>
+								<li><strong>精修 s081 爱尔奎特听感（修复 Issue #7）：</strong>针对玩家反馈的 <code>s081</code> 爱尔奎特长句电音底噪与停顿断层，使用微调 <strong>GPT-SoVITS v2ProPlus (FP32)</strong> 对该幕全部 <code>T1</code> 旧模型句进行定向精洗并通过 6 道声学/ASR 质检与实听核验；同步为 <code>s081</code> 音频增加独立缓存版本戳，覆盖轻量补丁即可立刻生效。</li>
+								<li><strong>修复源码自构建 <code>APP_VERSION</code> 缺失与老存档兜底（感谢 @Minor555 / PR #5）：</strong>未配置 <code>.env</code> 直接从开源仓库执行 <code>npm run build</code> 时自动回退读取 <code>package.json</code> 版本号，避免新建存档版本缺失；同时在读档升级流程中为缺少 <code>version</code> 字段的旧存档补全安全兜底。</li>
+							</>
+						) : (
+							<>
+								<li><strong>Per-Language Custom Fonts &amp; WOFF2 Subsetting (thanks @oxygenkun / PR #9):</strong> Choose independent fonts per language (SC/TC/JP/EN &amp; bilingual top lines) in Advanced Settings, host custom <code>.woff2</code> or <code>unicode-range</code> sharded fonts in <code>app/fonts/</code> across Python, PowerShell, and Vite servers (great for iOS), and build minimal game-text font shards via <code>npm run fonts:build</code>.</li>
+								<li><strong>s081 Arcueid Voice Refinement (fixes Issue #7):</strong> Re-synthesized legacy <code>T1</code> Arcueid clips in <code>s081</code> with fine-tuned <strong>GPT-SoVITS v2ProPlus (FP32)</strong>, removing metallic CFM buzz and abrupt silence cuts, with a scoped cache-busting query so patch upgraders hear the refined audio immediately.</li>
+								<li><strong>Source-Build <code>APP_VERSION</code> Fallback &amp; Legacy Save Guard (thanks @Minor555 / PR #5):</strong> Fallback to <code>package.json</code> version when <code>VITE_PACKAGE_VERSION</code> is unset and guard saves missing a <code>version</code> field during upgrade.</li>
+							</>
+						)}
+					</ul>
+				</section>
+
+				<section className="release-block">
+					<div className="release-heading">
+						<span className="release-badge past">v1.9.9</span>
 						<span className="release-sub">
 							{isZh ? "深度稳定性排查 · iOS / 局域网 / 离线启动防呆与底层性能优化" : "Deep Reliability, iOS/LAN Hardening & Launcher Diagnostics"}
 						</span>
